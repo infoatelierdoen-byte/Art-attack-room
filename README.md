@@ -246,6 +246,64 @@ annuleren, zie "Boeking annuleren en verplaatsen" hieronder) — die moeten
   Vanaf de commandolijn kan hetzelfde met `node scripts/billit-controle.js`
   (of `--droog` om enkel te tonen wát er verstuurd zou worden, zonder Billit
   aan te raken).
+- **Automatische mails** (`lib/email.js` + `sendDueReminders()` /
+  `sendDueBirthdayMails()` in `lib/store-sql.js`, aug 2026). Eén dagelijkse
+  taak om 8u (`/api/admin/daily-mails`, Vercel Cron in `vercel.json`) verstuurt:
+
+  - **Herinnering, 3 dagen vooraf.** Enkel naar de klant. Geannuleerde en
+    verplaatste boekingen vallen weg, net als boekingen zonder e-mailadres.
+  - **Verjaardagsmail, één maand vooraf**, met een eenmalige kortingsbon van
+    €20 (`VERJAARDAGSBON_BEDRAG`, 3 maanden geldig). Enkel naar klanten die
+    toestemming gaven voor nieuws en promoties — zo'n mail is reclame, en wie
+    dat vinkje uitzette mag ze niet krijgen.
+
+  De taak draait elke dag en ziet elke dag dezelfde boekingen staan, dus
+  zonder geheugen zou dezelfde klant elke dag opnieuw dezelfde mail krijgen.
+  Vandaar `bookings.reminder_sent_at` en `customers.birthday_mail_year`
+  (migratie 010). Die worden pas gezet ná een geslaagde verzending: mislukt de
+  mail, dan probeert de taak het de volgende dag opnieuw.
+
+  De verjaardagsbon wordt aangemaakt vóór de mail vertrekt — een mail met een
+  code die niet bestaat is erger dan een bon die niemand gebruikt. Mislukt de
+  verzending daarna alsnog, dan wordt die bon meteen uitgeschakeld, zodat er
+  geen geldige €20 blijft rondslingeren die niemand ooit gekregen heeft.
+
+  Uitproberen zonder te wachten: `POST /api/admin/daily-mails?dagen=N` als
+  ingelogde medewerker.
+
+- **Werkt de mail?** "Meer acties" → **Mails nakijken (Gmail)** (enkel Admin)
+  toont of het app-wachtwoord ingesteld staat, wie de afzender is, waar de
+  interne kopie naartoe gaat en of `PRAKTISCHE_INFO` al ingevuld is. Daaronder
+  kies je welke van de vier mails je wil zien en naar welk adres, en vertrekt
+  er één echte mail met voorbeeldgegevens — zonder boeking of cadeaubon in de
+  database (`/api/admin/mail-test`). De teksten komen uit `lib/email.js` zelf,
+  dus wat in je mailbox belandt is exact wat een klant krijgt.
+
+  De SMTP-verbinding heeft expliciete time-outs (15s verbinden, 20s socket).
+  Zonder die grenzen blijft een verzending bij een netwerkprobleem minutenlang
+  hangen, loopt de Vercel-functie af in een time-out, en weet je niet wát er
+  misging — met de grenzen krijg je "Connection timeout" te zien.
+
+- **De mails zien zonder ze te versturen**: `node scripts/mail-voorbeeld.js`
+  toont de tekstversies in de terminal, `node scripts/mail-preview.js uit.html`
+  schrijft de HTML-versies naar een bestand dat je in de browser opent. Beide
+  halen de teksten uit `lib/email.js` zelf, dus wat je ziet is wat de klant
+  krijgt.
+
+- **HTML-mails**: de cadeaubon, de verjaardagsmail, de bevestiging en de
+  herinnering hebben een opgemaakte HTML-versie (crème kaart, accentkleur van
+  de widget, code in een gestippeld kader). Bewust tabellen met inline
+  opmaak en géén externe afbeeldingen: Outlook rendert met de HTML-engine van
+  Word, Gmail gooit `<style>`-blokken weg, en afbeeldingen worden standaard
+  geblokkeerd — een cadeaubon die als leeg kader aankomt is erger dan geen
+  afbeelding. De tekstversie gaat altijd mee, voor spamfilters en
+  tekst-only-clients.
+
+- **`PRAKTISCHE_INFO`** (omgevingsvariabele, `lib/email.js`): vrije tekst die
+  onderaan de bevestigings- en herinneringsmail komt (adres, hoe laat aanwezig
+  zijn, wat aandoen). **Nog aan te vullen door Robin** — zolang die leeg is
+  staat er niets in de plaats, want geen info is beter dan verzonnen info.
+
 - **Bevestigingsmail** (`lib/email.js`): zodra een boeking online betaald is
   via Mollie, gaat er een bevestigingsmail naar de klant én een interne
   meldingsmail (incl. de notitie van de klant) naar `NOTIFY_EMAIL`.
@@ -819,8 +877,9 @@ De volgorde voor een bestaande live database:
 7. `007_session_exceptions.sql`
 8. `008_unique_session_slot.sql`
 9. `009_tijdsblok_en_optionele_email.sql`
+10. `010_automatische_mails.sql`
 
-Alle negen zijn idempotent: opnieuw draaien kan geen kwaad. 004 controleert zelf
+Alle tien zijn idempotent: opnieuw draaien kan geen kwaad. 004 controleert zelf
 of 005 al gedraaid is en stopt met een duidelijke boodschap als dat niet zo is.
 `migration_test.js` (deel van `npm test`) bootst precies deze situatie na en
 controleert de hele keten.
@@ -1284,6 +1343,7 @@ db/
   migrations/007_session_exceptions.sql     losse uitzonderingen: vr 02/10/2026 16:30 wordt 17:30
   migrations/008_unique_session_slot.sql    unieke index (service_id, start_datetime): geen dubbele tijdsloten meer
   migrations/009_tijdsblok_en_optionele_email.sql  sessietype 'block' + customers.email mag leeg blijven
+  migrations/010_automatische_mails.sql     kolommen voor de herinnerings- en verjaardagsmail
   check-schema-state.sql   leesbare diagnose: welke migraties zijn nog niet gedraaid?
   check-sessions.sql       leesbare diagnose: alle toekomstige sessies + waar staan er dubbels?
   reset-sessions.sql       WIST alle sessies, boekingen en betalingen (cadeaubonnen en klanten blijven)

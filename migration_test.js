@@ -391,6 +391,30 @@ function log(name, ok, extra="") { if(!ok) fails++; console.log(`${ok?"PASS":"FA
   await oud.end();
 
   // ================================================================
+  // Migratie 010: kolommen voor de automatische mails
+  // ================================================================
+  let ok10 = true;
+  try { await p.query(fs.readFileSync(path.join(P,"db/migrations/010_automatische_mails.sql"),"utf8")); }
+  catch(e){ ok10=false; console.log("   "+e.message); }
+  log("010 draait zonder fout", ok10);
+  let ok10b = true;
+  try { await p.query(fs.readFileSync(path.join(P,"db/migrations/010_automatische_mails.sql"),"utf8")); }
+  catch(e){ ok10b=false; console.log("   "+e.message); }
+  log("010 is idempotent", ok10b);
+
+  const {rows: kol} = await p.query(
+    `SELECT column_name FROM information_schema.columns
+      WHERE (table_name='bookings' AND column_name='reminder_sent_at')
+         OR (table_name='customers' AND column_name='birthday_mail_year')`);
+  log("010 maakt beide kolommen aan", kol.length === 2, kol.map(k=>k.column_name).join("+"));
+
+  // Boekingen uit het verleden mogen nooit alsnog een herinnering krijgen.
+  const {rows: verleden} = await p.query(
+    `SELECT COUNT(*)::int c FROM bookings b JOIN sessions s ON s.id=b.session_id
+      WHERE s.start_datetime < now() AND b.reminder_sent_at IS NULL`);
+  log("Boekingen uit het verleden krijgen geen herinnering meer", verleden[0].c === 0, `${verleden[0].c} open`);
+
+  // ================================================================
   // reset-sessions.sql — draait hij, en blijft het juiste staan?
   // ================================================================
   const {rows: voorReset} = await p.query(`
@@ -421,8 +445,14 @@ function log(name, ok, extra="") { if(!ok) fails++; console.log(`${ok?"PASS":"FA
   log("Het uurrooster blijft staan", naReset[0].regels === voorReset[0].regels, `${naReset[0].regels} regels`);
 
   // En het belangrijkste: de sessies komen vanzelf terug uit het rooster.
-  const dagNa = new Date(); dagNa.setDate(dagNa.getDate() + 7);
-  const isoNa = dagNa.toISOString().slice(0,10);
+  //
+  // Bewust de eerstvolgende WOENSDAG en niet "vandaag + 7": Action Painting
+  // heeft enkel sessies op wo/do/vr/za/zo, dus viel die test op een maandag,
+  // dan waren er terecht 0 tijdsloten en faalde ze zonder dat er iets mis was.
+  // (Dat gebeurde ook echt, zodra de kalender een week opschoof.)
+  const dagNa = new Date();
+  dagNa.setDate(dagNa.getDate() + (((3 - dagNa.getDay()) + 7) % 7 || 7)); // 3 = woensdag
+  const isoNa = `${dagNa.getFullYear()}-${String(dagNa.getMonth()+1).padStart(2,"0")}-${String(dagNa.getDate()).padStart(2,"0")}`;
   const avNa2 = await store6.getAvailability("action_painting", isoNa, 2);
   log("Sessies worden vanzelf opnieuw aangemaakt bij het opvragen van een datum",
       avNa2.length > 0, `${avNa2.length} tijdsloten op ${isoNa}`);

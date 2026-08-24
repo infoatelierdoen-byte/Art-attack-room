@@ -292,6 +292,14 @@ export default function Backend() {
   const [billitResultaat, setBillitResultaat] = useState(null);
   const [billitBezig, setBillitBezig] = useState(false);
 
+  // Mailkoppeling nakijken (Meer acties -> Mails nakijken).
+  const [showMail, setShowMail] = useState(false);
+  const [mailStatus, setMailStatus] = useState(null);
+  const [mailSoort, setMailSoort] = useState("bevestiging");
+  const [mailNaar, setMailNaar] = useState("");
+  const [mailResultaat, setMailResultaat] = useState(null);
+  const [mailBezig, setMailBezig] = useState(false);
+
   const [showTimeBlock, setShowTimeBlock] = useState(false);
   const [blockForm, setBlockForm] = useState(EMPTY_BLOCK_FORM);
   const [blockError, setBlockError] = useState("");
@@ -508,6 +516,35 @@ export default function Backend() {
       setBillitResultaat({ ok: false, error: err.message });
     } finally {
       setBillitBezig(false);
+    }
+  }
+
+  // --- Mails (Gmail) ---
+
+  async function openMail() {
+    setShowMail(true);
+    setMailResultaat(null);
+    setMailStatus(null);
+    const res = await fetch("/api/admin/mail-test");
+    const data = await res.json();
+    setMailStatus(data);
+    setMailNaar(data.internAdres || "");
+  }
+
+  async function testMail() {
+    setMailBezig(true);
+    setMailResultaat(null);
+    try {
+      const res = await fetch("/api/admin/mail-test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ soort: mailSoort, naar: mailNaar })
+      });
+      setMailResultaat(await res.json());
+    } catch (err) {
+      setMailResultaat({ ok: false, error: err.message });
+    } finally {
+      setMailBezig(false);
     }
   }
 
@@ -1399,6 +1436,7 @@ export default function Backend() {
                       <>
                         <div className="actions-menu-divider" />
                         <button type="button" onClick={() => { openBillit(); setShowActionsMenu(false); }}>Facturatie nakijken (Billit)</button>
+                        <button type="button" onClick={() => { openMail(); setShowActionsMenu(false); }}>Mails nakijken (Gmail)</button>
                         <button type="button" onClick={openImport}>Boekingen importeren (CSV)</button>
                         <a
                           href={`/api/admin/agenda-export?week=${monday}`}
@@ -1621,6 +1659,68 @@ export default function Backend() {
                 {billitResultaat.ok
                   ? `Gelukt — factuur aangemaakt in Billit, nummer ${billitResultaat.orderId}.`
                   : `Mislukt: ${billitResultaat.error}`}
+              </p>
+            )}
+          </div>
+        </div>
+      )}
+
+      {showMail && (
+        <div className="modal-backdrop" onClick={() => setShowMail(false)}>
+          <div className="modal" onClick={e => e.stopPropagation()}>
+            <h3>Mails nakijken (Gmail)</h3>
+            {!mailStatus && <p className="muted-text">Status opvragen…</p>}
+            {mailStatus && (
+              <>
+                <p style={{ fontSize: 13, margin: "6px 0" }}>
+                  Gmail ingesteld: <strong>{mailStatus.geconfigureerd ? "ja" : "nee"}</strong>
+                  <br />
+                  Afzender: <strong>{mailStatus.afzender || "—"}</strong>
+                  <br />
+                  Interne kopie naar: <strong>{mailStatus.internAdres}</strong>
+                  <br />
+                  Praktische info ingevuld:{" "}
+                  <strong>{mailStatus.praktischeInfoIngevuld ? "ja" : "nog niet"}</strong>
+                </p>
+                {!mailStatus.geconfigureerd && (
+                  <p style={{ fontSize: 13 }}>
+                    Zet <code>GMAIL_USER</code> en <code>GMAIL_APP_PASSWORD</code> in de
+                    omgevingsvariabelen van Vercel en deploy opnieuw.
+                  </p>
+                )}
+
+                <label className="field-label">Welke mail?</label>
+                <select value={mailSoort} onChange={e => setMailSoort(e.target.value)}>
+                  <option value="bevestiging">Bevestiging van een boeking</option>
+                  <option value="cadeaubon">Cadeaubon</option>
+                  <option value="herinnering">Herinnering (3 dagen vooraf)</option>
+                  <option value="verjaardag">Verjaardag (met kortingsbon)</option>
+                </select>
+
+                <label className="field-label">Naar welk adres?</label>
+                <input type="email" value={mailNaar} onChange={e => setMailNaar(e.target.value)} />
+
+                <p style={{ fontSize: 12, color: "var(--admin-text-muted)" }}>
+                  Er vertrekt één echte mail met voorbeeldgegevens — geen boeking, geen
+                  cadeaubon in de database. Bij "bevestiging" en "cadeaubon" gaat er ook een
+                  interne kopie naar {mailStatus.internAdres}, net als bij een echte boeking.
+                </p>
+
+                <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
+                  <button type="button" onClick={() => setShowMail(false)}>Sluiten</button>
+                  <button type="button" className="add-btn" disabled={!mailStatus.geconfigureerd || mailBezig}
+                    onClick={testMail}>
+                    {mailBezig ? "Bezig…" : "Testmail versturen"}
+                  </button>
+                </div>
+              </>
+            )}
+            {mailResultaat && (
+              <p style={{ fontSize: 13, marginTop: 12, fontWeight: 700,
+                          color: mailResultaat.ok ? "inherit" : "var(--admin-accent)" }}>
+                {mailResultaat.ok
+                  ? `Verstuurd naar ${mailResultaat.naar}. Kijk ook even in je spam als hij niet meteen aankomt.`
+                  : `Mislukt: ${mailResultaat.error}`}
               </p>
             )}
           </div>

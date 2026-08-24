@@ -391,6 +391,133 @@ async function main() {
     log("Weekagenda geeft partySize mee voor het personen-badge", refEv && refEv.partySize === 2, refEv && refEv.partySize);
 
     // ================================================================
+    // Automatische mails: herinnering + verjaardag (aug 2026)
+    // ================================================================
+    // De mails zelf vertrekken niet in de test (geen Gmail-sleutels), maar
+    // alles eromheen wél: wie wordt geselecteerd, en gebeurt dat precies één
+    // keer? Dat is waar dit soort taken op stukloopt.
+    const { toISODate: naarISOm, addDaysISO: plusDagenM } = require(path.join(PROJECT, "lib/dateUtils.js"));
+    await pool.query("ALTER TABLE bookings ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ");
+    await pool.query("ALTER TABLE customers ADD COLUMN IF NOT EXISTS birthday_mail_year INT");
+
+    // --- Herinnering ---
+    // Een boeking over precies 3 dagen moet geselecteerd worden.
+    const overDrieDagen = plusDagenM(naarISOm(new Date()), 3);
+    const avHer = await store.getAvailability("action_painting", overDrieDagen, 2);
+    const slotHer = avHer.find(sl => sl.bookable);
+    if (slotHer) {
+      const { booking: herB } = await store.createManualBooking({
+        serviceCode: "action_painting", dateISO: overDrieDagen, start: slotHer.start,
+        partySize: 2, customer: { name: "Herinner Mij", email: "herinner@test.be" }, note: ""
+      });
+      // Ook een boeking op een ANDERE dag, die mag niet meegepakt worden.
+      const overVijf = plusDagenM(naarISOm(new Date()), 5);
+      const avAnder = await store.getAvailability("action_painting", overVijf, 2);
+      const slotAnder = avAnder.find(sl => sl.bookable);
+      let anderId = null;
+      if (slotAnder) {
+        const { booking: anderB } = await store.createManualBooking({
+          serviceCode: "action_painting", dateISO: overVijf, start: slotAnder.start,
+          partySize: 2, customer: { name: "Nog Niet", email: "nognietg@test.be" }, note: ""
+        });
+        anderId = anderB.id;
+      }
+
+      const her1 = await store.sendDueReminders({ dagenVooraf: 3 });
+      log("Herinnering selecteert de boeking van over 3 dagen",
+          her1.gevonden >= 1 && her1.verstuurd >= 1, JSON.stringify(her1));
+      log("De herinnering staat op de juiste dag", her1.dag === overDrieDagen, her1.dag);
+
+      const { rows: gemarkeerd } = await pool.query(
+        "SELECT reminder_sent_at FROM bookings WHERE id = $1", [herB.id]);
+      log("De boeking is gemarkeerd als 'herinnering verstuurd'", !!gemarkeerd[0].reminder_sent_at);
+
+      // Nog eens draaien mag niets meer opleveren — anders krijgt de klant
+      // elke dag dezelfde mail.
+      const her2 = await store.sendDueReminders({ dagenVooraf: 3 });
+      log("Een tweede run stuurt niets meer (geen dubbele mails)", her2.verstuurd === 0, JSON.stringify(her2));
+
+      if (anderId) {
+        const { rows: nogNiet } = await pool.query(
+          "SELECT reminder_sent_at FROM bookings WHERE id = $1", [anderId]);
+        log("Een boeking op een andere dag blijft ongemoeid", nogNiet[0].reminder_sent_at === null);
+      }
+
+      // Een geannuleerde boeking krijgt géén herinnering.
+      const avAnn = await store.getAvailability("action_painting", overDrieDagen, 2);
+      const slotAnn = avAnn.find(sl => sl.bookable);
+      if (slotAnn) {
+        const { booking: annB } = await store.createManualBooking({
+          serviceCode: "action_painting", dateISO: overDrieDagen, start: slotAnn.start,
+          partySize: 2, customer: { name: "Geannuleerd", email: "geannuleerd@test.be" }, note: ""
+        });
+        await store.cancelBooking(annB.id, {});
+        const her3 = await store.sendDueReminders({ dagenVooraf: 3 });
+        const { rows: annRij } = await pool.query(
+          "SELECT reminder_sent_at FROM bookings WHERE id = $1", [annB.id]);
+        log("Een geannuleerde boeking krijgt geen herinnering",
+            annRij[0].reminder_sent_at === null, JSON.stringify(her3));
+      }
+    }
+
+    // --- Verjaardag ---
+    // Een klant die over precies één maand jarig is.
+    const nuV = new Date();
+    const jarigOver1Maand = new Date(nuV.getFullYear(), nuV.getMonth() + 1, nuV.getDate());
+    const geboorte = `1990-${String(jarigOver1Maand.getMonth() + 1).padStart(2, "0")}-${String(jarigOver1Maand.getDate()).padStart(2, "0")}`;
+    await pool.query(
+      `INSERT INTO customers (full_name, email, birth_date, marketing_opt_in)
+       VALUES ('Jarige Job', 'jarige@test.be', $1, TRUE)`, [geboorte]);
+    // En eentje die géén reclame wil.
+    await pool.query(
+      `INSERT INTO customers (full_name, email, birth_date, marketing_opt_in)
+       VALUES ('Geen Reclame', 'geenreclame@test.be', $1, FALSE)`, [geboorte]);
+
+    const bonnenVoor = (await pool.query("SELECT COUNT(*)::int c FROM gift_cards")).rows[0].c;
+    const vj1 = await store.sendDueBirthdayMails({});
+    log("Verjaardagsmail selecteert wie over een maand jarig is",
+        vj1.gevonden === 1 && vj1.verstuurd === 1, JSON.stringify(vj1));
+
+    const { rows: bonRij } = await pool.query(
+      "SELECT code, initial_amount, remaining_amount, status, source, expires_at FROM gift_cards WHERE source = 'birthday'");
+    log("Er is een cadeaubon van €20 aangemaakt",
+        bonRij.length === 1 && Number(bonRij[0].initial_amount) === 20, JSON.stringify(bonRij[0] && bonRij[0].initial_amount));
+    log("Die bon is actief en herkenbaar als verjaardagsbon",
+        bonRij[0] && bonRij[0].status === "active" && bonRij[0].source === "birthday");
+    log("De bon heeft een vervaldatum", !!(bonRij[0] && bonRij[0].expires_at));
+    log("Er kwam precies één bon bij",
+        (await pool.query("SELECT COUNT(*)::int c FROM gift_cards")).rows[0].c === bonnenVoor + 1);
+
+    // Wie geen reclame wil, krijgt niets.
+    const { rows: geenRec } = await pool.query(
+      "SELECT birthday_mail_year FROM customers WHERE email = 'geenreclame@test.be'");
+    log("Wie geen nieuws/promoties wil, krijgt geen verjaardagsmail",
+        geenRec[0].birthday_mail_year === null);
+
+    // Tweede run: niets meer, en zeker geen tweede bon.
+    const vj2 = await store.sendDueBirthdayMails({});
+    log("Een tweede run stuurt geen tweede verjaardagsmail", vj2.verstuurd === 0, JSON.stringify(vj2));
+    log("En maakt dus ook geen tweede bon aan",
+        (await pool.query("SELECT COUNT(*)::int c FROM gift_cards WHERE source = 'birthday'")).rows[0].c === 1);
+
+    // De bon is echt bruikbaar bij een boeking.
+    const bonCode = bonRij[0].code;
+    let bonDag = null, bonStart = null;
+    for (let i = 1; i <= 40 && !bonStart; i++) {
+      const d = new Date(); d.setDate(d.getDate() + i);
+      const iso = naarISOm(d);
+      const av = await store.getAvailability("action_painting", iso, 2);
+      const vrij = av.find(sl => sl.bookable && sl.roomsLeft === 4);
+      if (vrij) { bonDag = iso; bonStart = vrij.start; }
+    }
+    const { booking: metBon } = await store.createManualBooking({
+      serviceCode: "action_painting", dateISO: bonDag, start: bonStart, partySize: 2,
+      customer: { name: "Gebruikt Bon", email: "gebruiktbon@test.be" }, note: "",
+      giftCardCode: bonCode
+    });
+    log("De verjaardagsbon is bruikbaar: €120 - €20 = €100", metBon.amountDue === 100, `€${metBon.amountDue}`);
+
+    // ================================================================
     // Facturatie: BTW-nummer verplicht bij een factuur (aug 2026)
     // ================================================================
     const { toISODate: naarISOf } = require(path.join(PROJECT, "lib/dateUtils.js"));

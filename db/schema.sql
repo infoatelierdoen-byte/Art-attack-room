@@ -178,7 +178,8 @@ CREATE TABLE customers (
     -- geen bevestigingsmail.
     email               TEXT UNIQUE,
     phone               TEXT,
-    birth_date          DATE,                              -- voor verjaardagsmail
+    birth_date          DATE,                              -- voor de verjaardagsmail (een maand vooraf)
+    birthday_mail_year  INT,                               -- jaar waarin de verjaardagsmail laatst vertrok (1x per jaar)
     marketing_opt_in    BOOLEAN NOT NULL DEFAULT TRUE,      -- default aangevinkt bij boeking (bewust gekozen, zie voorstel §8)
     terms_accepted_at   TIMESTAMPTZ,                        -- moment van akkoord algemene voorwaarden
     wix_member_id       TEXT,                               -- koppeling met Wix Members / Loyalty Program
@@ -247,6 +248,7 @@ CREATE TABLE bookings (
     gift_card_id            UUID REFERENCES gift_cards(id),  -- NULL = geen cadeaubon gebruikt
     gift_card_amount        NUMERIC(8,2),                    -- bedrag dat de cadeaubon dekt; effectief afgeschreven pas bij bevestigde betaling
     gift_card_redeemed_at   TIMESTAMPTZ,                     -- voorkomt dubbele afschrijving bij een herhaalde webhook-aanroep
+    reminder_sent_at        TIMESTAMPTZ,                      -- herinneringsmail (3 dagen vooraf) verstuurd op; NULL = nog niet
     refunded_amount         NUMERIC(8,2) NOT NULL DEFAULT 0, -- bij annuleren: wat effectief terugbetaald is (kan minder zijn dan amount_due bij een gedeeltelijke terugbetaling/annuleringskost)
     refund_reason           TEXT,                            -- vrije notitie, bv. "annulering 2 dagen op voorhand, 20 EUR kost ingehouden"
     refunded_at             TIMESTAMPTZ,
