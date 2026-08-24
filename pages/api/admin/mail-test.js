@@ -30,11 +30,24 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: "Enkel toegankelijk voor Admin." });
   }
 
+  // Vorm van het app-wachtwoord, zonder het wachtwoord zelf prijs te geven.
+  // Bij "535 Username and Password not accepted" is dit de enige manier om te
+  // zien of Vercel iets anders binnenkreeg dan je dacht: 19 tekens betekent
+  // dat de spaties van Google mee gekopieerd zijn, 0 dat de variabele niet in
+  // deze deploy zit, en 16 dat de vorm klopt en het wachtwoord zelf geweigerd
+  // wordt (ingetrokken of van een ander account).
+  const ruwWachtwoord = process.env.GMAIL_APP_PASSWORD || "";
   const status = {
     geconfigureerd: email.isConfigured(),
     afzender: process.env.GMAIL_USER || null,
     internAdres: process.env.NOTIFY_EMAIL || "info.atelierdoen@gmail.com",
     praktischeInfoIngevuld: !!(process.env.PRAKTISCHE_INFO || "").trim(),
+    wachtwoord: {
+      aanwezig: ruwWachtwoord.length > 0,
+      tekensRuw: ruwWachtwoord.length,
+      tekensNaOpkuis: ruwWachtwoord.replace(/\s+/g, "").length,
+      bevatWitruimte: /\s/.test(ruwWachtwoord)
+    },
     soorten: SOORTEN
   };
 

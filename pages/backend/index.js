@@ -1635,9 +1635,12 @@ export default function Backend() {
                   BTW-percentage: <strong>{billitStatus.btwPercentage}%</strong>
                 </p>
                 {!billitStatus.geconfigureerd && (
-                  <p style={{ fontSize: 13 }}>
-                    Zet <code>BILLIT_API_KEY</code> en <code>BILLIT_PARTY_ID</code> in de
-                    omgevingsvariabelen van Vercel en deploy opnieuw.
+                  <p style={{ fontSize: 13, background: "var(--admin-hover)", padding: "10px 12px", borderRadius: 8,
+                              borderLeft: "3px solid var(--admin-accent)" }}>
+                    <strong>Daarom staat de knop hieronder uit.</strong> Zet in Vercel bij
+                    Settings → Environment Variables de waarden <code>BILLIT_API_KEY</code> en{" "}
+                    <code>BILLIT_PARTY_ID</code>, en deploy daarna opnieuw — bestaande deploys
+                    pikken nieuwe variabelen niet vanzelf op.
                   </p>
                 )}
                 <p style={{ fontSize: 13, color: "var(--admin-text-muted)" }}>
@@ -1681,11 +1684,27 @@ export default function Backend() {
                   <br />
                   Praktische info ingevuld:{" "}
                   <strong>{mailStatus.praktischeInfoIngevuld ? "ja" : "nog niet"}</strong>
+                  {mailStatus.wachtwoord && (
+                    <>
+                      <br />
+                      App-wachtwoord: <strong>{mailStatus.wachtwoord.tekensNaOpkuis} tekens</strong>
+                      {mailStatus.wachtwoord.bevatWitruimte && (
+                        <> (met spaties erin — die worden weggewerkt)</>
+                      )}
+                      {mailStatus.wachtwoord.tekensNaOpkuis !== 16 && mailStatus.wachtwoord.aanwezig && (
+                        <strong style={{ color: "var(--admin-accent)" }}> — verwacht: 16</strong>
+                      )}
+                    </>
+                  )}
                 </p>
                 {!mailStatus.geconfigureerd && (
-                  <p style={{ fontSize: 13 }}>
-                    Zet <code>GMAIL_USER</code> en <code>GMAIL_APP_PASSWORD</code> in de
-                    omgevingsvariabelen van Vercel en deploy opnieuw.
+                  <p style={{ fontSize: 13, background: "var(--admin-hover)", padding: "10px 12px", borderRadius: 8,
+                              borderLeft: "3px solid var(--admin-accent)" }}>
+                    <strong>Daarom staat de knop hieronder uit.</strong> Zet in Vercel bij
+                    Settings → Environment Variables de waarden <code>GMAIL_USER</code> en{" "}
+                    <code>GMAIL_APP_PASSWORD</code> (het app-wachtwoord van Google, 16 tekens,
+                    zonder spaties) en deploy daarna opnieuw — bestaande deploys pikken nieuwe
+                    variabelen niet vanzelf op.
                   </p>
                 )}
 

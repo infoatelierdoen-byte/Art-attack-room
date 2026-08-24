@@ -279,6 +279,17 @@ annuleren, zie "Boeking annuleren en verplaatsen" hieronder) — die moeten
   database (`/api/admin/mail-test`). De teksten komen uit `lib/email.js` zelf,
   dus wat in je mailbox belandt is exact wat een klant krijgt.
 
+  `GMAIL_APP_PASSWORD` wordt ontdaan van álle witruimte voor gebruik. Google
+  toont een app-wachtwoord als vier groepjes van vier ("abcd efgh ijkl mnop");
+  die spaties horen er niet bij, maar worden wel mee gekopieerd, en een
+  Vercel-variabele kan er ook nog een nieuwe regel bij krijgen. Gmail antwoordt
+  dan met "535 Username and Password not accepted" — wat leest als een fout
+  wachtwoord terwijl enkel de opmaak niet klopte.
+
+  SMTP-fouten worden vertaald naar iets bruikbaars (`vertaalMailFout()`):
+  "Google weigert de inlog. Bijna altijd is het app-wachtwoord ingetrokken of
+  verlopen — maak een nieuw aan …", met de originele melding erachter.
+
   De SMTP-verbinding heeft expliciete time-outs (15s verbinden, 20s socket).
   Zonder die grenzen blijft een verzending bij een netwerkprobleem minutenlang
   hangen, loopt de Vercel-functie af in een time-out, en weet je niet wát er
