@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { HUISSTIJL_CSS, Regenboog, WORKSHOP_KLEUR, RESERVEKLEUREN } from "../lib/huisstijl";
 
 const MONTHS_NL = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -6,18 +7,6 @@ const MONTHS_NL = [
 ];
 const WEEKDAYS_NL = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"];
 const WEEKDAYS_LANG = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
-
-// Kleur per workshop in de agenda en de legende, uit de huisstijl (de
-// verfdruppels van het flamingo-logo). Een nieuwe workshop die hier nog niet
-// staat, krijgt automatisch een kleur uit RESERVEKLEUREN — voeg hem gerust
-// toe zodra hij live gaat, zodat zijn kleur vast blijft.
-const WORKSHOP_KLEUR = {
-  action_painting: "#E05A6A", // koraal
-  fluid_art: "#5FB6C6",       // turkoois
-  blacklight_edition: "#B79BF5", // violet
-  spin_art: "#F6D95F",        // geel
-};
-const RESERVEKLEUREN = ["#7B9DF0", "#E6BE8C", "#E9948F", "#CE9268"];
 
 // Sfeerfoto per workshop, bovenaan de boekingsstap. Staat in public/images/.
 const WORKSHOP_FOTO = {
@@ -236,27 +225,34 @@ export default function Widget() {
 
   if (result) {
     return (
-      <div style={styles.wrap}>
-        <style>{layoutCss}</style>
-        <div className="abr-panel">
-          {result.coveredByGiftCard ? (
-            <>
-              <h2 style={{ color: "var(--accent)" }}>Boeking bevestigd!</h2>
-              <p>Je cadeaubon dekte het volledige bedrag — je reservatie is meteen bevestigd. Je ontvangt zo een bevestigingsmail.</p>
-            </>
-          ) : (
-            <>
-              <h2 style={{ color: "var(--accent)" }}>Bijna klaar!</h2>
-              <p>Je reservatie is aangemaakt. Rond de betaling af om ze te bevestigen.</p>
-              <p style={{ fontWeight: 700 }}>Te betalen: €{result.amountDue.toFixed(2)}</p>
-              {result.mocked && (
-                <p style={{ color: "var(--muted)", fontSize: 13 }}>
-                  (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
-                </p>
+      <div className="aar">
+        <style dangerouslySetInnerHTML={{ __html: HUISSTIJL_CSS + layoutCss }} />
+        <div className="aar-wrap">
+          <div className="aar-paneel">
+            <Regenboog />
+            <div className="aar-paneel-in">
+              {result.coveredByGiftCard ? (
+                <>
+                  <p className="aar-eyebrow">Art Attack Room</p>
+                  <h1 className="abr-titel">Boeking bevestigd</h1>
+                  <p>Je cadeaubon dekte het volledige bedrag, dus je reservatie is meteen bevestigd. Je ontvangt zo een bevestigingsmail.</p>
+                </>
+              ) : (
+                <>
+                  <p className="aar-eyebrow">Nog één stap</p>
+                  <h1 className="abr-titel">Bijna klaar</h1>
+                  <p>Je reservatie is aangemaakt. Rond de betaling af om ze te bevestigen.</p>
+                  <p className="abr-te-betalen">Te betalen <span>€{result.amountDue.toFixed(2)}</span></p>
+                  {result.mocked && (
+                    <p style={{ color: "var(--muted)", fontSize: 13 }}>
+                      (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
+                    </p>
+                  )}
+                  <a href={result.checkoutUrl} className="aar-knop">Naar betaling →</a>
+                </>
               )}
-              <a href={result.checkoutUrl} style={styles.primaryBtn}>Naar betaling</a>
-            </>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -264,103 +260,109 @@ export default function Widget() {
 
   // ---------- Stap 2: het gekozen tijdstip boeken ----------
   if (gekozen) {
-    const kleur = kleurVan[gekozen.service] || "var(--accent)";
+    const kleur = kleurVan[gekozen.service] || "var(--koraal)";
     const foto = WORKSHOP_FOTO[gekozen.service];
+    const knopUit = !form.termsAccepted || submitting || pastNog !== true || price === null;
     return (
-      <div style={styles.wrap}>
-        <style>{layoutCss}</style>
-        <div className="abr-panel">
-          <button type="button" className="abr-terug" onClick={() => { setGekozen(null); setError(""); }}>
-            ‹ Ander tijdstip of andere workshop
-          </button>
+      <div className="aar">
+        <style dangerouslySetInnerHTML={{ __html: HUISSTIJL_CSS + layoutCss }} />
+        <div className="aar-wrap">
+          <div className="aar-paneel">
+            <Regenboog />
+            <div className="aar-paneel-in">
+              <button type="button" className="abr-terug" onClick={() => { setGekozen(null); setError(""); }}>
+                ← Ander tijdstip of andere workshop
+              </button>
 
-          {foto && <img src={foto.src} alt={foto.alt} className="abr-foto" />}
-
-          <div className="abr-keuze" style={{ borderLeftColor: kleur }}>
-            <p className="abr-keuze-titel">{labelVan[gekozen.service] || gekozen.service}</p>
-            <p className="abr-keuze-wanneer">
-              {dagLabel(fromISO(gekozen.dateISO))} om {gekozen.start}
-            </p>
-          </div>
-
-          {currentService && (
-            <>
-              <div style={styles.row}>
-                <span style={styles.label}>Aantal personen</span>
-                <div style={styles.stepper}>
-                  <button type="button" style={styles.stepBtn} aria-label="Minder personen"
-                    onClick={() => setPartySize(Math.max(currentService.minOnlinePartySize ?? 1, partySize - 1))}>−</button>
-                  <span style={{ minWidth: 24, textAlign: "center" }}>{partySize}</span>
-                  <button type="button" style={styles.stepBtn} aria-label="Meer personen"
-                    onClick={() => setPartySize(Math.min(currentService.maxOnlinePartySize ?? 7, partySize + 1))}>+</button>
+              <div className="abr-keuze" style={{ borderTopColor: kleur }}>
+                {foto && <img src={foto.src} alt={foto.alt} className="abr-foto" />}
+                <div className="abr-keuze-tekst">
+                  <h2 className="abr-keuze-titel">{labelVan[gekozen.service] || gekozen.service}</h2>
+                  <p className="abr-keuze-wanneer">
+                    {dagLabel(fromISO(gekozen.dateISO))} · {gekozen.start}
+                  </p>
                 </div>
-                {pricePerPerson !== null && <span style={styles.price}>€{pricePerPerson}pp</span>}
               </div>
-              {currentService.maxOnlinePartySize && (
-                <p style={styles.note}>
-                  Groepen groter dan {currentService.maxOnlinePartySize}? Mail naar{" "}
-                  <a href="mailto:artattackroom@gmail.com" style={{ color: "var(--accent)" }}>artattackroom@gmail.com</a>.
-                </p>
+
+              {currentService && (
+                <>
+                  <div className="abr-personen">
+                    <span className="aar-eyebrow" style={{ margin: 0 }}>Aantal personen</span>
+                    <div className="abr-stepper">
+                      <button type="button" aria-label="Minder personen"
+                        onClick={() => setPartySize(Math.max(currentService.minOnlinePartySize ?? 1, partySize - 1))}>−</button>
+                      <span>{partySize}</span>
+                      <button type="button" aria-label="Meer personen"
+                        onClick={() => setPartySize(Math.min(currentService.maxOnlinePartySize ?? 7, partySize + 1))}>+</button>
+                    </div>
+                    {pricePerPerson !== null && <span className="abr-prijs">€{pricePerPerson}<small> pp</small></span>}
+                  </div>
+                  {currentService.maxOnlinePartySize && (
+                    <p className="abr-klein">
+                      Groepen groter dan {currentService.maxOnlinePartySize}? Mail naar{" "}
+                      <a href="mailto:artattackroom@gmail.com" className="aar-link">artattackroom@gmail.com</a>.
+                    </p>
+                  )}
+                  {pastNog === false && (
+                    <p className="abr-waarschuwing">
+                      Voor {partySize} personen is er op dit tijdstip geen plaats meer. Kies minder personen
+                      of <button type="button" className="abr-linkknop" onClick={() => setGekozen(null)}>een ander tijdstip</button>.
+                    </p>
+                  )}
+
+                  <form onSubmit={submitBooking} style={{ marginTop: 22 }}>
+                    <input required placeholder="Naam" value={form.name} className="aar-veld"
+                      onChange={e => setForm({ ...form, name: e.target.value })} />
+                    <input required type="email" placeholder="E-mail" value={form.email} className="aar-veld"
+                      onChange={e => setForm({ ...form, email: e.target.value })} />
+                    <input required placeholder="Telefoon" value={form.phone} className="aar-veld"
+                      onChange={e => setForm({ ...form, phone: e.target.value })} />
+                    <label className="abr-veldlabel" htmlFor="abr-geboortedatum">Geboortedatum</label>
+                    <input id="abr-geboortedatum" required type="date" value={form.birthDate} className="aar-veld"
+                      onChange={e => setForm({ ...form, birthDate: e.target.value })} />
+                    <textarea placeholder="Notitie (optioneel)" value={form.note} className="aar-veld" style={{ minHeight: 70 }}
+                      onChange={e => setForm({ ...form, note: e.target.value })} />
+
+                    <input placeholder="Cadeaubon-code (optioneel)" value={form.giftCardCode} className="aar-veld"
+                      onChange={e => setForm({ ...form, giftCardCode: e.target.value })} />
+
+                    <label className="aar-vink">
+                      <input type="checkbox" checked={form.invoiceRequested}
+                        onChange={e => setForm({ ...form, invoiceRequested: e.target.checked })} />
+                      Ik wens een factuur
+                    </label>
+                    {form.invoiceRequested && (
+                      <>
+                        {/* BTW-nummer verplicht bij een factuur (Robin, aug 2026) —
+                            zie controleerFactuurgegevens() op de server. */}
+                        <input required placeholder="BTW-nummer (verplicht)" value={form.vatNumber} className="aar-veld"
+                          onChange={e => setForm({ ...form, vatNumber: e.target.value })} />
+                        <input placeholder="Bedrijfsnaam" value={form.companyName} className="aar-veld"
+                          onChange={e => setForm({ ...form, companyName: e.target.value })} />
+                      </>
+                    )}
+
+                    <label className="aar-vink">
+                      <input type="checkbox" checked={form.marketingOptIn}
+                        onChange={e => setForm({ ...form, marketingOptIn: e.target.checked })} />
+                      Ik ontvang graag nieuws en promoties per e-mail
+                    </label>
+                    <label className="aar-vink">
+                      <input required type="checkbox" checked={form.termsAccepted}
+                        onChange={e => setForm({ ...form, termsAccepted: e.target.checked })} />
+                      Ik ga akkoord met de algemene voorwaarden
+                    </label>
+
+                    {error && <p className="abr-waarschuwing">{error}</p>}
+
+                    <button type="submit" disabled={knopUit} className="aar-knop" style={{ marginTop: 18 }}>
+                      {submitting ? "Bezig…" : price !== null ? `Bevestig en betaal — €${price}` : "Bevestig en betaal"}
+                    </button>
+                  </form>
+                </>
               )}
-              {pastNog === false && (
-                <p className="abr-waarschuwing">
-                  Voor {partySize} personen is er op dit tijdstip geen plaats meer. Kies minder personen
-                  of <button type="button" className="abr-linkknop" onClick={() => setGekozen(null)}>een ander tijdstip</button>.
-                </p>
-              )}
-
-              <form onSubmit={submitBooking} style={{ marginTop: 20 }}>
-                <input required placeholder="Naam" value={form.name}
-                  onChange={e => setForm({ ...form, name: e.target.value })} style={styles.input} />
-                <input required type="email" placeholder="E-mail" value={form.email}
-                  onChange={e => setForm({ ...form, email: e.target.value })} style={styles.input} />
-                <input required placeholder="Telefoon" value={form.phone}
-                  onChange={e => setForm({ ...form, phone: e.target.value })} style={styles.input} />
-                <input required type="date" placeholder="Geboortedatum" value={form.birthDate}
-                  onChange={e => setForm({ ...form, birthDate: e.target.value })} style={styles.input} />
-                <textarea placeholder="Notitie (optioneel)" value={form.note}
-                  onChange={e => setForm({ ...form, note: e.target.value })} style={{ ...styles.input, minHeight: 60 }} />
-
-                <input placeholder="Cadeaubon-code (optioneel)" value={form.giftCardCode}
-                  onChange={e => setForm({ ...form, giftCardCode: e.target.value })} style={styles.input} />
-
-                <label style={styles.checkboxRow}>
-                  <input type="checkbox" checked={form.invoiceRequested}
-                    onChange={e => setForm({ ...form, invoiceRequested: e.target.checked })} />
-                  Ik wens een factuur
-                </label>
-                {form.invoiceRequested && (
-                  <>
-                    {/* BTW-nummer verplicht bij een factuur (Robin, aug 2026) —
-                        zie controleerFactuurgegevens() op de server. */}
-                    <input required placeholder="BTW-nummer (verplicht)" value={form.vatNumber}
-                      onChange={e => setForm({ ...form, vatNumber: e.target.value })} style={styles.input} />
-                    <input placeholder="Bedrijfsnaam" value={form.companyName}
-                      onChange={e => setForm({ ...form, companyName: e.target.value })} style={styles.input} />
-                  </>
-                )}
-
-                <label style={styles.checkboxRow}>
-                  <input type="checkbox" checked={form.marketingOptIn}
-                    onChange={e => setForm({ ...form, marketingOptIn: e.target.checked })} />
-                  Ik ontvang graag nieuws en promoties per e-mail
-                </label>
-                <label style={styles.checkboxRow}>
-                  <input required type="checkbox" checked={form.termsAccepted}
-                    onChange={e => setForm({ ...form, termsAccepted: e.target.checked })} />
-                  Ik ga akkoord met de algemene voorwaarden
-                </label>
-
-                {error && <p style={{ color: "#FF8A8A" }}>{error}</p>}
-
-                <button type="submit"
-                  disabled={!form.termsAccepted || submitting || pastNog !== true || price === null}
-                  style={{ ...styles.primaryBtn, ...((!form.termsAccepted || pastNog !== true) ? { opacity: 0.5 } : {}) }}>
-                  {submitting ? "Bezig…" : price !== null ? `Bevestig en betaal — €${price}` : "Bevestig en betaal"}
-                </button>
-              </form>
-            </>
-          )}
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -371,173 +373,192 @@ export default function Widget() {
   const dagSessies = selectedDateISO ? (agenda[selectedDateISO] || []) : [];
 
   return (
-    <div style={styles.wrap}>
-      <style>{layoutCss}</style>
-      <div className="abr-panel">
-        <h1 className="abr-titel">Boek je workshop</h1>
-        <p style={{ ...styles.note, margin: "0 0 4px" }}>
-          Kies een dag en ontdek welke workshops er die dag nog vrij zijn.
-        </p>
-        <p style={{ ...styles.note, margin: 0 }}>
-          Iemand verrassen? <a href="/widget/cadeaubon" style={{ color: "var(--accent)" }}>Koop een cadeaubon</a>.
-        </p>
-
-        {/* Legende: welke kleur bij welke workshop hoort, en hoe "volzet" eruitziet. */}
-        <ul className="abr-legende" aria-label="Legende">
-          {agendaServices.map(s => (
-            <li key={s.code}>
-              <span className="abr-stip" style={{ background: kleurVan[s.code] }} />
-              {s.label}
-            </li>
-          ))}
-          {agendaServices.length > 0 && (
-            <li>
-              <span className="abr-stip abr-stip-volzet" style={{ borderColor: "var(--muted)" }} />
-              volzet
-            </li>
-          )}
-        </ul>
-
-        <div style={styles.calHeader}>
-          <button type="button" style={{ ...styles.navBtn, ...(kanTerug ? {} : { opacity: 0.3 }) }}
-            disabled={!kanTerug} onClick={() => shiftMonth(-1)} aria-label="Vorige maand">‹</button>
-          <span>{MONTHS_NL[viewMonth]} {viewYear}</span>
-          <button type="button" style={{ ...styles.navBtn, ...(kanVerder ? {} : { opacity: 0.3 }) }}
-            disabled={!kanVerder} onClick={() => shiftMonth(1)} aria-label="Volgende maand">›</button>
-        </div>
-
-        <div className="abr-kalender" style={{ opacity: loadingAgenda ? 0.5 : 1 }}>
-          {WEEKDAYS_NL.map(w => <div key={w} className="abr-dow">{w}</div>)}
-          {grid.map((date, i) => {
-            if (!date) return <div key={i} />;
-            const iso = toISO(date);
-            const actief = binnenBereik(date);
-            const sessies = actief ? (agenda[iso] || []) : [];
-            // Eén stip per workshop: vol als er die dag nog een tijdstip vrij
-            // is, een leeg ringetje als alles van die workshop volzet is.
-            const perWorkshop = [];
-            for (const s of agendaServices) {
-              const vanDeze = sessies.filter(x => x.service === s.code);
-              if (vanDeze.length) perWorkshop.push({ code: s.code, vrij: vanDeze.some(x => x.vrij) });
-            }
-            const geselecteerd = iso === selectedDateISO;
-            return (
-              <button
-                key={i}
-                type="button"
-                disabled={!actief || sessies.length === 0}
-                onClick={() => setSelectedDateISO(iso)}
-                className={`abr-dag${geselecteerd ? " abr-dag-gekozen" : ""}${!actief ? " abr-dag-buiten" : ""}`}
-                aria-label={`${dagLabel(date)}${perWorkshop.length ? ": " + perWorkshop.map(p => `${labelVan[p.code]} ${p.vrij ? "vrij" : "volzet"}`).join(", ") : ""}`}
-              >
-                <span>{date.getDate()}</span>
-                <span className="abr-dag-stippen">
-                  {perWorkshop.map(p => (
-                    <span
-                      key={p.code}
-                      className={`abr-stip abr-stip-klein${p.vrij ? "" : " abr-stip-volzet"}`}
-                      style={p.vrij ? { background: kleurVan[p.code] } : { borderColor: kleurVan[p.code] }}
-                    />
-                  ))}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div style={{ marginTop: 18 }}>
-          {loadingAgenda && <p style={{ color: "var(--muted)" }}>Agenda laden…</p>}
-          {!loadingAgenda && !selectedDateISO && (
-            <p style={{ color: "var(--muted)" }}>
-              Deze maand is er online niets meer vrij.{kanVerder ? " Kijk eens bij de volgende maand." : ""}
+    <div className="aar">
+      <style dangerouslySetInnerHTML={{ __html: HUISSTIJL_CSS + layoutCss }} />
+      <div className="aar-wrap">
+        <div className="aar-paneel">
+          <Regenboog />
+          <div className="aar-paneel-in">
+            <p className="aar-eyebrow">Art Attack Room</p>
+            <h1 className="abr-titel">Boek je workshop</h1>
+            <p className="abr-intro">
+              Kies een dag en ontdek welke workshops er die dag nog vrij zijn.
             </p>
-          )}
-          {!loadingAgenda && selectedDateISO && (
-            <>
-              <p className="abr-dagtitel">{dagLabel(fromISO(selectedDateISO))}</p>
-              <div style={styles.slotList}>
-                {dagSessies.map(s => (
-                  <div key={`${s.service}-${s.start}`}>
-                    <button
-                      type="button"
-                      disabled={!s.vrij}
-                      onClick={() => {
-                        setGekozen({ service: s.service, dateISO: selectedDateISO, start: s.start });
-                        setError("");
-                      }}
-                      className={`abr-sessie${s.vrij ? "" : " abr-sessie-volzet"}`}
-                      style={{ borderLeftColor: kleurVan[s.service] }}
-                    >
-                      <span className="abr-sessie-uur">{s.start}</span>
-                      <span className="abr-sessie-naam">{labelVan[s.service] || s.service}</span>
-                      <span className="abr-sessie-status">{s.vrij ? "Boek nu" : "volzet"}</span>
-                    </button>
+            <p className="abr-klein">
+              Iemand verrassen? <a href="/widget/cadeaubon" className="aar-link">Koop een cadeaubon</a>
+            </p>
+
+            {/* Legende: welke kleur bij welke workshop hoort, en hoe "volzet" eruitziet. */}
+            <ul className="abr-legende" aria-label="Legende">
+              {agendaServices.map(s => (
+                <li key={s.code}>
+                  <span className="abr-stip" style={{ background: kleurVan[s.code] }} />
+                  {s.label}
+                </li>
+              ))}
+              {agendaServices.length > 0 && (
+                <li>
+                  <span className="abr-stip abr-stip-volzet" style={{ borderColor: "var(--muted)" }} />
+                  volzet
+                </li>
+              )}
+            </ul>
+
+            <div className="abr-maandkop">
+              <button type="button" className="abr-pijl" disabled={!kanTerug}
+                onClick={() => shiftMonth(-1)} aria-label="Vorige maand">←</button>
+              <span className="aar-disp">{MONTHS_NL[viewMonth]} {viewYear}</span>
+              <button type="button" className="abr-pijl" disabled={!kanVerder}
+                onClick={() => shiftMonth(1)} aria-label="Volgende maand">→</button>
+            </div>
+
+            <div className="abr-kalender" style={{ opacity: loadingAgenda ? 0.5 : 1 }}>
+              {WEEKDAYS_NL.map(w => <div key={w} className="abr-dow">{w}</div>)}
+              {grid.map((date, i) => {
+                if (!date) return <div key={i} />;
+                const iso = toISO(date);
+                const actief = binnenBereik(date);
+                const sessies = actief ? (agenda[iso] || []) : [];
+                // Eén blokje per workshop: vol als er die dag nog een tijdstip vrij
+                // is, enkel een rand als alles van die workshop volzet is.
+                const perWorkshop = [];
+                for (const s of agendaServices) {
+                  const vanDeze = sessies.filter(x => x.service === s.code);
+                  if (vanDeze.length) perWorkshop.push({ code: s.code, vrij: vanDeze.some(x => x.vrij) });
+                }
+                const geselecteerd = iso === selectedDateISO;
+                return (
+                  <button
+                    key={i}
+                    type="button"
+                    disabled={!actief || sessies.length === 0}
+                    onClick={() => setSelectedDateISO(iso)}
+                    className={`abr-dag${geselecteerd ? " abr-dag-gekozen" : ""}${!actief ? " abr-dag-buiten" : ""}`}
+                    aria-pressed={geselecteerd}
+                    aria-label={`${dagLabel(date)}${perWorkshop.length ? ": " + perWorkshop.map(p => `${labelVan[p.code]} ${p.vrij ? "vrij" : "volzet"}`).join(", ") : ""}`}
+                  >
+                    <span>{date.getDate()}</span>
+                    <span className="abr-dag-stippen">
+                      {perWorkshop.map(p => (
+                        <span
+                          key={p.code}
+                          className={`abr-stip abr-stip-klein${p.vrij ? "" : " abr-stip-volzet"}`}
+                          style={p.vrij ? { background: kleurVan[p.code] } : { borderColor: kleurVan[p.code] }}
+                        />
+                      ))}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ marginTop: 24 }}>
+              {loadingAgenda && <p className="abr-klein">Agenda laden…</p>}
+              {!loadingAgenda && !selectedDateISO && (
+                <p className="abr-klein">
+                  Deze maand is er online niets meer vrij.{kanVerder ? " Kijk eens bij de volgende maand." : ""}
+                </p>
+              )}
+              {!loadingAgenda && selectedDateISO && (
+                <>
+                  <p className="aar-eyebrow abr-dagtitel">{dagLabel(fromISO(selectedDateISO))}</p>
+                  <div className="abr-sessies">
+                    {dagSessies.map(s => (
+                      <button
+                        key={`${s.service}-${s.start}`}
+                        type="button"
+                        disabled={!s.vrij}
+                        onClick={() => {
+                          setGekozen({ service: s.service, dateISO: selectedDateISO, start: s.start });
+                          setError("");
+                        }}
+                        className={`abr-sessie${s.vrij ? "" : " abr-sessie-volzet"}`}
+                        style={{ borderLeftColor: kleurVan[s.service] }}
+                      >
+                        <span className="abr-sessie-uur">{s.start}</span>
+                        <span className="abr-sessie-naam">{labelVan[s.service] || s.service}</span>
+                        <span className="abr-sessie-status">{s.vrij ? "Boek nu →" : "Volzet"}</span>
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </div>
-            </>
-          )}
+                </>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>
   );
 }
 
+// Opmaak die enkel deze pagina nodig heeft. De algemene huisstijl (letters,
+// kleuren, knoppen, velden) staat in lib/huisstijl.js.
 const layoutCss = `
-  .abr-panel { width: 100%; max-width: 520px; background: var(--panel); border-radius: 16px; padding: 24px; box-sizing: border-box; }
-  .abr-titel { margin: 0 0 8px; font-size: 24px; }
+  .abr-titel { font-size: 34px; margin: 0 0 12px; }
+  .abr-intro { margin: 0 0 4px; color: #ddd9d1; font-size: 15.5px; }
+  .abr-klein { margin: 0; color: var(--muted); font-size: 13.5px; }
 
-  .abr-legende { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 0; margin: 16px 0 4px; font-size: 13px; color: var(--text); }
-  .abr-legende li { display: inline-flex; align-items: center; gap: 6px; }
+  .abr-legende { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 16px 0 0; margin: 18px 0 6px; border-top: 1px solid var(--rand); font-size: 13px; font-weight: 400; }
+  .abr-legende li { display: inline-flex; align-items: center; gap: 8px; }
 
-  .abr-stip { display: inline-block; width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; }
+  .abr-stip { display: inline-block; width: 11px; height: 11px; border-radius: 1px; flex: none; }
   .abr-stip-klein { width: 7px; height: 7px; }
   .abr-stip-volzet { background: transparent !important; border: 1.5px solid; }
 
-  .abr-kalender { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; transition: opacity 0.15s; }
-  .abr-dow { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 0; }
-  .abr-dag { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px; min-height: 46px; padding: 7px 0 5px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--text); font-size: 14px; cursor: pointer; }
-  .abr-dag:disabled { cursor: default; color: var(--muted); }
-  .abr-dag-buiten { opacity: 0.25; }
-  .abr-dag-gekozen { border-color: var(--text); background: rgba(255,255,255,0.08); font-weight: 700; }
+  .abr-maandkop { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; }
+  .abr-maandkop .aar-disp { font-size: 17px; letter-spacing: -.01em; }
+  .abr-pijl { width: 36px; height: 36px; border-radius: 2px; border: 1px solid var(--rand); background: transparent; color: var(--paper); font-size: 16px; cursor: pointer; }
+  .abr-pijl:hover:not(:disabled) { border-color: var(--paper); }
+  .abr-pijl:disabled { opacity: .25; cursor: default; }
+
+  .abr-kalender { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; transition: opacity .15s; }
+  .abr-dow { text-align: center; color: var(--muted); font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; padding: 4px 0 6px; }
+  .abr-dag { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-height: 48px; padding: 8px 0 6px; border-radius: 2px; border: 1px solid var(--rand); background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s; }
+  .abr-dag:hover:not(:disabled) { border-color: rgba(255,255,255,.4); }
+  .abr-dag:disabled { cursor: default; color: #6f6b64; background: transparent; font-weight: 400; }
+  .abr-dag-buiten { opacity: .3; }
+  .abr-dag-gekozen, .abr-dag-gekozen:hover:not(:disabled) { border-color: var(--paper); background: #1e1e22; box-shadow: inset 0 -3px 0 var(--paper); }
   .abr-dag-stippen { display: flex; gap: 3px; min-height: 7px; }
 
-  .abr-dagtitel { margin: 0 0 8px; font-weight: 600; }
-  .abr-dagtitel::first-letter { text-transform: uppercase; }
-  .abr-sessie { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--line); border-left: 5px solid; background: transparent; color: var(--text); text-align: left; cursor: pointer; font-size: 15px; }
-  .abr-sessie:hover:not(:disabled) { background: rgba(255,255,255,0.05); }
-  .abr-sessie-uur { font-weight: 700; min-width: 46px; }
-  .abr-sessie-naam { flex: 1; }
-  .abr-sessie-status { font-size: 13px; font-weight: 600; color: var(--accent); }
-  .abr-sessie-volzet { opacity: 0.45; cursor: default; }
-  .abr-sessie-volzet .abr-sessie-status { color: var(--muted); }
+  .abr-dagtitel { margin: 0 0 10px; color: var(--paper); }
+  .abr-sessies { display: flex; flex-direction: column; border: 1px solid var(--rand); background: var(--ink); }
+  .abr-sessie { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: none; border-bottom: 1px solid var(--rand); border-left: 4px solid; background: transparent; color: var(--paper); text-align: left; cursor: pointer; font-size: 15px; font-weight: 300; transition: background .15s; }
+  .abr-sessie:last-child { border-bottom: none; }
+  .abr-sessie:hover:not(:disabled) { background: #1a1a1e; }
+  .abr-sessie-uur { font-weight: 700; min-width: 48px; }
+  .abr-sessie-naam { flex: 1; color: #ddd9d1; }
+  .abr-sessie-status { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+  .abr-sessie:hover:not(:disabled) .abr-sessie-status { color: var(--geel); }
+  .abr-sessie-volzet { cursor: default; }
+  .abr-sessie-volzet .abr-sessie-uur, .abr-sessie-volzet .abr-sessie-naam { color: #6f6b64; text-decoration: line-through; text-decoration-thickness: 1px; }
+  .abr-sessie-volzet .abr-sessie-status { color: #6f6b64; }
 
-  .abr-terug { border: none; background: none; color: var(--muted); font-size: 13px; padding: 0; margin-bottom: 14px; cursor: pointer; }
-  .abr-foto { width: 100%; height: 170px; object-fit: cover; border-radius: 12px; display: block; margin-bottom: 14px; }
-  .abr-keuze { border-left: 5px solid; padding: 2px 0 2px 12px; margin-bottom: 16px; }
-  .abr-keuze-titel { margin: 0; font-size: 19px; font-weight: 700; }
-  .abr-keuze-wanneer { margin: 2px 0 0; color: var(--muted); }
-  .abr-waarschuwing { color: #FF8A8A; font-size: 14px; }
+  .abr-terug { border: none; background: none; color: var(--muted); font-size: 11.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; padding: 0; margin-bottom: 18px; cursor: pointer; }
+  .abr-terug:hover { color: var(--paper); }
+  .abr-keuze { border-top: 4px solid; background: var(--ink); border-left: 1px solid var(--rand); border-right: 1px solid var(--rand); border-bottom: 1px solid var(--rand); margin-bottom: 20px; }
+  .abr-foto { width: 100%; height: 170px; object-fit: cover; display: block; }
+  .abr-keuze-tekst { padding: 16px 18px 18px; }
+  .abr-keuze-titel { font-size: 24px; margin: 0; }
+  .abr-keuze-wanneer { margin: 6px 0 0; color: #ddd9d1; }
+  .abr-keuze-wanneer::first-letter { text-transform: uppercase; }
+
+  .abr-personen { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; flex-wrap: wrap; }
+  .abr-stepper { display: flex; align-items: center; border: 1px solid var(--rand); border-radius: 2px; }
+  .abr-stepper button { width: 38px; height: 38px; border: none; background: transparent; color: var(--paper); font-size: 18px; cursor: pointer; }
+  .abr-stepper button:hover { background: #1e1e22; }
+  .abr-stepper span { min-width: 32px; text-align: center; font-weight: 700; }
+  .abr-prijs { margin-left: auto; font-family: 'Archivo Black', Impact, sans-serif; font-size: 24px; color: var(--paper); }
+  .abr-prijs small { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+  .abr-veldlabel { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 4px 0 6px; }
+  .abr-waarschuwing { color: #ff8a7a; font-size: 14px; font-weight: 400; margin: 10px 0 0; }
   .abr-linkknop { border: none; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+  .abr-te-betalen { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--rand); border-bottom: 1px solid var(--rand); padding: 14px 0; margin: 18px 0; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
+  .abr-te-betalen span { font-family: 'Archivo Black', Impact, sans-serif; font-size: 26px; letter-spacing: 0; color: var(--paper); }
 
   @media (max-width: 420px) {
-    .abr-panel { padding: 18px 14px; border-radius: 0; }
-    .abr-dag { min-height: 42px; font-size: 13px; }
+    .abr-titel { font-size: 30px; }
+    .abr-dag { min-height: 44px; font-size: 13px; }
+    .abr-sessie { padding: 13px 12px; gap: 10px; }
   }
 `;
-
-const styles = {
-  wrap: { minHeight: "100vh", display: "flex", justifyContent: "center", alignItems: "flex-start", padding: "24px 12px", boxSizing: "border-box" },
-  row: { display: "flex", alignItems: "center", gap: 12, marginBottom: 8 },
-  label: { color: "var(--muted)", fontSize: 13 },
-  stepper: { display: "flex", alignItems: "center", gap: 10 },
-  stepBtn: { width: 30, height: 30, borderRadius: 8, border: "1px solid var(--line)", background: "transparent", color: "var(--text)", fontSize: 18 },
-  price: { marginLeft: "auto", fontWeight: 700, color: "var(--accent)", fontSize: 20 },
-  note: { color: "var(--muted)", fontSize: 13 },
-  calHeader: { display: "flex", justifyContent: "space-between", alignItems: "center", margin: "16px 0 8px" },
-  navBtn: { background: "transparent", border: "1px solid var(--line)", color: "var(--text)", borderRadius: 8, width: 30, height: 30 },
-  slotList: { display: "flex", flexDirection: "column", gap: 8 },
-  input: { display: "block", width: "100%", boxSizing: "border-box", marginBottom: 10, padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "#1C1C1F", color: "var(--text)" },
-  checkboxRow: { display: "flex", alignItems: "center", gap: 8, fontSize: 14, marginBottom: 10 },
-  primaryBtn: { display: "inline-block", width: "100%", textAlign: "center", padding: "12px 16px", borderRadius: 10, border: "none", background: "var(--accent)", color: "#fff", fontWeight: 700, textDecoration: "none" }
-};

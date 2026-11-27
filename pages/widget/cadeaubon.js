@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { HUISSTIJL_CSS, Regenboog } from "../../lib/huisstijl";
 
 const PRESET_AMOUNTS = [25, 50, 75, 100];
 
@@ -37,85 +38,95 @@ export default function CadeaubonKopen() {
 
   if (result) {
     return (
-      <div style={styles.wrap}>
-        <div style={styles.card}>
-          <h2 style={{ color: "var(--accent)" }}>Bijna klaar!</h2>
-          <p>Rond de betaling af — je ontvangt de cadeaubon-code meteen per e-mail.</p>
-          {result.mocked && (
-            <p style={{ color: "var(--muted)", fontSize: 13 }}>
-              (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
-            </p>
-          )}
-          <a href={result.checkoutUrl} style={styles.primaryBtn}>Naar betaling</a>
-        </div>
-      </div>
+      <Schil>
+        <p className="aar-eyebrow">Nog één stap</p>
+        <h1 style={styles.h1}>Bijna klaar</h1>
+        <p>Rond de betaling af. Je ontvangt de cadeaubon-code meteen per e-mail.</p>
+        {result.mocked && (
+          <p style={{ color: "var(--muted)", fontSize: 13 }}>
+            (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
+          </p>
+        )}
+        <a href={result.checkoutUrl} className="aar-knop" style={{ marginTop: 18 }}>Naar betaling →</a>
+      </Schil>
     );
   }
 
   return (
-    <div style={styles.wrap}>
-      <div style={styles.card}>
-        <h1 style={styles.h1}>Cadeaubon kopen</h1>
-        <p style={styles.note}>
-          Bruikbaar voor al onze workshops, 1 jaar geldig.
-        </p>
+    <Schil>
+      <p className="aar-eyebrow">Art Attack Room</p>
+      <h1 style={styles.h1}>Cadeaubon</h1>
+      <p style={styles.note}>
+        Bruikbaar voor al onze workshops, 1 jaar geldig.
+      </p>
 
-        <div style={styles.presetRow}>
-          {PRESET_AMOUNTS.map(a => (
+      <p className="aar-eyebrow" style={{ marginTop: 22 }}>Kies een bedrag</p>
+      <div style={styles.presetRow}>
+        {PRESET_AMOUNTS.map(a => {
+          const gekozen = !customAmount && amount === a;
+          return (
             <button
               key={a}
               type="button"
+              aria-pressed={gekozen}
               onClick={() => { setAmount(a); setCustomAmount(""); }}
-              style={{
-                ...styles.presetBtn,
-                ...(!customAmount && amount === a ? styles.presetBtnSelected : {})
-              }}
+              style={{ ...styles.presetBtn, ...(gekozen ? styles.presetBtnSelected : {}) }}
             >
               €{a}
             </button>
-          ))}
+          );
+        })}
+      </div>
+      <input
+        placeholder="Ander bedrag (€5 – €500)"
+        type="number"
+        min="5"
+        max="500"
+        value={customAmount}
+        onChange={e => setCustomAmount(e.target.value)}
+        className="aar-veld"
+      />
+
+      <form onSubmit={submit} style={{ marginTop: 12 }}>
+        <input required placeholder="Jouw naam" value={form.name} className="aar-veld"
+          onChange={e => setForm({ ...form, name: e.target.value })} />
+        <input required type="email" placeholder="Jouw e-mail" value={form.email} className="aar-veld"
+          onChange={e => setForm({ ...form, email: e.target.value })} />
+        <textarea placeholder="Boodschap voor de ontvanger (optioneel)" value={form.note} className="aar-veld"
+          onChange={e => setForm({ ...form, note: e.target.value })} style={{ minHeight: 70 }} />
+
+        {error && <p style={{ color: "#ff8a7a" }}>{error}</p>}
+
+        <button type="submit" disabled={submitting || !effectiveAmount} className="aar-knop" style={{ marginTop: 8 }}>
+          {submitting ? "Bezig…" : `Bevestig en betaal — €${effectiveAmount || 0}`}
+        </button>
+      </form>
+
+      <p style={{ ...styles.note, marginTop: 18 }}>
+        <a href="/widget" className="aar-link">← Terug naar de agenda</a>
+      </p>
+    </Schil>
+  );
+}
+
+function Schil({ children }) {
+  return (
+    <div className="aar">
+      <style dangerouslySetInnerHTML={{ __html: HUISSTIJL_CSS }} />
+      <div className="aar-wrap">
+        <div className="aar-paneel">
+          <Regenboog />
+          <div className="aar-paneel-in">{children}</div>
         </div>
-        <input
-          placeholder="Ander bedrag (€5 – €500)"
-          type="number"
-          min="5"
-          max="500"
-          value={customAmount}
-          onChange={e => setCustomAmount(e.target.value)}
-          style={styles.input}
-        />
-
-        <form onSubmit={submit} style={{ marginTop: 12 }}>
-          <input required placeholder="Jouw naam" value={form.name}
-            onChange={e => setForm({ ...form, name: e.target.value })} style={styles.input} />
-          <input required type="email" placeholder="Jouw e-mail" value={form.email}
-            onChange={e => setForm({ ...form, email: e.target.value })} style={styles.input} />
-          <textarea placeholder="Boodschap voor de ontvanger (optioneel)" value={form.note}
-            onChange={e => setForm({ ...form, note: e.target.value })} style={{ ...styles.input, minHeight: 60 }} />
-
-          {error && <p style={{ color: "#FF8A8A" }}>{error}</p>}
-
-          <button type="submit" disabled={submitting || !effectiveAmount} style={styles.primaryBtn}>
-            {submitting ? "Bezig…" : `Bevestig en betaal — €${effectiveAmount || 0}`}
-          </button>
-        </form>
-
-        <p style={{ ...styles.note, marginTop: 16 }}>
-          <a href="/widget" style={{ color: "var(--accent)" }}>← Terug naar boeken</a>
-        </p>
       </div>
     </div>
   );
 }
 
 const styles = {
-  wrap: { minHeight: "100vh", display: "flex", justifyContent: "center", padding: "24px 12px" },
-  card: { width: "100%", maxWidth: 480, background: "var(--panel)", borderRadius: 16, padding: 24 },
-  h1: { fontSize: 22, marginTop: 0 },
-  note: { color: "var(--muted)", fontSize: 13 },
-  presetRow: { display: "flex", gap: 8, marginBottom: 10 },
-  presetBtn: { flex: 1, padding: "10px 0", borderRadius: 10, border: "1px solid var(--line)", background: "transparent", color: "var(--text)" },
-  presetBtnSelected: { background: "var(--accent)", borderColor: "var(--accent)", fontWeight: 700 },
-  input: { display: "block", width: "100%", marginBottom: 10, padding: "10px 12px", borderRadius: 10, border: "1px solid var(--line)", background: "#1C1C1F", color: "var(--text)" },
-  primaryBtn: { display: "inline-block", width: "100%", textAlign: "center", padding: "12px 16px", borderRadius: 10, border: "none", background: "var(--accent)", color: "#fff", fontWeight: 700, textDecoration: "none", cursor: "pointer" }
+  h1: { fontSize: 34, margin: "0 0 12px" },
+  note: { color: "var(--muted)", fontSize: 13.5, margin: 0 },
+  presetRow: { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, marginBottom: 10 },
+  presetBtn: { padding: "13px 0", borderRadius: 2, border: "1px solid var(--rand)", background: "var(--ink)", color: "var(--paper)", fontFamily: "'Archivo Black', Impact, sans-serif", fontSize: 17, cursor: "pointer" },
+  presetBtnSelected: { background: "var(--paper)", borderColor: "var(--paper)", color: "var(--ink)" }
 };
