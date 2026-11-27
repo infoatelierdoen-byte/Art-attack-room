@@ -13,6 +13,42 @@ const nextConfig = {
     return [
       {
         source: "/widget",
+        headers: [
+          { key: "X-Frame-Options", value: "ALLOWALL" },
+          // De widget is bedoeld om ingesloten te worden, niet om zelf in
+          // Google te staan. Zonder dit verschijnt hij als losse pagina in
+          // de zoekresultaten, naast de echte website (nov 2026).
+          { key: "X-Robots-Tag", value: "noindex, follow" }
+        ]
+      },
+      {
+        // De back-end hoort nergens in een zoekmachine thuis.
+        source: "/backend/:pad*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }]
+      },
+      {
+        source: "/widget/:pad*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }]
+      }
+    ];
+  }
+};
+
+module.exports = nextConfig;/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  // Versienummer van deze build, zichtbaar in de kop van /backend. Bewust
+  // hier en op één plek: zo kan je in één oogopslag zien welke versie er
+  // effectief op Vercel draait. Zonder dat is "het werkt niet" niet te
+  // onderscheiden van "de nieuwe versie staat er nog niet op" (aug 2026).
+  // BIJ ELKE NIEUWE VERSIE HIER OPHOGEN.
+  env: { APP_VERSIE: "63" },
+  // De widget wordt via een Wix HTML-embed (iframe) getoond — X-Frame-Options
+  // moet dus NIET op DENY/SAMEORIGIN staan voor de /widget route.
+  async headers() {
+    return [
+      {
+        source: "/widget",
         headers: [{ key: "X-Frame-Options", value: "ALLOWALL" }]
       }
     ];
