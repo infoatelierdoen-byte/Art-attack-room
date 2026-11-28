@@ -1,4 +1,5 @@
 import Boeking, { BOEKING_CSS } from "../components/Boeking";
+import { FotoProvider } from "../components/Foto";
 import { HUISSTIJL_CSS, Regenboog } from "../lib/huisstijl";
 
 // De pop-up (geopend via public/embed.js): de boekingsmodule in een smal
@@ -11,7 +12,10 @@ export default function Widget() {
         <div className="aar-paneel">
           <Regenboog />
           <div className="aar-paneel-in">
-            <Boeking weergave="paneel" />
+            {/* Toont de eigen foto's; bewerken gebeurt op /boeken. */}
+            <FotoProvider>
+              <Boeking weergave="paneel" />
+            </FotoProvider>
           </div>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WORKSHOP_KLEUR, RESERVEKLEUREN, CONTACT_URL, Regenboog } from "../lib/huisstijl";
+import { BewerkbareFoto } from "./Foto";
 
 const MONTHS_NL = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -8,7 +9,8 @@ const MONTHS_NL = [
 const WEEKDAYS_NL = ["Ma", "Di", "Wo", "Do", "Vr", "Za", "Zo"];
 const WEEKDAYS_LANG = ["zondag", "maandag", "dinsdag", "woensdag", "donderdag", "vrijdag", "zaterdag"];
 
-// Sfeerfoto per workshop, bovenaan de boekingsstap. Staat in public/images/.
+// Standaard-sfeerfoto per workshop, bovenaan de boekingsstap (public/images/).
+// Robin kan ze vervangen via de bewerkmodus; die eigen foto wint dan.
 const WORKSHOP_FOTO = {
   action_painting: {
     src: "/images/action-painting.jpg",
@@ -297,7 +299,12 @@ export default function Boeking({ weergave = "paneel" }) {
           {isNaast ? "× Sluiten" : "← Ander tijdstip of andere workshop"}
         </button>
         <div className="abr-keuze" style={{ borderTopColor: kleur }}>
-          {foto && <img src={foto.src} alt={foto.alt} className="abr-foto" />}
+          {/* Vervangbaar in de bewerkmodus (plaats "boeking.<workshop>"). Een
+              workshop zonder standaardfoto toont enkel iets zodra er een
+              eigen foto voor is — of, in bewerkmodus, een leeg vak om er
+              een op te slepen. */}
+          <BewerkbareFoto plaats={`boeking.${gekozen.service}`} standaard={foto} className="abr-foto"
+            label={`Foto ${labelVan[gekozen.service] || gekozen.service} · boekingsscherm`} />
           <div className="abr-keuze-tekst">
             <h2 className="abr-keuze-titel">{labelVan[gekozen.service] || gekozen.service}</h2>
             <p className="abr-keuze-wanneer">
