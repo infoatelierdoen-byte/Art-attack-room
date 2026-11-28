@@ -736,8 +736,11 @@ async function main() {
       const iso = naarISO0(d);
       if (iso === groepDag) continue;
       const av = await store.getAvailability("action_painting", iso, 2);
-      const heelVrij = av.find(sl => sl.roomsLeft === 4);
-      if (heelVrij) { xlDag = iso; xlStart = heelVrij.start; }
+      // Minstens twee volledig vrije tijdstippen nodig: het ene voor de groep
+      // van 22, het andere voor de 15-personentest verderop. Anders faalt die
+      // test op dagen waar er maar één vrij tijdstip is (bv. op een zaterdag).
+      const heelVrij = av.filter(sl => sl.roomsLeft === 4);
+      if (heelVrij.length >= 2) { xlDag = iso; xlStart = heelVrij[0].start; }
     }
     const { booking: xl } = await store.createManualBooking({
       serviceCode: "action_painting", dateISO: xlDag, start: xlStart, partySize: 22,
