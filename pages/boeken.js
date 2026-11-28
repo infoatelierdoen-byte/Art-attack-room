@@ -2,15 +2,14 @@ import Head from "next/head";
 import Boeking, { BOEKING_CSS } from "../components/Boeking";
 import Nav from "../components/website/Nav";
 import Voet from "../components/website/Voet";
-import { HUISSTIJL_CSS } from "../lib/huisstijl";
+import { HUISSTIJL_CSS, Regenboog } from "../lib/huisstijl";
 import { ONTWERP_CSS } from "../lib/website/ontwerpCss";
 import { AANVULLING_CSS } from "../lib/website/aanvulling";
-import { LINKS } from "../lib/website/links";
 
 // De boekingspagina van de nieuwe website (beslist nov 2026: een gewone
-// pagina in plaats van een pop-up). Opbouw zoals de onderliggende pagina's
-// van het ontwerp: navigatie, paginakop, bladstrook, inhoud, voettekst.
-// De boekingsmodule is dezelfde als in de pop-up, hier in twee kolommen.
+// pagina in plaats van een pop-up). Navigatie en voettekst komen uit het
+// websiteontwerp; daartussen staat het boekingspaneel exact zoals in de
+// pop-up (/widget) — op Robins vraag, zonder bladstrook of aparte paginakop.
 export default function Boeken() {
   return (
     <>
@@ -18,30 +17,35 @@ export default function Boeken() {
         <title>Boek je workshop — Art Attack Room</title>
         <meta name="description" content="Bekijk in één agenda wanneer Action Painting, Fluid Art en de andere workshops van Art Attack Room nog vrij zijn, en boek meteen online." />
       </Head>
-      <style dangerouslySetInnerHTML={{ __html: ONTWERP_CSS + HUISSTIJL_CSS + AANVULLING_CSS + BOEKING_CSS }} />
+      <style dangerouslySetInnerHTML={{ __html: ONTWERP_CSS + HUISSTIJL_CSS + AANVULLING_CSS + BOEKING_CSS + PAGINA_CSS }} />
 
       <Nav huidig="boeken" />
 
-      <header className="pkop"><div className="pkop-bg" /><div className="pkop-in">
-        <span className="eyebrow" style={{ color: "var(--koraal)" }}>Online boeken</span>
-        <h1>Boek je workshop</h1>
-        <p className="hlead">
-          Alle workshops in één agenda. Kies een dag en je ziet meteen wat er die dag nog vrij is,
-          ook als je voor een andere workshop kwam. Iemand verrassen?{" "}
-          <a href={LINKS.cadeaubon}>Koop een cadeaubon</a>.
-        </p>
-      </div></header>
-      <div className="bstrook" />
-
-      <section className="nastrook"><div className="wrap">
-        <div className="shead">
-          <div><span className="eyebrow lbl" style={{ color: "var(--turkoois)" }}>Agenda</span></div>
-          <p>Elke workshop heeft zijn eigen kleur. Een leeg blokje betekent dat die workshop die dag volzet is.</p>
+      <main className="aar boeken-main">
+        <div className="aar-wrap">
+          <div className="aar-paneel">
+            <Regenboog />
+            <div className="aar-paneel-in">
+              <Boeking weergave="paneel" />
+            </div>
+          </div>
         </div>
-        <Boeking weergave="pagina" />
-      </div></section>
+      </main>
 
       <Voet />
     </>
   );
 }
+
+// Het paneel uit de pop-up, maar dan als deel van een pagina: geen volle
+// schermhoogte, en de kleurgloed blijft achter het paneel in plaats van
+// vast over het hele scherm.
+const PAGINA_CSS = `
+  .boeken-main.aar { min-height: 0; }
+  .boeken-main.aar::before { position: absolute; }
+  .boeken-main .aar-wrap { min-height: 0; padding: 56px 16px 72px; }
+  @media (max-width: 420px) {
+    .boeken-main .aar-wrap { padding: 0; }
+    .boeken-main .aar-paneel { min-height: 0; }
+  }
+`;

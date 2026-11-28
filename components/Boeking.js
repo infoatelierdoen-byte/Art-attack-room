@@ -50,10 +50,11 @@ function buildMonthGrid(year, month) {
 }
 
 // De boekingsmodule: gezamenlijke agenda van alle workshops, daarna het
-// gekozen tijdstip boeken en betalen. Wordt op twee plaatsen gebruikt:
-//   weergave="paneel"  in de pop-up (/widget), smal, één kolom
-//   weergave="pagina"  op de websitepagina /boeken, breed, twee kolommen
-// De logica is voor beide identiek; enkel de schikking verschilt.
+// gekozen tijdstip boeken en betalen. Gebruikt in de pop-up (/widget) én op
+// de websitepagina /boeken, beide als smal paneel (weergave="paneel") —
+// Robin wil op /boeken exact hetzelfde ontwerp als in de pop-up.
+// weergave="pagina" (breed, twee kolommen) bestaat nog, maar wordt op dit
+// moment nergens gebruikt.
 export default function Boeking({ weergave = "paneel" }) {
   const isPagina = weergave === "pagina";
   const bovenRef = useRef(null);
