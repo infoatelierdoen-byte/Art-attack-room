@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { HUISSTIJL_CSS, Regenboog, WORKSHOP_KLEUR, RESERVEKLEUREN } from "../lib/huisstijl";
+import { HUISSTIJL_CSS, Regenboog, WORKSHOP_KLEUR, RESERVEKLEUREN, CONTACT_URL } from "../lib/huisstijl";
 
 const MONTHS_NL = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -299,8 +299,8 @@ export default function Widget() {
                   </div>
                   {currentService.maxOnlinePartySize && (
                     <p className="abr-klein">
-                      Groepen groter dan {currentService.maxOnlinePartySize}? Mail naar{" "}
-                      <a href="mailto:artattackroom@gmail.com" className="aar-link">artattackroom@gmail.com</a>.
+                      Groepen groter dan {currentService.maxOnlinePartySize}?{" "}
+                      <a href={CONTACT_URL} target="_blank" rel="noopener" className="aar-link">Vraag het via ons contactformulier</a>.
                     </p>
                   )}
                   {pastNog === false && (
@@ -388,7 +388,10 @@ export default function Widget() {
               Iemand verrassen? <a href="/widget/cadeaubon" className="aar-link">Koop een cadeaubon</a>
             </p>
 
-            {/* Legende: welke kleur bij welke workshop hoort, en hoe "volzet" eruitziet. */}
+            {/* Legende: welke kleur bij welke workshop hoort. Volzet hoeft er niet in
+                (Robin, nov 2026): dat zie je in de kalender zelf — een leeg blokje als
+                alles van die workshop die dag volzet is, en in de daglijst staat elk
+                volzet uur grijs en doorgestreept. */}
             <ul className="abr-legende" aria-label="Legende">
               {agendaServices.map(s => (
                 <li key={s.code}>
@@ -396,12 +399,6 @@ export default function Widget() {
                   {s.label}
                 </li>
               ))}
-              {agendaServices.length > 0 && (
-                <li>
-                  <span className="abr-stip abr-stip-volzet" style={{ borderColor: "var(--muted)" }} />
-                  volzet
-                </li>
-              )}
             </ul>
 
             <div className="abr-maandkop">
