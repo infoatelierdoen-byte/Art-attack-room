@@ -1,6 +1,5 @@
 {
   "crons": [
-    { "path": "/api/admin/weekly-invoice", "schedule": "0 6 * * 1" },
     { "path": "/api/admin/daily-mails", "schedule": "0 8 * * *" }
   ]
 }
