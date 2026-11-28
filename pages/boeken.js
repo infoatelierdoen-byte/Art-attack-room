@@ -22,7 +22,7 @@ export default function Boeken() {
 
       <Nav huidig="boeken" />
 
-      <main className="aar boeken-main">
+      <main className="aar paneel-main boeken-main">
         <div className="aar-wrap">
           <Boeking weergave="naast" />
         </div>
@@ -33,17 +33,10 @@ export default function Boeken() {
   );
 }
 
-// Het paneel uit de pop-up, maar dan als deel van een pagina: geen volle
-// schermhoogte, en de kleurgloed blijft achter het paneel in plaats van
-// vast over het hele scherm.
+// Algemene paneelopmaak staat in lib/website/aanvulling.js (.paneel-main).
 const PAGINA_CSS = `
-  .boeken-main.aar { min-height: 0; }
-  .boeken-main.aar::before { position: absolute; }
-  .boeken-main .aar-wrap { min-height: 0; padding: 56px 16px 72px; }
   .boeken-main .abr-naast { width: 100%; }
   @media (max-width: 420px) {
-    .boeken-main .aar-wrap { padding: 0; }
-    .boeken-main .aar-paneel { min-height: 0; }
     .boeken-main .abr-naast { gap: 0; }
     .boeken-main .abr-naast-boek { border-top: 1px solid var(--rand); }
   }
