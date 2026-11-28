@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LINKS } from "../../lib/website/links";
+import { vangBron } from "../../lib/website/bron";
 
 // Navigatiebalk van de website, overgenomen uit het ontwerp (zelfde
 // opbouw en klassen, zodat de ontwerpstijl hem opmaakt). Het submenu
@@ -10,6 +11,10 @@ export default function Nav({ huidig }) {
   const meerRef = useRef(null);
   const knopRef = useRef(null);
   const sluitTimer = useRef(null);
+
+  // De navigatie staat op elke websitepagina: dus hier onthouden we waar de
+  // bezoeker vandaan kwam (campagne, advertentie), voor de contactformulieren.
+  useEffect(() => { vangBron(); }, []);
 
   useEffect(() => {
     function klik(e) { if (meerRef.current && !meerRef.current.contains(e.target)) setOpen(false); }

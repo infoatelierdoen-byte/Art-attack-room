@@ -38,7 +38,7 @@ export default async function handler(req, res) {
   if (uitslag.spam) return res.status(200).json({ ok: true });
 
   try {
-    await sendContactMessage(uitslag.bericht);
+    await sendContactMessage(uitslag);
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error("[contact] versturen mislukt:", err.message);
