@@ -6,7 +6,10 @@ const PRESET_AMOUNTS = [25, 50, 75, 100];
 export default function CadeaubonKopen() {
   const [amount, setAmount] = useState(50);
   const [customAmount, setCustomAmount] = useState("");
-  const [form, setForm] = useState({ name: "", email: "", note: "" });
+  const [form, setForm] = useState({
+    name: "", email: "", note: "",
+    invoiceRequested: false, vatNumber: "", companyName: ""
+  });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -23,7 +26,9 @@ export default function CadeaubonKopen() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           amount: effectiveAmount,
-          purchaser: { name: form.name, email: form.email, note: form.note }
+          purchaser: { name: form.name, email: form.email, note: form.note },
+          invoiceRequested: form.invoiceRequested,
+          invoiceDetails: form.invoiceRequested ? { vatNumber: form.vatNumber, companyName: form.companyName } : null
         })
       });
       const data = await res.json();
@@ -94,6 +99,22 @@ export default function CadeaubonKopen() {
           onChange={e => setForm({ ...form, email: e.target.value })} />
         <textarea placeholder="Boodschap voor de ontvanger (optioneel)" value={form.note} className="aar-veld"
           onChange={e => setForm({ ...form, note: e.target.value })} style={{ minHeight: 70 }} />
+
+        <label className="aar-vink">
+          <input type="checkbox" checked={form.invoiceRequested}
+            onChange={e => setForm({ ...form, invoiceRequested: e.target.checked })} />
+          Ik wens een factuur
+        </label>
+        {form.invoiceRequested && (
+          <>
+            {/* Zelfde regel als bij een boeking: BTW-nummer verplicht bij een
+                factuur (controleerFactuurgegevens() op de server). */}
+            <input required placeholder="BTW-nummer (verplicht)" value={form.vatNumber} className="aar-veld"
+              onChange={e => setForm({ ...form, vatNumber: e.target.value })} />
+            <input placeholder="Bedrijfsnaam" value={form.companyName} className="aar-veld"
+              onChange={e => setForm({ ...form, companyName: e.target.value })} />
+          </>
+        )}
 
         {error && <p style={{ color: "#ff8a7a" }}>{error}</p>}
 

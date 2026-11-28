@@ -1,7 +1,8 @@
 const store = require("../../../lib/store-sql");
 
 // POST /api/gift-cards/purchase
-// body: { amount, purchaser: { name, email, note } }
+// body: { amount, purchaser: { name, email, note },
+//         invoiceRequested?, invoiceDetails?: { vatNumber, companyName } }
 // Maakt enkel de Mollie-betaling aan — de gift_cards-rij zelf (met de
 // effectieve code) wordt pas aangemaakt zodra de betaling bevestigd is, zie
 // pages/api/mollie-webhook.js -> store.fulfillGiftCardPurchase().
@@ -12,8 +13,10 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { amount, purchaser } = req.body;
-    const { payment } = await store.createGiftCardPurchase({ amount, purchaser });
+    const { amount, purchaser, invoiceRequested, invoiceDetails } = req.body;
+    const { payment } = await store.createGiftCardPurchase({
+      amount, purchaser, invoiceRequested: !!invoiceRequested, invoiceDetails
+    });
     res.status(201).json({
       checkoutUrl: payment.checkoutUrl,
       mocked: !!payment.mocked

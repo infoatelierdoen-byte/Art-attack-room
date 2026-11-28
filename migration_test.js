@@ -457,6 +457,30 @@ function log(name, ok, extra="") { if(!ok) fails++; console.log(`${ok?"PASS":"FA
   log("Sessies worden vanzelf opnieuw aangemaakt bij het opvragen van een datum",
       avNa2.length > 0, `${avNa2.length} tijdsloten op ${isoNa}`);
 
+  // ================================================================
+  // 011 — factuur bij een gekochte cadeaubon
+  // ================================================================
+  // Eerst over de nieuwe schema.sql (waar de kolommen al in staan): moet
+  // zonder klagen werken, ook twee keer. Daarna op een "oude" tabel zonder
+  // die kolommen, met een bestaande bon: die moet invoice_requested = false
+  // krijgen en verder onaangeroerd blijven.
+  const m011 = fs.readFileSync(path.join(P,"db/migrations/011_cadeaubon_factuur.sql"),"utf8");
+  let ok11 = true;
+  try { await p.query(m011); await p.query(m011); } catch(e){ ok11=false; console.log("   "+e.message); }
+  log("011 draait zonder fout en is idempotent", ok11);
+
+  await p.query(`ALTER TABLE gift_cards DROP COLUMN IF EXISTS invoice_requested, DROP COLUMN IF EXISTS invoice_vat_number,
+                 DROP COLUMN IF EXISTS invoice_company_name, DROP COLUMN IF EXISTS billit_invoice_id`);
+  await p.query(`INSERT INTO gift_cards (code, initial_amount, remaining_amount, source)
+                 VALUES ('AAR-OUDEBON011', 40, 25, 'manual')`);
+  let ok11b = true;
+  try { await p.query(m011); } catch(e){ ok11b=false; console.log("   "+e.message); }
+  const {rows: oudeBon} = await p.query(
+    "SELECT invoice_requested, billit_invoice_id, remaining_amount FROM gift_cards WHERE code = 'AAR-OUDEBON011'");
+  log("011 op een oude tabel: kolommen erbij, bestaande bon zonder factuur",
+      ok11b && oudeBon[0].invoice_requested === false && oudeBon[0].billit_invoice_id === null && Number(oudeBon[0].remaining_amount) === 25,
+      JSON.stringify(oudeBon[0]));
+
   // Zie de toelichting in giftcard_test.js: verbindingen netjes sluiten vóór de
   // embedded server stopt, anders eindigt een geslaagde run toch met exit-code 1.
   const dbm = require(path.join(P,"lib/db.js"));

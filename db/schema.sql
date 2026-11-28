@@ -210,7 +210,11 @@ CREATE TABLE gift_cards (
     mollie_payment_id   TEXT,               -- enkel bij source = 'purchased'
     expires_at          DATE,               -- NULL = verloopt niet (bv. geïmporteerde bonnen met eigen regels)
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    disabled_at         TIMESTAMPTZ
+    disabled_at         TIMESTAMPTZ,
+    invoice_requested    BOOLEAN NOT NULL DEFAULT FALSE, -- koper vroeg een factuur (migratie 011)
+    invoice_vat_number   TEXT,
+    invoice_company_name TEXT,
+    billit_invoice_id    TEXT                -- NULL = (nog) geen factuur in Billit
 );
 
 CREATE INDEX idx_gift_cards_code ON gift_cards(code);
