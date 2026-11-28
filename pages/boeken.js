@@ -2,14 +2,15 @@ import Head from "next/head";
 import Boeking, { BOEKING_CSS } from "../components/Boeking";
 import Nav from "../components/website/Nav";
 import Voet from "../components/website/Voet";
-import { HUISSTIJL_CSS, Regenboog } from "../lib/huisstijl";
+import { HUISSTIJL_CSS } from "../lib/huisstijl";
 import { ONTWERP_CSS } from "../lib/website/ontwerpCss";
 import { AANVULLING_CSS } from "../lib/website/aanvulling";
 
 // De boekingspagina van de nieuwe website (beslist nov 2026: een gewone
 // pagina in plaats van een pop-up). Navigatie en voettekst komen uit het
-// websiteontwerp; daartussen staat het boekingspaneel exact zoals in de
-// pop-up (/widget) — op Robins vraag, zonder bladstrook of aparte paginakop.
+// websiteontwerp; daartussen de boekingspanelen in het ontwerp van de pop-up,
+// zonder bladstrook of aparte paginakop. De agenda blijft altijd zichtbaar;
+// het boekingsscherm verschijnt pas na een klik op een tijdstip.
 export default function Boeken() {
   return (
     <>
@@ -23,12 +24,7 @@ export default function Boeken() {
 
       <main className="aar boeken-main">
         <div className="aar-wrap">
-          <div className="aar-paneel">
-            <Regenboog />
-            <div className="aar-paneel-in">
-              <Boeking weergave="paneel" />
-            </div>
-          </div>
+          <Boeking weergave="naast" />
         </div>
       </main>
 
@@ -44,8 +40,11 @@ const PAGINA_CSS = `
   .boeken-main.aar { min-height: 0; }
   .boeken-main.aar::before { position: absolute; }
   .boeken-main .aar-wrap { min-height: 0; padding: 56px 16px 72px; }
+  .boeken-main .abr-naast { width: 100%; }
   @media (max-width: 420px) {
     .boeken-main .aar-wrap { padding: 0; }
     .boeken-main .aar-paneel { min-height: 0; }
+    .boeken-main .abr-naast { gap: 0; }
+    .boeken-main .abr-naast-boek { border-top: 1px solid var(--rand); }
   }
 `;

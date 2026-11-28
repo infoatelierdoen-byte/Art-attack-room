@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { WORKSHOP_KLEUR, RESERVEKLEUREN, CONTACT_URL } from "../lib/huisstijl";
+import { WORKSHOP_KLEUR, RESERVEKLEUREN, CONTACT_URL, Regenboog } from "../lib/huisstijl";
 
 const MONTHS_NL = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -51,12 +51,12 @@ function buildMonthGrid(year, month) {
 
 // De boekingsmodule: gezamenlijke agenda van alle workshops, daarna het
 // gekozen tijdstip boeken en betalen. Gebruikt in de pop-up (/widget) én op
-// de websitepagina /boeken, beide als smal paneel (weergave="paneel") —
-// Robin wil op /boeken exact hetzelfde ontwerp als in de pop-up.
-// weergave="pagina" (breed, twee kolommen) bestaat nog, maar wordt op dit
-// moment nergens gebruikt.
+// de websitepagina /boeken, in hetzelfde ontwerp:
+//   weergave="paneel"  pop-up: één paneel, stap na stap (agenda → boeken)
+//   weergave="naast"   /boeken: de agenda blijft staan, het boekingsscherm
+//                      verschijnt pas na een klik op een tijdstip, ernaast
+//                      (breed scherm) of eronder (gsm). Robin, nov 2026.
 export default function Boeking({ weergave = "paneel" }) {
-  const isPagina = weergave === "pagina";
   const bovenRef = useRef(null);
   const today = useMemo(() => new Date(), []);
   const vandaag = useMemo(() => new Date(today.getFullYear(), today.getMonth(), today.getDate()), [today]);
@@ -231,105 +231,108 @@ export default function Boeking({ weergave = "paneel" }) {
   const kanTerug = viewYear > vandaag.getFullYear() || (viewYear === vandaag.getFullYear() && viewMonth > vandaag.getMonth());
   const kanVerder = new Date(viewYear, viewMonth + 1, 1) <= maxDate;
 
-  // Bij het wisselen van stap naar boven scrollen, anders staat de klant op
-  // gsm halverwege het formulier (of halverwege de agenda bij "terug").
+  const isNaast = weergave === "naast";
+  const boekRef = useRef(null);
+
+  // Scrollen bij het wisselen van stap.
+  //  - paneel: de stap vervangt de vorige, dus terug naar boven (anders staat
+  //    de klant op gsm halverwege het formulier of halverwege de agenda).
+  //  - naast: de agenda blijft staan; op een smal scherm staat het
+  //    boekingsscherm eronder, dus daarnaartoe scrollen. Op een breed scherm
+  //    staat het ernaast en hoeft er niets te scrollen.
   useEffect(() => {
+    if (isNaast) {
+      if (!(gekozen || result) || !boekRef.current) return;
+      const r = boekRef.current.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.6 || r.top < 0) {
+        boekRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+      return;
+    }
     if (!bovenRef.current) return;
     const top = bovenRef.current.getBoundingClientRect().top;
     if (top < 0) bovenRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [gekozen, result]);
+  }, [gekozen, result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function kiesTijdstip(s) {
     setGekozen({ service: s.service, dateISO: selectedDateISO, start: s.start });
     setError("");
   }
 
-  const klasse = `aar-vars abr abr-${weergave}`;
+  // ---------- de onderdelen ----------
 
-  // ---------- Stap 3: aangemaakt, door naar de betaling ----------
-  if (result) {
-    return (
-      <div className={klasse} ref={bovenRef}>
-        <div className="abr-klaar">
-          {result.coveredByGiftCard ? (
-            <>
-              <p className="aar-eyebrow">Art Attack Room</p>
-              <h2 className="abr-titel">Boeking bevestigd</h2>
-              <p>Je cadeaubon dekte het volledige bedrag, dus je reservatie is meteen bevestigd. Je ontvangt zo een bevestigingsmail.</p>
-            </>
-          ) : (
-            <>
-              <p className="aar-eyebrow">Nog één stap</p>
-              <h2 className="abr-titel">Bijna klaar</h2>
-              <p>Je reservatie is aangemaakt. Rond de betaling af om ze te bevestigen.</p>
-              <p className="abr-te-betalen">Te betalen <span>€{result.amountDue.toFixed(2)}</span></p>
-              {result.mocked && (
-                <p className="abr-klein">
-                  (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
-                </p>
-              )}
-              <a href={result.checkoutUrl} className="aar-knop">Naar betaling →</a>
-            </>
+  const klaarDeel = result && (
+    <div className="abr-klaar">
+      {result.coveredByGiftCard ? (
+        <>
+          <p className="aar-eyebrow">Art Attack Room</p>
+          <h2 className="abr-titel">Boeking bevestigd</h2>
+          <p>Je cadeaubon dekte het volledige bedrag, dus je reservatie is meteen bevestigd. Je ontvangt zo een bevestigingsmail.</p>
+        </>
+      ) : (
+        <>
+          <p className="aar-eyebrow">Nog één stap</p>
+          <h2 className="abr-titel">Bijna klaar</h2>
+          <p>Je reservatie is aangemaakt. Rond de betaling af om ze te bevestigen.</p>
+          <p className="abr-te-betalen">Te betalen <span>€{result.amountDue.toFixed(2)}</span></p>
+          {result.mocked && (
+            <p className="abr-klein">
+              (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
+            </p>
           )}
-        </div>
-      </div>
-    );
-  }
+          <a href={result.checkoutUrl} className="aar-knop">Naar betaling →</a>
+        </>
+      )}
+    </div>
+  );
 
-  // ---------- Stap 2: het gekozen tijdstip boeken ----------
+  let boekDeel = null;
   if (gekozen) {
     const kleur = kleurVan[gekozen.service] || "var(--koraal)";
     const foto = WORKSHOP_FOTO[gekozen.service];
     const knopUit = !form.termsAccepted || submitting || pastNog !== true || price === null;
-    return (
-      <div className={klasse} ref={bovenRef}>
+    boekDeel = (
+      <>
         <button type="button" className="abr-terug" onClick={() => { setGekozen(null); setError(""); }}>
-          ← Ander tijdstip of andere workshop
+          {isNaast ? "× Sluiten" : "← Ander tijdstip of andere workshop"}
         </button>
-        <div className="abr-stap">
-          <div className="abr-kolom">
-            <div className="abr-keuze" style={{ borderTopColor: kleur }}>
-              {foto && <img src={foto.src} alt={foto.alt} className="abr-foto" />}
-              <div className="abr-keuze-tekst">
-                <h2 className="abr-keuze-titel">{labelVan[gekozen.service] || gekozen.service}</h2>
-                <p className="abr-keuze-wanneer">
-                  {dagLabel(fromISO(gekozen.dateISO))} · {gekozen.start}
-                </p>
-              </div>
-            </div>
-
-            {currentService && (
-              <>
-                <div className="abr-personen">
-                  <span className="aar-eyebrow" style={{ margin: 0 }}>Aantal personen</span>
-                  <div className="abr-stepper">
-                    <button type="button" aria-label="Minder personen"
-                      onClick={() => setPartySize(Math.max(currentService.minOnlinePartySize ?? 1, partySize - 1))}>−</button>
-                    <span>{partySize}</span>
-                    <button type="button" aria-label="Meer personen"
-                      onClick={() => setPartySize(Math.min(currentService.maxOnlinePartySize ?? 7, partySize + 1))}>+</button>
-                  </div>
-                  {pricePerPerson !== null && <span className="abr-prijs">€{pricePerPerson}<small> pp</small></span>}
-                </div>
-                {currentService.maxOnlinePartySize && (
-                  <p className="abr-klein">
-                    Groepen groter dan {currentService.maxOnlinePartySize}?{" "}
-                    <a href={CONTACT_URL} target="_blank" rel="noopener" className="aar-link">Vraag het via ons contactformulier</a>.
-                  </p>
-                )}
-                {pastNog === false && (
-                  <p className="abr-waarschuwing">
-                    Voor {partySize} personen is er op dit tijdstip geen plaats meer. Kies minder personen
-                    of <button type="button" className="abr-linkknop" onClick={() => setGekozen(null)}>een ander tijdstip</button>.
-                  </p>
-                )}
-              </>
-            )}
+        <div className="abr-keuze" style={{ borderTopColor: kleur }}>
+          {foto && <img src={foto.src} alt={foto.alt} className="abr-foto" />}
+          <div className="abr-keuze-tekst">
+            <h2 className="abr-keuze-titel">{labelVan[gekozen.service] || gekozen.service}</h2>
+            <p className="abr-keuze-wanneer">
+              {dagLabel(fromISO(gekozen.dateISO))} · {gekozen.start}
+            </p>
           </div>
+        </div>
 
-          {currentService && (
-            <form onSubmit={submitBooking} className="abr-kolom abr-formulier">
-              {isPagina && <p className="aar-eyebrow">Jouw gegevens</p>}
+        {currentService && (
+          <>
+            <div className="abr-personen">
+              <span className="aar-eyebrow" style={{ margin: 0 }}>Aantal personen</span>
+              <div className="abr-stepper">
+                <button type="button" aria-label="Minder personen"
+                  onClick={() => setPartySize(Math.max(currentService.minOnlinePartySize ?? 1, partySize - 1))}>−</button>
+                <span>{partySize}</span>
+                <button type="button" aria-label="Meer personen"
+                  onClick={() => setPartySize(Math.min(currentService.maxOnlinePartySize ?? 7, partySize + 1))}>+</button>
+              </div>
+              {pricePerPerson !== null && <span className="abr-prijs">€{pricePerPerson}<small> pp</small></span>}
+            </div>
+            {currentService.maxOnlinePartySize && (
+              <p className="abr-klein">
+                Groepen groter dan {currentService.maxOnlinePartySize}?{" "}
+                <a href={CONTACT_URL} target="_blank" rel="noopener" className="aar-link">Vraag het via ons contactformulier</a>.
+              </p>
+            )}
+            {pastNog === false && (
+              <p className="abr-waarschuwing">
+                Voor {partySize} personen is er op dit tijdstip geen plaats meer. Kies minder personen
+                of <button type="button" className="abr-linkknop" onClick={() => setGekozen(null)}>een ander tijdstip</button>.
+              </p>
+            )}
+
+            <form onSubmit={submitBooking} className="abr-formulier">
               <input required placeholder="Naam" autoComplete="name" value={form.name} className="aar-veld"
                 onChange={e => setForm({ ...form, name: e.target.value })} />
               <input required type="email" placeholder="E-mail" autoComplete="email" value={form.email} className="aar-veld"
@@ -378,130 +381,151 @@ export default function Boeking({ weergave = "paneel" }) {
                 {submitting ? "Bezig…" : price !== null ? `Bevestig en betaal — €${price}` : "Bevestig en betaal"}
               </button>
             </form>
-          )}
-        </div>
-      </div>
+          </>
+        )}
+      </>
     );
   }
 
-  // ---------- Stap 1: de gezamenlijke agenda ----------
   const grid = buildMonthGrid(viewYear, viewMonth);
   const dagSessies = selectedDateISO ? (agenda[selectedDateISO] || []) : [];
 
-  return (
-    <div className={klasse} ref={bovenRef}>
-      {!isPagina && (
-        <>
-          <p className="aar-eyebrow">Art Attack Room</p>
-          <h1 className="abr-titel">Boek je workshop</h1>
-          <p className="abr-intro">
-            Kies een dag en ontdek welke workshops er die dag nog vrij zijn.
-          </p>
+  const agendaDeel = (
+    <>
+      <p className="aar-eyebrow">Art Attack Room</p>
+      <h1 className="abr-titel">Boek je workshop</h1>
+      <p className="abr-intro">
+        Kies een dag en ontdek welke workshops er die dag nog vrij zijn.
+      </p>
+      <p className="abr-klein">
+        Iemand verrassen? <a href="/widget/cadeaubon" className="aar-link">Koop een cadeaubon</a>
+      </p>
+
+      {/* Legende: welke kleur bij welke workshop hoort. Volzet hoeft er niet in
+          (Robin, nov 2026): dat zie je in de kalender zelf — een leeg blokje als
+          alles van die workshop die dag volzet is, en in de daglijst staat elk
+          volzet uur grijs en doorgestreept. */}
+      <ul className="abr-legende" aria-label="Legende">
+        {agendaServices.map(s => (
+          <li key={s.code}>
+            <span className="abr-stip" style={{ background: kleurVan[s.code] }} />
+            {s.label}
+          </li>
+        ))}
+      </ul>
+
+      <div className="abr-maandkop">
+        <button type="button" className="abr-pijl" disabled={!kanTerug}
+          onClick={() => shiftMonth(-1)} aria-label="Vorige maand">←</button>
+        <span className="abr-maandnaam">{MONTHS_NL[viewMonth]} {viewYear}</span>
+        <button type="button" className="abr-pijl" disabled={!kanVerder}
+          onClick={() => shiftMonth(1)} aria-label="Volgende maand">→</button>
+      </div>
+
+      <div className="abr-kalender" style={{ opacity: loadingAgenda ? 0.5 : 1 }}>
+        {WEEKDAYS_NL.map(w => <div key={w} className="abr-dow">{w}</div>)}
+        {grid.map((date, i) => {
+          if (!date) return <div key={i} />;
+          const iso = toISO(date);
+          const actief = binnenBereik(date);
+          const sessies = actief ? (agenda[iso] || []) : [];
+          // Eén blokje per workshop: vol als er die dag nog een tijdstip vrij
+          // is, enkel een rand als alles van die workshop volzet is.
+          const perWorkshop = [];
+          for (const s of agendaServices) {
+            const vanDeze = sessies.filter(x => x.service === s.code);
+            if (vanDeze.length) perWorkshop.push({ code: s.code, vrij: vanDeze.some(x => x.vrij) });
+          }
+          const geselecteerd = iso === selectedDateISO;
+          return (
+            <button
+              key={i}
+              type="button"
+              disabled={!actief || sessies.length === 0}
+              onClick={() => setSelectedDateISO(iso)}
+              className={`abr-dag${geselecteerd ? " abr-dag-gekozen" : ""}${!actief ? " abr-dag-buiten" : ""}`}
+              aria-pressed={geselecteerd}
+              aria-label={`${dagLabel(date)}${perWorkshop.length ? ": " + perWorkshop.map(p => `${labelVan[p.code]} ${p.vrij ? "vrij" : "volzet"}`).join(", ") : ""}`}
+            >
+              <span>{date.getDate()}</span>
+              <span className="abr-dag-stippen">
+                {perWorkshop.map(p => (
+                  <span
+                    key={p.code}
+                    className={`abr-stip abr-stip-klein${p.vrij ? "" : " abr-stip-volzet"}`}
+                    style={p.vrij ? { background: kleurVan[p.code] } : { borderColor: kleurVan[p.code] }}
+                  />
+                ))}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="abr-dagkolom">
+        {loadingAgenda && <p className="abr-klein">Agenda laden…</p>}
+        {!loadingAgenda && !selectedDateISO && (
           <p className="abr-klein">
-            Iemand verrassen? <a href="/widget/cadeaubon" className="aar-link">Koop een cadeaubon</a>
+            Deze maand is er online niets meer vrij.{kanVerder ? " Kijk eens bij de volgende maand." : ""}
           </p>
-        </>
-      )}
-
-      <div className="abr-stap">
-        <div className="abr-kolom">
-          {/* Legende: welke kleur bij welke workshop hoort. Volzet hoeft er niet in
-              (Robin, nov 2026): dat zie je in de kalender zelf — een leeg blokje als
-              alles van die workshop die dag volzet is, en in de daglijst staat elk
-              volzet uur grijs en doorgestreept. */}
-          <ul className="abr-legende" aria-label="Legende">
-            {agendaServices.map(s => (
-              <li key={s.code}>
-                <span className="abr-stip" style={{ background: kleurVan[s.code] }} />
-                {s.label}
-              </li>
-            ))}
-          </ul>
-
-          <div className="abr-maandkop">
-            <button type="button" className="abr-pijl" disabled={!kanTerug}
-              onClick={() => shiftMonth(-1)} aria-label="Vorige maand">←</button>
-            <span className="abr-maandnaam">{MONTHS_NL[viewMonth]} {viewYear}</span>
-            <button type="button" className="abr-pijl" disabled={!kanVerder}
-              onClick={() => shiftMonth(1)} aria-label="Volgende maand">→</button>
-          </div>
-
-          <div className="abr-kalender" style={{ opacity: loadingAgenda ? 0.5 : 1 }}>
-            {WEEKDAYS_NL.map(w => <div key={w} className="abr-dow">{w}</div>)}
-            {grid.map((date, i) => {
-              if (!date) return <div key={i} />;
-              const iso = toISO(date);
-              const actief = binnenBereik(date);
-              const sessies = actief ? (agenda[iso] || []) : [];
-              // Eén blokje per workshop: vol als er die dag nog een tijdstip vrij
-              // is, enkel een rand als alles van die workshop volzet is.
-              const perWorkshop = [];
-              for (const s of agendaServices) {
-                const vanDeze = sessies.filter(x => x.service === s.code);
-                if (vanDeze.length) perWorkshop.push({ code: s.code, vrij: vanDeze.some(x => x.vrij) });
-              }
-              const geselecteerd = iso === selectedDateISO;
-              return (
-                <button
-                  key={i}
-                  type="button"
-                  disabled={!actief || sessies.length === 0}
-                  onClick={() => setSelectedDateISO(iso)}
-                  className={`abr-dag${geselecteerd ? " abr-dag-gekozen" : ""}${!actief ? " abr-dag-buiten" : ""}`}
-                  aria-pressed={geselecteerd}
-                  aria-label={`${dagLabel(date)}${perWorkshop.length ? ": " + perWorkshop.map(p => `${labelVan[p.code]} ${p.vrij ? "vrij" : "volzet"}`).join(", ") : ""}`}
-                >
-                  <span>{date.getDate()}</span>
-                  <span className="abr-dag-stippen">
-                    {perWorkshop.map(p => (
-                      <span
-                        key={p.code}
-                        className={`abr-stip abr-stip-klein${p.vrij ? "" : " abr-stip-volzet"}`}
-                        style={p.vrij ? { background: kleurVan[p.code] } : { borderColor: kleurVan[p.code] }}
-                      />
-                    ))}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        <div className="abr-kolom abr-dagkolom">
-          {loadingAgenda && <p className="abr-klein">Agenda laden…</p>}
-          {!loadingAgenda && !selectedDateISO && (
-            <p className="abr-klein">
-              Deze maand is er online niets meer vrij.{kanVerder ? " Kijk eens bij de volgende maand." : ""}
-            </p>
-          )}
-          {!loadingAgenda && selectedDateISO && (
-            <>
-              <p className="aar-eyebrow abr-dagtitel">{dagLabel(fromISO(selectedDateISO))}</p>
-              <div className="abr-sessies">
-                {dagSessies.map(s => (
+        )}
+        {!loadingAgenda && selectedDateISO && (
+          <>
+            <p className="aar-eyebrow abr-dagtitel">{dagLabel(fromISO(selectedDateISO))}</p>
+            <div className="abr-sessies">
+              {dagSessies.map(s => {
+                const isGekozen = gekozen && gekozen.dateISO === selectedDateISO
+                  && gekozen.service === s.service && gekozen.start === s.start;
+                return (
                   <button
                     key={`${s.service}-${s.start}`}
                     type="button"
                     disabled={!s.vrij}
                     onClick={() => kiesTijdstip(s)}
-                    className={`abr-sessie${s.vrij ? "" : " abr-sessie-volzet"}`}
+                    aria-pressed={isNaast ? !!isGekozen : undefined}
+                    className={`abr-sessie${s.vrij ? "" : " abr-sessie-volzet"}${isGekozen ? " abr-sessie-gekozen" : ""}`}
                     style={{ borderLeftColor: kleurVan[s.service] }}
                   >
                     <span className="abr-sessie-uur">{s.start}</span>
                     <span className="abr-sessie-naam">{labelVan[s.service] || s.service}</span>
-                    <span className="abr-sessie-status">{s.vrij ? "Boek nu →" : "Volzet"}</span>
+                    <span className="abr-sessie-status">{!s.vrij ? "Volzet" : isGekozen ? "Gekozen ✓" : "Boek nu →"}</span>
                   </button>
-                ))}
-              </div>
-              {isPagina && (
-                <p className="abr-klein" style={{ marginTop: 14 }}>
-                  Kies een tijdstip. Het aantal personen en de prijs zie je in de volgende stap.
-                </p>
-              )}
-            </>
-          )}
-        </div>
+                );
+              })}
+            </div>
+          </>
+        )}
       </div>
+    </>
+  );
+
+  // ---------- weergave="naast" (websitepagina /boeken) ----------
+  // De agenda blijft altijd staan. Pas na een klik op een tijdstip
+  // verschijnt het boekingsscherm: ernaast op een breed scherm, eronder op
+  // gsm. Een ander tijdstip kiezen past het boekingsscherm meteen aan,
+  // zonder dat de al ingevulde gegevens verloren gaan.
+  if (isNaast) {
+    const rechts = result ? klaarDeel : boekDeel;
+    return (
+      <div className={`aar-vars abr abr-naast${rechts ? " abr-naast-open" : ""}`} ref={bovenRef}>
+        <div className="aar-paneel abr-naast-agenda">
+          <Regenboog />
+          <div className="aar-paneel-in">{agendaDeel}</div>
+        </div>
+        {rechts && (
+          <div className="aar-paneel abr-naast-boek" ref={boekRef}>
+            <Regenboog />
+            <div className="aar-paneel-in">{rechts}</div>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // ---------- weergave="paneel" (pop-up /widget): stap na stap ----------
+  return (
+    <div className={`aar-vars abr abr-${weergave}`} ref={bovenRef}>
+      {result ? klaarDeel : gekozen ? boekDeel : agendaDeel}
     </div>
   );
 }
@@ -587,25 +611,17 @@ export const BOEKING_CSS = `
   }
 
 
-  /* ---- weergave="pagina": breed, twee kolommen (websitepagina /boeken) ---- */
-  .abr-pagina .abr-stap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 34px; align-items: start; }
-  .abr-pagina .abr-kolom { background: var(--ink2); border: 1px solid var(--rand); padding: 26px 26px 28px; }
-  .abr-pagina .abr-legende { border-top: none; padding-top: 0; margin-top: 0; }
-  .abr-pagina .abr-dagkolom { margin-top: 0; }
-  .abr-pagina .abr-dag { min-height: 58px; font-size: 15px; }
-  .abr-pagina .abr-stip-klein { width: 8px; height: 8px; }
-  .abr-pagina .abr-formulier { margin-top: 0; }
-  .abr-pagina .abr-keuze { margin: -26px -26px 20px; border-left: none; border-right: none; border-top-width: 4px; }
-  .abr-pagina .abr-foto { height: 240px; }
-  .abr-pagina .abr-keuze-titel { font-size: 30px; }
-  .abr-pagina .abr-klaar { margin: 0 auto; background: var(--ink2); border: 1px solid var(--rand); border-top: 4px solid var(--koraal); padding: 30px 30px 32px; }
-  @media (max-width: 900px) {
-    .abr-pagina .abr-stap { grid-template-columns: 1fr; gap: 18px; }
-  }
-  @media (max-width: 560px) {
-    .abr-pagina .abr-kolom { padding: 20px 16px 22px; }
-    .abr-pagina .abr-keuze { margin: -20px -16px 18px; }
-    .abr-pagina .abr-foto { height: 190px; }
-    .abr-pagina .abr-dag { min-height: 46px; font-size: 13px; }
+  /* ---- weergave="naast" (websitepagina /boeken) ---- */
+  .abr-naast { display: grid; grid-template-columns: minmax(0, 520px); justify-content: center; gap: 28px; align-items: start; }
+  .abr-naast-open { grid-template-columns: minmax(0, 520px) minmax(0, 520px); }
+  .abr-naast .aar-paneel { max-width: none; }
+  .abr-naast-boek { position: sticky; top: 108px; animation: abr-in .22s ease-out; scroll-margin-top: 96px; }
+  @keyframes abr-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .abr-sessie-gekozen { background: #1e1e22; box-shadow: inset 0 0 0 1px var(--paper); }
+  .abr-sessie-gekozen .abr-sessie-status { color: var(--geel); }
+  @media (prefers-reduced-motion: reduce) { .abr-naast-boek { animation: none; } }
+  @media (max-width: 1100px) {
+    .abr-naast-open { grid-template-columns: minmax(0, 520px); }
+    .abr-naast-boek { position: static; }
   }
 `;
