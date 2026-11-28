@@ -1,6 +1,10 @@
 import { LINKS } from "../../lib/website/links";
+import { openInstellingen } from "../../lib/website/toestemming";
+import CookieBanner from "./CookieBanner";
 
-// Voettekst van de website, overgenomen uit het ontwerp.
+// Voettekst van de website, overgenomen uit het ontwerp. Hier hangt ook de
+// cookiebanner aan, zodat die op elke websitepagina staat, en de link om de
+// cookiekeuze achteraf te wijzigen.
 export default function Voet() {
   return (
     <footer><div className="wrap">
@@ -22,8 +26,14 @@ export default function Voet() {
           <i className="drip" style={{ color: "var(--turkoois)" }} /><i className="drip" style={{ color: "var(--geel)" }} />
           <i className="drip" style={{ color: "var(--flamingo)" }} />
         </div>
-        <span><a className="flnk" href={LINKS.privacy}>Privacybeleid</a> · <a className="flnk" href={LINKS.voorwaarden}>Algemene voorwaarden</a></span>
+        <span>
+          <a className="flnk" href={LINKS.privacy}>Privacybeleid</a> · <a className="flnk" href={LINKS.voorwaarden}>Algemene voorwaarden</a> ·{" "}
+          <button type="button" className="flnk ck-voetlink" onClick={openInstellingen}>Cookie-instellingen</button>
+        </span>
       </div>
-    </div></footer>
+    </div>
+    <CookieBanner />
+    <style dangerouslySetInnerHTML={{ __html: ".ck-voetlink{background:none;border:none;border-bottom:1px solid rgba(255,255,255,.25);padding:0;font:inherit;color:inherit;cursor:pointer}.ck-voetlink:hover{color:var(--paper);border-bottom-color:var(--koraal)}" }} />
+    </footer>
   );
 }
