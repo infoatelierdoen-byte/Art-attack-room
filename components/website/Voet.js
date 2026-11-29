@@ -2,6 +2,13 @@ import { LINKS } from "../../lib/website/links";
 import { openInstellingen } from "../../lib/website/toestemming";
 import CookieBanner from "./CookieBanner";
 
+const FORMULES = [
+  ["Action Painting", "action-painting"], ["Teambuilding", "teambuilding-formule"],
+  ["Groepen / vrijgezellen", "groepen-vrijgezellen"], ["Fluid Art", "fluid-art"],
+  ["Op locatie", "op-locatie"], ["Keramiek of houtbrand", "keramiek-houtbrand"],
+  ["Special Rooms", "spin-art"], ["BLACKLIGHT edition", "blacklight-edition"],
+];
+
 // Voettekst van de website, overgenomen uit het ontwerp. Hier hangt ook de
 // cookiebanner aan, zodat die op elke websitepagina staat, en de link om de
 // cookiekeuze achteraf te wijzigen.
@@ -15,7 +22,7 @@ export default function Voet() {
             Oudenaardsesteenweg 701<br />9420 Erpe-Mere<br />artattackroom@gmail.com<br />+32 469 40 97 61
           </p>
         </div>
-        <div><h5>Formules</h5><ul><li>Action Painting</li><li>Teambuilding</li><li>Groepen / vrijgezellen</li><li>Fluid Art</li><li>Op locatie</li><li>Keramiek of houtbrand</li><li>Special Rooms</li><li>BLACKLIGHT edition</li></ul></div>
+        <div><h5>Formules</h5><ul>{FORMULES.map(([naam, slug]) => <li key={slug}><a href={`/formules/${slug}`}>{naam}</a></li>)}</ul></div>
         <div><h5>Ontdek</h5><ul><li>Rage room</li><li>Collectie</li><li>Foto&apos;s</li><li>Atelier Doen</li><li>Cadeaubon</li><li>Loyalty</li></ul></div>
         <div><h5>Volg ons</h5><ul><li>Instagram</li><li>Facebook</li><li>LinkedIn</li><li>TikTok</li></ul></div>
       </div>

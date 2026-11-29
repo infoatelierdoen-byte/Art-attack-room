@@ -1,14 +1,8 @@
+import OntwerpPagina from "../components/website/OntwerpPagina";
+import { PAGINAS } from "../lib/website/paginas";
+
+// De homepagina van de nieuwe website, uit het ontwerp (nov 2026).
+// De back-end blijft op /backend, de boekingen op /boeken.
 export default function Home() {
-  return (
-    <div style={{ padding: 40, color: "#F4F1EC" }}>
-      <h1>Art Attack Room — boekingssysteem (MVP)</h1>
-      <p>
-        <a style={{ color: "var(--accent)" }} href="/widget">Klant-widget</a>
-        {" · "}
-        <a style={{ color: "var(--accent)" }} href="/widget/cadeaubon">Cadeaubon kopen</a>
-        {" · "}
-        <a style={{ color: "var(--accent)" }} href="/backend">Back-end</a>
-      </p>
-    </div>
-  );
+  return <OntwerpPagina pagina={PAGINAS.home} huidig="home" />;
 }
