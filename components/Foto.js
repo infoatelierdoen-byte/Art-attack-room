@@ -51,7 +51,11 @@ export function FotoProvider({ bewerkbaar = false, children }) {
       body: JSON.stringify(body)
     });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Er ging iets mis.");
+    if (!res.ok) {
+      if (res.status === 413) throw new Error("Deze foto is te groot om op te laden.");
+      if (res.status === 401 || res.status === 403) throw new Error("Je bent niet (meer) aangemeld als Admin. Meld je opnieuw aan via /backend.");
+      throw new Error(data.error || `Opladen mislukt (foutcode ${res.status}).`);
+    }
     setPlaatsen(data.plaatsen || {});
   }, []);
 
@@ -73,7 +77,13 @@ export function FotoProvider({ bewerkbaar = false, children }) {
 // Verkleint een gekozen of gesleepte foto in de browser. createImageBitmap
 // leest de draaiing uit de foto (gsm-foto's staan anders soms op hun kant).
 async function maakKlaar(bestand) {
-  if (!bestand.type.startsWith("image/")) throw new Error("Dit is geen foto.");
+  if (/\.(heic|heif)$/i.test(bestand.name || "") || /heic|heif/i.test(bestand.type)) {
+    // Chrome en Firefox kunnen geen HEIC (iPhone-formaat) openen.
+    try { await createImageBitmap(bestand); } catch {
+      throw new Error("Dit is een HEIC-foto (iPhone-formaat), die je browser niet kan openen. Exporteer ze eerst als JPG (in Foto's: Archief › Exporteer), of open deze pagina in Safari.");
+    }
+  }
+  if (bestand.type && !bestand.type.startsWith("image/")) throw new Error("Dit is geen foto.");
   let beeld;
   try {
     beeld = await createImageBitmap(bestand, { imageOrientation: "from-image" });
@@ -136,7 +146,14 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
       if (van !== plaats) doe("Foto's wisselen…", () => actie({ actie: "wissel", van, naar: plaats }));
       return;
     }
-    nieuwBestand(e.dataTransfer.files && e.dataTransfer.files[0]);
+    const bestand = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!bestand) {
+      // Bv. vanuit de app Foto's op een Mac of vanuit een andere website komt
+      // er soms geen echt bestand mee.
+      setFout("Er kwam geen fotobestand mee. Sleep de foto vanuit een map (Finder of Verkenner), of gebruik \"Foto kiezen\".");
+      return;
+    }
+    nieuwBestand(bestand);
   }
 
   function klikOpBeeld(e) {
@@ -184,7 +201,12 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
         {eigen && <button type="button" onClick={() => setRichten(!richten)}>{richten ? "Annuleren" : "Belangrijkste punt"}</button>}
         <button type="button" onClick={() => doe("Terugzetten…", () => actie({ actie: "terug", plaats }))}>Vorige terugzetten</button>
       </div>
-      {fout && <div className="bw-fout">{fout}</div>}
+      {fout && (
+        <div className="bw-fout" role="alert">
+          {fout}
+          <button type="button" onClick={() => setFout("")} aria-label="Melding sluiten">×</button>
+        </div>
+      )}
       <input ref={kiezer} type="file" accept="image/*" hidden onChange={e => { nieuwBestand(e.target.files[0]); e.target.value = ""; }} />
     </div>
   );
@@ -215,5 +237,7 @@ const BEWERK_CSS = `
   .bw-balk button { padding: 7px 10px; border: none; border-radius: 2px; background: rgba(11,11,13,.88); color: #fff; cursor: pointer;
     font: 600 11px/1 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; }
   .bw-balk button:hover { background: #FFC93C; color: #0b0b0d; }
-  .bw-fout { padding: 8px 10px; background: #3a1410; color: #ff8a7a; font: 400 13px/1.4 'Inter', sans-serif; }
+  .bw-fout { position: absolute; left: 8px; right: 8px; top: 40px; z-index: 6; display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 12px; background: #3a1410; border: 1px solid #ff8a7a; color: #ffd2cb; font: 400 13px/1.45 'Inter', sans-serif; }
+  .bw-fout button { margin-left: auto; border: none; background: none; color: inherit; font-size: 18px; line-height: 1; cursor: pointer; }
 `;

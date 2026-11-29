@@ -6,6 +6,7 @@ import Nav from "./Nav";
 import Voet from "./Voet";
 import { ONTWERP_CSS } from "../../lib/website/ontwerpCss";
 import { AANVULLING_CSS } from "../../lib/website/aanvulling";
+import { LETTERTYPEN_CSS } from "../../lib/huisstijl";
 
 // Een websitepagina uit het ontwerp (lib/website/paginas.js, gegenereerd door
 // scripts/ontwerp/naar_app.py). De inhoud staat als vaste html in de pagina;
@@ -19,7 +20,7 @@ export default function OntwerpPagina({ pagina, huidig, canonical }) {
         {pagina.beschrijving && <meta name="description" content={pagina.beschrijving} />}
         {canonical && <link rel="canonical" href={canonical} />}
       </Head>
-      <style dangerouslySetInnerHTML={{ __html: ONTWERP_CSS + AANVULLING_CSS + FOTOVAK_CSS + (pagina.css || "") }} />
+      <style dangerouslySetInnerHTML={{ __html: LETTERTYPEN_CSS + ONTWERP_CSS + AANVULLING_CSS + FOTOVAK_CSS + (pagina.css || "") }} />
       <Nav huidig={huidig} />
       <FotoProvider bewerkbaar>
         <Inhoud html={pagina.html} />
