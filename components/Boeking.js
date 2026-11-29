@@ -76,6 +76,9 @@ export default function Boeking({ weergave = "paneel" }) {
   const [agenda, setAgenda] = useState({});
   const [agendaServices, setAgendaServices] = useState([]);
   const [loadingAgenda, setLoadingAgenda] = useState(true);
+  const [agendaFout, setAgendaFout] = useState("");
+  // Hoeveel maanden de agenda bij het openen al vanzelf verder sprong (zie hieronder).
+  const autoVerder = useRef(0);
   const [selectedDateISO, setSelectedDateISO] = useState(null);
 
   // Gekozen tijdstip: { service, dateISO, start }. Zolang dit leeg is, zie je
@@ -103,14 +106,24 @@ export default function Boeking({ weergave = "paneel" }) {
   useEffect(() => {
     let actief = true;
     setLoadingAgenda(true);
+    setAgendaFout("");
     fetch(`/api/agenda?year=${viewYear}&month=${viewMonth}`)
-      .then(r => r.json())
+      .then(async r => {
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(d.error || `fout ${r.status}`);
+        return d;
+      })
       .then(d => {
         if (!actief) return;
         setAgenda(d.days || {});
         setAgendaServices(d.services || []);
       })
-      .catch(() => { if (actief) setAgenda({}); })
+      .catch(err => {
+        if (!actief) return;
+        setAgenda({});
+        // Niet stil leeg tonen: anders lijkt het alsof er niets vrij is.
+        setAgendaFout(err.message || "onbekende fout");
+      })
       .finally(() => { if (actief) setLoadingAgenda(false); });
     return () => { actief = false; };
   }, [viewYear, viewMonth]);
@@ -144,6 +157,17 @@ export default function Boeking({ weergave = "paneel" }) {
     const eerste = Object.keys(agenda).sort().find(iso =>
       binnenBereik(fromISO(iso)) && agenda[iso].some(s => s.vrij)
     );
+    // Is er deze maand niets meer vrij (bv. op het einde van de maand), dan
+    // springt de agenda bij het openen vanzelf naar de volgende maand — maar
+    // enkel bij het openen, en hoogstens tot de grens van 3 maanden. Kiest de
+    // klant zelf een maand, dan blijft die staan.
+    if (!eerste && !agendaFout && autoVerder.current >= 0 && autoVerder.current < 3
+        && new Date(viewYear, viewMonth + 1, 1) <= maxDate) {
+      autoVerder.current += 1;
+      shiftMonth(1, true);
+      return;
+    }
+    autoVerder.current = -1;
     setSelectedDateISO(eerste || null);
   }, [agenda, loadingAgenda]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -221,7 +245,8 @@ export default function Boeking({ weergave = "paneel" }) {
     }
   }
 
-  function shiftMonth(n) {
+  function shiftMonth(n, automatisch = false) {
+    if (!automatisch) autoVerder.current = -1;
     let m = viewMonth + n;
     let y = viewYear;
     if (m < 0) { m = 11; y -= 1; }
@@ -471,7 +496,13 @@ export default function Boeking({ weergave = "paneel" }) {
 
       <div className="abr-dagkolom">
         {loadingAgenda && <p className="abr-klein">Agenda laden…</p>}
-        {!loadingAgenda && !selectedDateISO && (
+        {!loadingAgenda && agendaFout && (
+          <p className="abr-waarschuwing">
+            De agenda kon niet geladen worden ({agendaFout}). Probeer het later opnieuw of
+            neem <a href={CONTACT_URL.replace("/groepen", "")} className="aar-link">contact</a> met ons op.
+          </p>
+        )}
+        {!loadingAgenda && !agendaFout && !selectedDateISO && (
           <p className="abr-klein">
             Deze maand is er online niets meer vrij.{kanVerder ? " Kijk eens bij de volgende maand." : ""}
           </p>
