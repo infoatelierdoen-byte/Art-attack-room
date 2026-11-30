@@ -444,7 +444,7 @@ export default function Boeking({ weergave = "paneel" }) {
         Kies een dag en ontdek welke workshops er die dag nog vrij zijn.
       </p>
       <p className="abr-klein">
-        Iemand verrassen? <a href="/widget/cadeaubon" className="aar-link">Koop een cadeaubon</a>
+        Iemand verrassen? <a href={weergave === "naast" ? "/cadeaubon" : "/widget/cadeaubon"} className="aar-link">Koop een cadeaubon</a>
       </p>
 
       {/* Legende: welke kleur bij welke workshop hoort. Volzet hoeft er niet in

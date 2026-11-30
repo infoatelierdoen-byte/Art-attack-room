@@ -7,6 +7,7 @@ import Voet from "./Voet";
 import { ONTWERP_CSS } from "../../lib/website/ontwerpCss";
 import { AANVULLING_CSS } from "../../lib/website/aanvulling";
 import { LETTERTYPEN_CSS } from "../../lib/huisstijl";
+import { srcsetVoor, STANDAARD_SIZES } from "../../lib/website/beeld";
 
 // Een websitepagina uit het ontwerp (lib/website/paginas.js, gegenereerd door
 // scripts/ontwerp/naar_app.py). De inhoud staat als vaste html in de pagina;
@@ -45,7 +46,9 @@ function metFotos(html, fotos, pagina) {
       // De grote foto bovenaan de homepagina meteen laden (dat is wat Google als
       // "grootste element" meet); de rest pas als ze in beeld komt.
       const laden = plaats === "home.hero" ? 'fetchpriority="high"' : 'loading="lazy"';
-      return `${open}<img class="vak-foto ssr" src="${esc(f.url)}" alt="${esc(alt)}" ${laden} decoding="async" ` +
+      const set = srcsetVoor(f.url);
+      const formaten = set ? `srcset="${esc(set)}" sizes="${STANDAARD_SIZES}" ` : "";
+      return `${open}<img class="vak-foto ssr" src="${esc(f.url)}" ${formaten}alt="${esc(alt)}" ${laden} decoding="async" ` +
         `style="object-position:${(f.focusX * 100).toFixed(1)}% ${(f.focusY * 100).toFixed(1)}%">`;
     });
 }

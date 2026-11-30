@@ -43,7 +43,7 @@ export default function Nav({ huidig }) {
       <a className="brand" href={LINKS.home}><img src="/ontwerp/logo.png" alt="Art Attack Room" /></a>
       <a className="lnk" href={LINKS.formules} aria-current={huidig === "formules" ? "page" : undefined}>Formules</a>
       <a className="lnk" href={LINKS.contact} aria-current={huidig === "contact" ? "page" : undefined}>Contact</a>
-      <a className="lnk" href={LINKS.cadeaubon}>Cadeaubonnen</a>
+      <a className="lnk" href={LINKS.cadeaubon} aria-current={huidig === "cadeaubon" ? "page" : undefined}>Cadeaubonnen</a>
       <div
         className={`meer${open ? " open" : ""}`}
         ref={meerRef}

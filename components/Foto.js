@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { srcsetVoor, STANDAARD_SIZES } from "../lib/website/beeld";
 
 // Foto's die Robin rechtstreeks op de site kan vervangen (Robin, nov 2026).
 //
@@ -134,7 +135,12 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
 
   if (!bewerk) {
     if (!src) return null;
-    return <img src={src} alt={alt} className={className} style={{ objectPosition: `${fx * 100}% ${fy * 100}%` }} />;
+    const set = srcsetVoor(src);
+    return (
+      <img src={src} srcSet={set} sizes={set ? STANDAARD_SIZES : undefined} alt={alt} className={className}
+        loading={plaats === "home.hero" ? undefined : "lazy"} decoding="async"
+        style={{ objectPosition: `${fx * 100}% ${fy * 100}%` }} />
+    );
   }
 
   async function doe(tekst, fn) {

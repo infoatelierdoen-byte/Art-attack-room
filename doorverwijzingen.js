@@ -32,7 +32,6 @@ module.exports = [
   // Boeken en cadeaubon
   { source: "/booking-calendar/:rest*", destination: "/boeken" },
   { source: "/book-online", destination: "/boeken" },
-  { source: "/cadeaubon", destination: "/widget/cadeaubon" },
   { source: "/payment-request-page", destination: "/boeken" },
 
   // Gewone pagina's met een ander adres

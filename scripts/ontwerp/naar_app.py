@@ -205,7 +205,7 @@ def data_naar_bestand(html):
 
 
 def links(html, contact="/contact"):
-    html = html.replace("https://art-attack-room.vercel.app/widget/cadeaubon", "/widget/cadeaubon")
+    html = html.replace("https://art-attack-room.vercel.app/widget/cadeaubon", "/cadeaubon")
     html = html.replace("https://art-attack-room.vercel.app/widget", "/boeken")
     html = re.sub(r'href="formule-([a-z0-9-]+)\.html"', r'href="/formules/\1"', html)
     html = html.replace('href="teambuilding.html"', 'href="/teambuilding"')
