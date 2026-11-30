@@ -2,7 +2,7 @@ const { verifyPassword, sessieCookie } = require("../../../lib/auth");
 
 // POST /api/auth/login — body: { password }
 // Vergelijkt met STAFF_ADMIN_PASSWORD / STAFF_GUEST_PASSWORD en zet bij een
-// match een ondertekende, HttpOnly sessie-cookie (90 dagen, verlengd bij elk bezoek).
+// match een ondertekende, HttpOnly sessie-cookie (7 dagen, verlengd bij elk bezoek).
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");

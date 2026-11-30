@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   const session = requireStaff(req, res);
   if (!session) return;
   // Sessie verlengen: wie de back-end of de website als Admin opent, blijft
-  // aangemeld (90 dagen vanaf het laatste bezoek).
+  // aangemeld (7 dagen vanaf het laatste bezoek).
   res.setHeader("Set-Cookie", sessieCookie(session.role));
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({ role: session.role });
