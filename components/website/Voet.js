@@ -35,9 +35,9 @@ export default function Voet() {
             Oudenaardsesteenweg 701<br />9420 Erpe-Mere<br />artattackroom@gmail.com<br />+32 469 40 97 61
           </p>
         </div>
-        <div><h5>Formules</h5><ul>{FORMULES.map(([naam, slug]) => <li key={slug}><a href={`/formules/${slug}`}>{naam}</a></li>)}</ul></div>
-        <div><h5>Ontdek</h5><ul>{ONTDEK.map(([naam, href]) => <li key={href}><a href={href}>{naam}</a></li>)}</ul></div>
-        <div><h5>Volg ons</h5><ul>{SOCIAAL.map(([naam, href]) => <li key={naam}><a href={href} target="_blank" rel="noopener noreferrer">{naam}</a></li>)}</ul></div>
+        <div><p className="fkop">Formules</p><ul>{FORMULES.map(([naam, slug]) => <li key={slug}><a href={`/formules/${slug}`}>{naam}</a></li>)}</ul></div>
+        <div><p className="fkop">Ontdek</p><ul>{ONTDEK.map(([naam, href]) => <li key={href}><a href={href}>{naam}</a></li>)}</ul></div>
+        <div><p className="fkop">Volg ons</p><ul>{SOCIAAL.map(([naam, href]) => <li key={naam}><a href={href} target="_blank" rel="noopener noreferrer">{naam}</a></li>)}</ul></div>
       </div>
       <div className="fbot">
         <span>© 2026 Art Attack Room — BE0672 920 474</span>

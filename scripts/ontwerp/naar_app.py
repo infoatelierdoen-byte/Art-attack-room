@@ -106,6 +106,18 @@ def fotovakken(html, plaatsen):
     return "".join(uit), i
 
 
+def koppen(html, lijsten_als_h2=False):
+    """Koppen in de juiste volgorde voor Google en schermlezers (nov 2026):
+    de kleine kopjes van de infokaartjes worden h3 in plaats van h4, en op
+    pagina's waar de lijstjes direct onder de h1 staan worden hun titels h2.
+    Het uitzicht blijft gelijk (zie lib/website/aanvulling.js)."""
+    html = re.sub(r"<h4>(.*?)</h4>", r'<h3 class="ic-kop">\1</h3>', html, flags=re.S)
+    if lijsten_als_h2:
+        html = re.sub(r'<div class="lst"><h3>(.*?)</h3>', r'<div class="lst"><h2 class="lst-kop">\1</h2>',
+                      html, flags=re.S)
+    return html
+
+
 def kaart_slug(rest):
     t = re.search(r"<h3>(.*?)</h3>", rest, re.S).group(1).strip()
     return TITEL_NAAR_SLUG[t]
@@ -130,6 +142,11 @@ def home():
         return re.sub(r'(<a class="st"[^>]*href=")[^"]*"', r'\g<1>/formules/%s"' % slug, m.group(0))
     body = re.sub(r'<article class="f[ "].*?</article>', kaartlink, body, flags=re.S)
     body = body.replace('href="#contact">Vraag een offerte', 'href="/contact/teambuilding">Vraag een offerte')
+    body = koppen(body)
+    # De contactgegevens onderaan hebben geen zichtbare sectiekop.
+    body = body.replace('<section id="contact" class="nastrook"><div class="wrap">',
+                        '<section id="contact" class="nastrook"><div class="wrap">'
+                        '<h2 class="sr-only">Contact</h2>', 1)
     body, n = fotovakken(body, plaats)
     assert n == 13, "verwacht 13 fotovakken op de homepagina, gevonden: %d" % n
     return {
@@ -144,6 +161,8 @@ def home():
 
 def formules_overzicht():
     html, n = fotovakken(links(bs.FORM), lambda i, rest: "formule.%s.kaart" % kaart_slug(rest))
+    # Op /formules staan de kaarten direct onder de h1: hun titels worden h2.
+    html = re.sub(r"(<article class=\"f[^>]*>.*?)<h3>(.*?)</h3>", r'\1<h2 class="f-kop">\2</h2>', html, flags=re.S)
     assert n == 8
     return {"titel": "Formules — Art Attack Room",
             "beschrijving": "Alle workshops van Art Attack Room op een rij: action painting, "
@@ -161,7 +180,7 @@ def teambuilding():
 
 def formule(f):
     contact = CONTACT_PER_FORMULE.get(f["slug"], "/contact")
-    html, n = fotovakken(links(bf.bouw(f), contact),
+    html, n = fotovakken(koppen(links(bf.bouw(f), contact), lijsten_als_h2=True),
                          lambda i, rest: "formule.%s.%s" % (f["slug"], FORMULE_FOTOS[i]))
     assert n == len(FORMULE_FOTOS)
     tekst = re.sub(r"<[^>]+>", "", f["intro"][0]).replace("&amp;", "&")
@@ -179,7 +198,7 @@ def slugify(t):
 def extra(pad, p):
     """Overige pagina's (team, foto's, rage room, ...): elk fotovak krijgt een
     plaats op basis van zijn omschrijving, bv. team.isabelle."""
-    html = links(p["html"])
+    html = koppen(links(p["html"]), lijsten_als_h2=(pad == "vacatures"))
     namen = []
     for sh in re.findall(r'<div class="[^"]*\bshot\b[^"]*"[^>]*>.*?<span class="sh">(.*?)</span>', html, re.S):
         naam = "%s.%s" % (pad.replace("-", "_"), slugify(sh.replace("&amp;", "en")))
