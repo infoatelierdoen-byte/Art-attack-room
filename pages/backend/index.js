@@ -1383,7 +1383,7 @@ export default function Backend() {
           {authRole === "admin" && (
             <>
               <a className="nav-btn" href="/backend/aanvragen" style={{ textDecoration: "none" }}>Aanvragen</a>
-              <a className="nav-btn" href="/backend/resultaten" style={{ textDecoration: "none" }}>Resultaten</a>
+              <a className="nav-btn" href="/backend/leads" style={{ textDecoration: "none" }}>Leads</a>
               <a className="nav-btn" href="/?bewerk=1" style={{ textDecoration: "none" }}>Website bewerken</a>
             </>
           )}

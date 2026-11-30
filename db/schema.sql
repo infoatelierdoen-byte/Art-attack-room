@@ -491,6 +491,14 @@ CREATE TABLE IF NOT EXISTS aanvragen (
     notitie           TEXT,
     geboekt_op        TIMESTAMPTZ,
     meta_verstuurd_op TIMESTAMPTZ,
+    is_lead           BOOLEAN NOT NULL DEFAULT FALSE,  -- staat op de pagina Leads (migratie 014)
+    invoer            TEXT NOT NULL DEFAULT 'formulier', -- 'formulier' of 'manueel'
+    personen          INT,
+    klanttype         TEXT,                            -- 'zakelijk' of 'particulier'
+    bedrijf           TEXT,
+    workshops         TEXT[] NOT NULL DEFAULT '{}',
+    hoe_bij_ons       TEXT,
+    gewenste_datum    TEXT,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
 );

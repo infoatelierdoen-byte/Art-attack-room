@@ -170,6 +170,48 @@ async function main() {
         regels[0] === "Parameters:TimeZone=Europe/Brussels" && regels.length === 3 &&
         /^GCLIDTEAM,Aanvraag geboekt,\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2},1250\.50,EUR$/.test(regels[2]), csv);
 
+    // ── leads (migratie 014)
+    const m014 = fs.readFileSync(path.join(PROJECT, "db/migrations/014_leads.sql"), "utf8");
+    await pool.query(`INSERT INTO aanvragen (soort, doelgroep, naam, gegevens)
+      VALUES ('teambuilding','teambuilding','Oude Aanvraag','{"personen":"30","bedrijf":"Oud BV","leren_kennen":"Google","datum":"maart"}')`);
+    let ok14 = true;
+    try { await pool.query(m014); await pool.query(m014); } catch (e) { ok14 = false; console.log("   " + e.message); }
+    log("014 draait zonder fout en is idempotent", ok14);
+    const { rows: [oud] } = await pool.query("SELECT is_lead, personen, klanttype, bedrijf, hoe_bij_ons, gewenste_datum FROM aanvragen WHERE naam = 'Oude Aanvraag'");
+    log("014 zet bestaande teambuilding-aanvragen om naar leads",
+        oud.is_lead === true && oud.personen === 30 && oud.klanttype === "zakelijk" && oud.bedrijf === "Oud BV" && oud.hoe_bij_ons === "Google" && oud.gewenste_datum === "maart",
+        JSON.stringify(oud));
+    await pool.query("DELETE FROM aanvragen WHERE naam = 'Oude Aanvraag'");
+
+    let leads = await aanvragen.lijstLeads();
+    const els = leads.find(l => l.naam === "Els");
+    log("Formulier-leads: teambuilding en groep, algemene vraag niet",
+        leads.length === 2 && els && els.personen === 25 && els.klanttype === "zakelijk" && els.bedrijf === "Firma" &&
+        els.hoeBijOns === "Google" && els.kanaal === "google_ads" && leads.some(l => l.naam === "Sofie" && l.klanttype === "particulier"),
+        JSON.stringify(leads.map(l => [l.naam, l.personen, l.klanttype, l.hoeBijOns, l.kanaal])));
+    const algemeenId = await aanvragen.maakAanvraag(controleerContact({ soort: "algemeen", naam: "Vraag", email: "v@x.be", bericht: "hallo daar", gestart: 0 }, Date.now()), {});
+    log("Algemene vraag komt niet bij de leads", !(await aanvragen.lijstLeads()).some(l => l.id === algemeenId));
+
+    log("Manuele lead zonder naam geweigerd", await verwachtFout(() => aanvragen.maakLead({ email: "x@y.be" }), /naam/));
+    log("Manuele lead met fout e-mailadres geweigerd", await verwachtFout(() => aanvragen.maakLead({ naam: "X", email: "geen-mail" }), /e-mail/));
+    const telId = await aanvragen.maakLead({
+      naam: "Bart", email: "Bart@Bedrijf.be", telefoon: "0478 00 00 00", klanttype: "zakelijk", bedrijf: "Bedrijf NV",
+      personen: "40", workshops: ["Action Painting", "Keramiek", "Bestaat niet"], hoeBijOns: "Via vrienden of familie", gewensteDatum: "juni",
+    });
+    leads = await aanvragen.lijstLeads();
+    const bart = leads.find(l => l.id === telId);
+    log("Manuele lead: velden bewaard, onbekende workshop weg, e-mail in kleine letters, kanaal telefoon/mail",
+        bart && bart.invoer === "manueel" && bart.personen === 40 && bart.email === "bart@bedrijf.be" &&
+        JSON.stringify(bart.workshops) === JSON.stringify(["Action Painting", "Keramiek"]) && bart.kanaal === "manueel",
+        JSON.stringify(bart));
+    log("Bevestigen zonder bedrag geweigerd", await verwachtFout(() => aanvragen.zetLead(telId, { ...bart, status: "geboekt", bedrag: "" }), /bedrag/));
+    await aanvragen.zetLead(telId, { ...bart, personen: 42, workshops: ["Mix van workshops"], status: "geboekt", bedrag: "2100", notitie: "factuur volgt" });
+    const bart2 = (await aanvragen.lijstLeads({ status: "geboekt" })).find(l => l.id === telId);
+    log("Lead aanpassen en bevestigen met bedrag",
+        bart2 && bart2.personen === 42 && bart2.workshops[0] === "Mix van workshops" && bart2.bedrag === 2100 && bart2.notitie === "factuur volgt",
+        JSON.stringify(bart2));
+    log("Algemene vraag is geen lead en kan niet via zetLead", await verwachtFout(() => aanvragen.zetLead(algemeenId, { naam: "Vraag", status: "nieuw" }), /niet gevonden/));
+
     // ── resultaten
     const van = new Date(); van.setDate(1);
     const tot = new Date(van.getFullYear(), van.getMonth() + 1, 1);
