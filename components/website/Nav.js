@@ -11,6 +11,7 @@ export default function Nav({ huidig }) {
   const meerRef = useRef(null);
   const knopRef = useRef(null);
   const sluitTimer = useRef(null);
+  const geopendOp = useRef(0);
 
   // De navigatie staat op elke websitepagina: dus hier onthouden we waar de
   // bezoeker vandaan kwam (campagne, advertentie), voor de contactformulieren.
@@ -24,11 +25,17 @@ export default function Nav({ huidig }) {
     return () => { document.removeEventListener("click", klik); document.removeEventListener("keydown", toets); };
   }, [open]);
 
+  // Op gsm zijn Formules, Contact en Cadeaubonnen uit de balk verdwenen; ze
+  // staan dan bovenaan in dit menu (klasse "gsm").
   const meer = [
+    { href: LINKS.formules, kl: "koraal", titel: "Formules", sub: "Alle workshops op een rij", gsm: true },
+    { href: LINKS.contact, kl: "blauw", titel: "Contact", sub: "Stel je vraag of vraag een offerte", gsm: true },
+    { href: LINKS.cadeaubon, kl: "geel", titel: "Cadeaubonnen", sub: "Geef een workshop cadeau", gsm: true },
     { href: LINKS.team, kl: "turkoois", titel: "Team", sub: "Wie je voor je krijgt" },
     { href: LINKS.fotos, kl: "flamingo", titel: "Foto's", sub: "Sfeerbeelden uit het atelier" },
     { href: LINKS.atelierDoen, kl: "violet", titel: "Workshops by Atelier Doen", sub: "Keramiek, houtbrand en meer" },
     { href: LINKS.collectie, kl: "geel", titel: "Collectie", sub: "Onze werken op groot formaat" },
+    { href: LINKS.vacatures, kl: "koraal", titel: "Vacatures", sub: "Kom ons team versterken" },
   ];
 
   return (
@@ -40,18 +47,24 @@ export default function Nav({ huidig }) {
       <div
         className={`meer${open ? " open" : ""}`}
         ref={meerRef}
-        onMouseEnter={() => { clearTimeout(sluitTimer.current); setOpen(true); }}
+        onMouseEnter={() => { clearTimeout(sluitTimer.current); if (!open) geopendOp.current = Date.now(); setOpen(true); }}
         onMouseLeave={() => { sluitTimer.current = setTimeout(() => setOpen(false), 140); }}
-        onFocus={() => { clearTimeout(sluitTimer.current); setOpen(true); }}
+        onFocus={() => { clearTimeout(sluitTimer.current); if (!open) geopendOp.current = Date.now(); setOpen(true); }}
         onBlur={e => { if (!meerRef.current.contains(e.relatedTarget)) setOpen(false); }}
       >
         <button className="lnk mbtn" ref={knopRef} aria-expanded={open} aria-controls="meermenu"
-          onClick={e => { e.preventDefault(); setOpen(!open); }}>
+          onClick={e => {
+            e.preventDefault();
+            // Op gsm komt een tik binnen als "muis erop" + klik: het menu is dan net
+            // geopend en mag door dezelfde tik niet meteen weer dichtgaan.
+            if (Date.now() - geopendOp.current < 500) return setOpen(true);
+            setOpen(!open);
+          }}>
           Meer<span className="car" aria-hidden="true" />
         </button>
         <div className="mpanel" id="meermenu" role="menu">
           {meer.map(m => (
-            <a key={m.titel} role="menuitem" href={m.href} style={{ "--kl": `var(--${m.kl})` }}>
+            <a key={m.titel} role="menuitem" href={m.href} className={m.gsm ? "gsm" : undefined} style={{ "--kl": `var(--${m.kl})` }}>
               <b>{m.titel}</b><span>{m.sub}</span>
             </a>
           ))}
