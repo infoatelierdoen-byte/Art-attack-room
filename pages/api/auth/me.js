@@ -1,4 +1,4 @@
-const { requireStaff } = require("../../../lib/auth");
+const { requireStaff, sessieCookie } = require("../../../lib/auth");
 
 // GET /api/auth/me — geeft de huidige rol terug als er een geldige sessie
 // is (401 anders), zodat /backend bij het laden kan weten of er al
@@ -11,5 +11,9 @@ export default async function handler(req, res) {
   }
   const session = requireStaff(req, res);
   if (!session) return;
+  // Sessie verlengen: wie de back-end of de website als Admin opent, blijft
+  // aangemeld (90 dagen vanaf het laatste bezoek).
+  res.setHeader("Set-Cookie", sessieCookie(session.role));
+  res.setHeader("Cache-Control", "no-store");
   res.status(200).json({ role: session.role });
 }
