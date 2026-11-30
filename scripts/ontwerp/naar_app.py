@@ -60,6 +60,128 @@ TITEL_NAAR_SLUG = {
 
 FORMULE_FOTOS = ["sfeer", "detail", "ruimte", "actie", "resultaat"]
 
+# Paginatitels voor Google: zoekwoord vooraan, hoogstens 60 tekens.
+FORMULE_TITELS = {
+    "action-painting": "Action painting in een privéruimte | Art Attack Room",
+    "fluid-art": "Fluid art workshop bij Gent | Art Attack Room",
+    "blacklight-edition": "Blacklight schilderen met fluoverf | Art Attack Room",
+    "groepen-vrijgezellen": "Vrijgezellen en groepen: verf gooien | Art Attack Room",
+    "op-locatie": "Schilderworkshop op locatie | Art Attack Room",
+    "keramiek-houtbrand": "Keramiek en houtbrand workshops | Art Attack Room",
+    "spin-art": "Spin art (begin 2027) | Art Attack Room",
+    "teambuilding-formule": "Teambuilding met action painting | Art Attack Room",
+}
+
+SITE = "https://www.artattackroom.be"
+
+# Gestructureerde gegevens over het bedrijf (schema.org), op de homepagina.
+BEDRIJF = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": SITE + "/#bedrijf",
+    "name": "Art Attack Room",
+    "description": "Splatter studio in Erpe-Mere bij Gent: action painting, blacklight en fluid art "
+                   "in een privéruimte, voor duo's, groepen, vrijgezellen en teambuilding.",
+    "url": SITE + "/",
+    "telephone": "+32 469 40 97 61",
+    "email": "artattackroom@gmail.com",
+    "image": SITE + "/ontwerp/logo.png",
+    "logo": SITE + "/ontwerp/logo.png",
+    "priceRange": "€€",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Oudenaardsesteenweg 701",
+        "postalCode": "9420",
+        "addressLocality": "Erpe-Mere",
+        "addressCountry": "BE",
+    },
+    "areaServed": ["Gent", "Aalst", "Brussel", "Oost-Vlaanderen", "West-Vlaanderen"],
+    "sameAs": [
+        "https://www.instagram.com/artattackroom/",
+        "https://www.facebook.com/profile.php?id=61568256254347",
+        "https://www.linkedin.com/company/105666137/",
+        "https://www.tiktok.com/@atelierdoenartattackroom",
+    ],
+}
+
+
+def kruimelpad(*stappen):
+    """stappen: (naam, pad) van de homepagina naar de pagina zelf."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": naam, "item": SITE + pad}
+            for i, (naam, pad) in enumerate([("Home", "/")] + list(stappen))
+        ],
+    }
+
+
+def faq_gegevens(vragen):
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": v, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for v, a in vragen
+        ],
+    }
+
+
+FORMULE_NAAM = {f["slug"]: re.sub(r"<[^>]+>", "", f["titel"]).replace("&amp;", "&") for f in FORMULES}
+DETAIL = {"sfeer": "sfeerbeeld", "detail": "handen, verf en materiaal", "ruimte": "de ruimte",
+          "actie": "mensen in actie", "resultaat": "het resultaat"}
+
+
+def alt_voor(plaats, label, kort):
+    """Standaardbeschrijving (alt-tekst) van een fotovak, voor Google en
+    schermlezers. In de bewerkmodus per foto aan te passen."""
+    d = plaats.split(".")
+    if plaats == "home.hero":
+        return "Action painting bij Art Attack Room: verf spatten op een groot doek"
+    if plaats == "home.teambuilding":
+        return "Teambuilding met verf bij Art Attack Room"
+    if plaats == "home.overons":
+        return "Annelies en Robin, oprichters van Art Attack Room"
+    if plaats == "home.goededoel.dierenasiel":
+        return "Steun van Art Attack Room aan het Dierenasiel van Gent"
+    if plaats == "home.goededoel.warriors":
+        return "Steun van Art Attack Room aan Warriors Against Cancer"
+    if d[0] == "formule" and len(d) == 3:
+        naam = FORMULE_NAAM.get(d[1], "Workshop")
+        return "%s bij Art Attack Room" % naam if d[2] == "kaart" else "%s — %s" % (naam, DETAIL.get(d[2], d[2]))
+    if d[0] == "team":
+        if "annelies" in d[1]:
+            return "Annelies en Robin, oprichters van Art Attack Room"
+        if "team" in d[1]:
+            return "Het team van Art Attack Room"
+        return "%s, lesgever bij Art Attack Room" % d[1].replace("-", " ").title().replace("Chimene", "Chimène")
+    if d[0].startswith("rage_room_"):
+        stad = kort.replace("Rage room ", "")
+        nr = re.search(r"(\d+)$", d[1])
+        return "Rage room met verf voor %s: action painting bij Art Attack Room%s" % (stad, " (%s)" % nr.group(1) if nr else "")
+    hint = label.split(" — ")[-1].strip()
+    return "%s — %s" % (hint, kort) if hint else kort
+
+
+def met_alt(html, kort):
+    def zet(m):
+        return '%s data-alt="%s"' % (m.group(0), alt_voor(m.group(1), m.group(2).replace("&quot;", '"'), kort).replace('"', "&quot;"))
+    return re.sub(r'data-foto="([^"]+)" data-label="([^"]*)"', zet, html)
+
+
+def controleer_lengtes(paginas):
+    """Waarschuwt bij te lange titels (> 60) en omschrijvingen (> 155 tekens)."""
+    fout = []
+    for pad, p in paginas:
+        if len(p["titel"]) > 60:
+            fout.append("titel %d tekens: %s — %s" % (len(p["titel"]), pad, p["titel"]))
+        if len(p.get("beschrijving", "")) > 155:
+            fout.append("omschrijving %d tekens: %s" % (len(p["beschrijving"]), pad))
+    for f in fout:
+        print("LET OP:", f)
+    return not fout
+
 
 def data_naar_bestand(html):
     def vervang(m):
@@ -150,10 +272,9 @@ def home():
     body, n = fotovakken(body, plaats)
     assert n == 13, "verwacht 13 fotovakken op de homepagina, gevonden: %d" % n
     return {
-        "titel": "Art Attack Room — creatieve schilderworkshops in Erpe-Mere, bij Gent",
-        "beschrijving": "Laat je volledig gaan met verf: action painting, fluid art en blacklight "
-                        "in een privéruimte in Erpe-Mere, op 15 minuten van Gent. Voor duo's, "
-                        "groepen, vrijgezellen en teambuilding.",
+        "titel": "Art Attack Room | Action painting & splatter studio bij Gent",
+        "beschrijving": "Gooi, spat en druppel verf in een privéruimte bij Gent: action painting, "
+                        "blacklight en fluid art voor duo's, groepen, vrijgezellen en teambuilding.",
         "html": body.strip(),
         "css": "",
     }
@@ -164,15 +285,17 @@ def formules_overzicht():
     # Op /formules staan de kaarten direct onder de h1: hun titels worden h2.
     html = re.sub(r"(<article class=\"f[^>]*>.*?)<h3>(.*?)</h3>", r'\1<h2 class="f-kop">\2</h2>', html, flags=re.S)
     assert n == 8
-    return {"titel": "Formules — Art Attack Room",
-            "beschrijving": "Alle workshops van Art Attack Room op een rij: action painting, "
+    return {"titel": "Workshops en prijzen | Art Attack Room bij Gent", "kort": "Formules",
+            "beschrijving": "Action painting vanaf €53 p.p., blacklight, fluid art, teambuilding, "
+                            "vrijgezellen en workshops op locatie. Alle formules en prijzen op een rij.",
+            "_oud": "Alle workshops van Art Attack Room op een rij: action painting, "
                             "fluid art, blacklight, groepen, teambuilding en op locatie.",
             "html": html.strip(), "css": bs.EXTRA}
 
 
 def teambuilding():
     html, n = fotovakken(links(bs.TEAM, "/contact/teambuilding"), lambda i, rest: "teambuilding.%d" % i)
-    return {"titel": "Creatieve teambuilding — Art Attack Room",
+    return {"titel": "Creatieve teambuilding met verf bij Gent | Art Attack Room", "kort": "Teambuilding",
             "beschrijving": "Teambuilding met verf in Erpe-Mere of op jullie locatie: "
                             "privéruimte, alle materiaal en begeleiding inbegrepen.",
             "html": html.strip(), "css": bs.EXTRA_T}
@@ -186,7 +309,7 @@ def formule(f):
     tekst = re.sub(r"<[^>]+>", "", f["intro"][0]).replace("&amp;", "&")
     if len(tekst) > 155:
         tekst = tekst[:152].rsplit(" ", 1)[0] + "…"
-    return {"titel": "%s — Art Attack Room" % f["titel"], "naam": f["titel"],
+    return {"titel": FORMULE_TITELS[f["slug"]], "naam": f["titel"], "kort": f["titel"],
             "kleur": f["kleur"], "beschrijving": tekst, "html": html.strip()}
 
 
@@ -219,6 +342,25 @@ def main():
         "extraCss": be.EXTRA,
         "extra": {pad: extra(pad, p) for pad, p in be.paginas().items()},
     }
+
+    # Adres, gestructureerde gegevens en de controle op lengtes.
+    paginas["home"].update(pad="/", jsonld=[BEDRIJF])
+    paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
+    paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
+    for slug, p in paginas["formule"].items():
+        p.update(pad="/formules/" + slug,
+                 jsonld=[kruimelpad(("Formules", "/formules"), (p["kort"], "/formules/" + slug))])
+    for slug, p in paginas["extra"].items():
+        p["pad"] = "/" + slug
+        p["jsonld"] = [kruimelpad((p.get("kort", p["titel"]), "/" + slug))]
+        if p.get("faq"):
+            p["jsonld"].append(faq_gegevens(p.pop("faq")))
+    paginas["formules"].pop("_oud", None)
+    alle = [("/", paginas["home"]), ("/formules", paginas["formules"]), ("/teambuilding", paginas["teambuilding"])]
+    alle += [(p["pad"], p) for p in paginas["formule"].values()] + [(p["pad"], p) for p in paginas["extra"].values()]
+    controleer_lengtes(alle)
+    for pad, p in alle:
+        p["html"] = met_alt(p["html"], p.get("kort") or "Art Attack Room")
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"

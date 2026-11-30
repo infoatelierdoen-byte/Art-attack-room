@@ -1,3 +1,5 @@
+const doorverwijzingen = require("./doorverwijzingen");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -6,9 +8,13 @@ const nextConfig = {
   // effectief op Vercel draait. Zonder dat is "het werkt niet" niet te
   // onderscheiden van "de nieuwe versie staat er nog niet op" (aug 2026).
   // BIJ ELKE NIEUWE VERSIE HIER OPHOGEN.
-  env: { APP_VERSIE: "85" },
+  env: { APP_VERSIE: "86" },
   // De widget wordt via een Wix HTML-embed (iframe) getoond — X-Frame-Options
   // moet dus NIET op DENY/SAMEORIGIN staan voor de /widget route.
+  // Oude Wix-adressen → nieuwe pagina's, zie doorverwijzingen.js.
+  async redirects() {
+    return doorverwijzingen;
+  },
   async headers() {
     return [
       {

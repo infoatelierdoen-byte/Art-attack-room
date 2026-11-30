@@ -1,11 +1,12 @@
 import OntwerpPagina from "../components/website/OntwerpPagina";
 import { PAGINAS } from "../lib/website/paginas";
+import { paginaProps } from "../lib/website/paginaProps";
 
 // De overige pagina's met hetzelfde adres als op de Wix-site: team, foto's,
 // collectie, andere workshops, splash painting, vacatures, privacybeleid,
 // algemene voorwaarden en de rage-roompagina's (scripts/ontwerp/build_extra.py).
-export default function Pagina({ pagina, pad }) {
-  return <OntwerpPagina pagina={pagina} huidig={pad} />;
+export default function Pagina({ pagina, fotos, pad }) {
+  return <OntwerpPagina pagina={pagina} fotos={fotos} huidig={pad} />;
 }
 
 export function getStaticPaths() {
@@ -13,5 +14,5 @@ export function getStaticPaths() {
 }
 
 export function getStaticProps({ params }) {
-  return { props: { pad: params.pagina, pagina: { ...PAGINAS.extra[params.pagina], css: PAGINAS.extraCss } } };
+  return paginaProps({ ...PAGINAS.extra[params.pagina], css: PAGINAS.extraCss }, { pad: params.pagina });
 }

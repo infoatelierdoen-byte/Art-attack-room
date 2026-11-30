@@ -10,6 +10,7 @@ adres, inbegrepen, annuleren) komen van de formulepagina en de voorwaarden.
 Geeft PAGINAS terug: {pad: {titel, beschrijving, html}} en EXTRA (css).
 Fotovakken zijn <div class="shot ..."> en krijgen in naar_app.py een plaats.
 """
+import re
 
 WIDGET = "https://art-attack-room.vercel.app/widget"
 ADRES = "Oudenaardsesteenweg 701, 9420 Erpe-Mere"
@@ -244,7 +245,7 @@ def team():
             "doneren wij een deeltje aan het Dierenasiel van Gent en Warriors Against Cancer.")
         + f'</div>{shot("Groepsfoto · 4:5 · min. 1200×1500", "Het hele team samen")}</div>',
         "Samen", "geel", "De familie achter Art Attack Room", na_strook=True)
-    return {"titel": "Team — Art Attack Room",
+    return {"titel": "Team | Art Attack Room", "kort": "Team",
             "beschrijving": "Maak kennis met Annelies, Robin en de lesgevers van Art Attack Room, "
                             "het familiebedrijf achter de splatter studio in Erpe-Mere bij Gent.",
             "html": html}
@@ -262,7 +263,7 @@ def fotos():
     html += sectie('<div class="e-tekst" style="text-align:center"><p>Op zoek naar de '
                    'vergaderzaal voor een teambuilding met een vergadering erbij? '
                    '<a href="/teambuilding">Lees meer over teambuilding</a>.</p></div>')
-    return {"titel": "Foto's — Art Attack Room",
+    return {"titel": "Foto's | Art Attack Room", "kort": "Foto's",
             "beschrijving": "Sfeerbeelden van Art Attack Room: action painting, fluid art en "
                             "teambuildings in onze splatter studio in Erpe-Mere bij Gent.",
             "html": html}
@@ -283,7 +284,7 @@ def collectie():
                    "Ontdek onze collectie", na_strook=True)
     html += sectie(f'<div class="galerij vierkant">{portfolio}</div>', "Portfolio", "turkoois",
                    "Eerder werk")
-    return {"titel": "Collectie — Art Attack Room",
+    return {"titel": "Collectie abstracte kunst | Art Attack Room", "kort": "Collectie",
             "beschrijving": "Onze collectie abstracte kunstwerken op groot formaat, gemaakt in ons "
                             "atelier in Erpe-Mere. Levering aan huis mogelijk.",
             "html": html}
@@ -312,7 +313,7 @@ def andere():
     html += sectie(f'<div class="kaarten3">{kaarten}</div>', "Atelier Doen", "klei",
                    "Het aanbod", "Twee verschillende workshops combineren kan vanaf 20 personen.",
                    na_strook=True)
-    return {"titel": "Andere workshops — Atelier Doen | Art Attack Room",
+    return {"titel": "Keramiek, houtbrand en meer | Atelier Doen", "kort": "Andere workshops",
             "beschrijving": "Keramiek, houtbranden, borsten- en piemeltassen en abstracte "
                             "schilderworkshops op locatie van Atelier Doen. Mix van twee workshops "
                             "vanaf 20 personen.",
@@ -376,10 +377,9 @@ def splash():
         "full day experiences (mix van verschillende workshops).") +
         f'</div><div class="pkop-knoppen" style="justify-content:center"><a class="btn" href="{WIDGET}">'
         'Reserveer →</a><a class="btn knop-zacht" href="/contact/groepen">Grotere groepen →</a></div>')
-    return {"titel": "Splash Painting & Splash Art — Art Attack Room",
-            "beschrijving": "Splash painting of splash art bij Art Attack Room in Erpe-Mere bij "
-                            "Gent: spatten, gooien en druppelen met verf. Voor dates, vrienden, "
-                            "vrijgezellen en teambuilding.",
+    return {"titel": "Splash painting & splash art bij Gent | Art Attack Room", "kort": "Splash painting",
+            "beschrijving": "Splash painting bij Gent: spatten, gooien en druppelen met verf in een "
+                            "privéruimte. Voor dates, vrienden, vrijgezellen en teambuilding.",
             "html": html}
 
 
@@ -402,7 +402,7 @@ def vacatures():
                               "Afwisselende job (geen saaie dagen hier)"]) +
         '</div><div class="pkop-knoppen" style="justify-content:center">'
         '<a class="btn" href="/contact">Stuur ons een bericht →</a></div>', na_strook=True)
-    return {"titel": "Vacatures — Art Attack Room",
+    return {"titel": "Vacatures | Art Attack Room", "kort": "Vacatures",
             "beschrijving": "Vacature flexijob: creatieve workshopbegeleider bij Art Attack Room "
                             "en Atelier Doen in Erpe-Mere.",
             "html": html}
@@ -465,7 +465,7 @@ def voorwaarden():
     html = kop("Juridisch", "blauw", "Algemene voorwaarden",
                "Algemene voorwaarden en annuleringsbeleid van Art Attack Room.")
     html += sectie(f'<div class="e-tekst">{t}</div>', na_strook=True)
-    return {"titel": "Algemene voorwaarden — Art Attack Room",
+    return {"titel": "Algemene voorwaarden | Art Attack Room", "kort": "Algemene voorwaarden",
             "beschrijving": "Algemene voorwaarden en annuleringsbeleid van Art Attack Room: online "
                             "boekingen, groepen en teambuildings.",
             "html": html}
@@ -546,7 +546,7 @@ def privacy():
     html = kop("Juridisch", "blauw", "Privacybeleid",
                "Hoe Art Attack Room met uw persoonsgegevens omgaat.")
     html += sectie(f'<div class="e-tekst">{t}</div>', na_strook=True)
-    return {"titel": "Privacybeleid — Art Attack Room",
+    return {"titel": "Privacybeleid | Art Attack Room", "kort": "Privacybeleid",
             "beschrijving": "Privacybeleid van Art Attack Room: welke gegevens we verwerken, "
                             "waarom, hoe lang, en welke cookies de website gebruikt.",
             "html": html}
@@ -729,10 +729,11 @@ def rage(slug, s):
                    f'<div class="pkop-knoppen" style="justify-content:center"><a class="btn" '
                    f'href="{WIDGET}">Reserveer →</a></div>',
                    "Ook dichtbij", "turkoois", "Rage room in de buurt")
-    return {"titel": "Rage room %s met verf — Art Attack Room" % s["naam"],
-            "beschrijving": "Rage room %s, maar dan met verf: action painting in een privéruimte "
-                            "in Erpe-Mere. 90 minuten, 2 tot 5 personen, vanaf €53 p.p. Ideaal voor "
-                            "dates, vrijgezellen en teambuilding." % s["naam"],
+    faq_tekst = [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
+    return {"titel": "Rage room %s met verf | Art Attack Room" % s["naam"],
+            "beschrijving": "Rage room %s met verf: action painting in een privéruimte. 90 min, "
+                            "2–5 personen, vanaf €53 p.p. Voor dates, vrijgezellen en teams." % s["naam"],
+            "kort": "Rage room %s" % s["naam"], "faq": faq_tekst,
             "html": html}
 
 

@@ -6,6 +6,7 @@ const { requireStaff } = require("../../../lib/auth");
 //   { actie: "focus",  plaats, focusX, focusY }
 //   { actie: "wissel", van, naar }
 //   { actie: "terug",  plaats }
+//   { actie: "alt",    plaats, alt }   — beschrijving voor Google en schermlezers
 // Geeft na elke actie de volledige, nieuwe lijst van plaatsen terug, zodat
 // de pagina meteen het juiste toont.
 export const config = { api: { bodyParser: { sizeLimit: "4.5mb" } } };
@@ -28,6 +29,8 @@ export default async function handler(req, res) {
       await fotos.zetFocus({ plaats: b.plaats, focusX: b.focusX, focusY: b.focusY });
     } else if (b.actie === "wissel") {
       await fotos.wissel({ van: b.van, naar: b.naar });
+    } else if (b.actie === "alt") {
+      await fotos.zetAlt({ plaats: b.plaats, alt: b.alt });
     } else if (b.actie === "terug") {
       const gelukt = await fotos.zetTerug({ plaats: b.plaats });
       if (!gelukt) return res.status(400).json({ error: "Er is geen vorige foto om terug te zetten." });

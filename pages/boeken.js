@@ -16,7 +16,8 @@ export default function Boeken() {
   return (
     <>
       <Head>
-        <title>Boek je workshop — Art Attack Room</title>
+        <title>Boek je workshop online | Art Attack Room</title>
+        <link rel="canonical" href="https://www.artattackroom.be/boeken" />
         <meta name="description" content="Bekijk in één agenda wanneer Action Painting, Fluid Art en de andere workshops van Art Attack Room nog vrij zijn, en boek meteen online." />
       </Head>
       <style dangerouslySetInnerHTML={{ __html: ONTWERP_CSS + HUISSTIJL_CSS + AANVULLING_CSS + BOEKING_CSS + PAGINA_CSS }} />

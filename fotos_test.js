@@ -55,6 +55,11 @@ async function main() {
     log("Belangrijkste punt op een plaats zonder eigen foto geweigerd",
         await verwachtFout(() => fotos.zetFocus({ plaats: "boeking.action_painting", focusX: 0.1, focusY: 0.1 }), /eerst een eigen foto/));
 
+    await fotos.zetAlt({ plaats: "boeking.fluid_art", alt: "  Vloeiende verf <b>op</b> een doek  " });
+    lijst = await fotos.lijstPlaatsen();
+    log("Beschrijving (alt) bewaard, opgekuist", lijst["boeking.fluid_art"].alt === "Vloeiende verf  b op /b  een doek", JSON.stringify(lijst["boeking.fluid_art"].alt));
+    log("Beschrijving op een plaats zonder eigen foto geweigerd",
+        await verwachtFout(() => fotos.zetAlt({ plaats: "boeking.action_painting", alt: "x" }), /eerst een eigen foto/));
     const { bestandId: b2 } = await fotos.zetFoto({ plaats: "boeking.fluid_art", mime: "image/webp", inhoud: beeld(2) });
     lijst = await fotos.lijstPlaatsen();
     log("Nieuwe foto vervangt de oude, met een nieuw bestand", lijst["boeking.fluid_art"].url === `/api/foto/${b2}` && b2 !== b1);

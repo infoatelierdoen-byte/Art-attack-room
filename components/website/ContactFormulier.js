@@ -88,7 +88,7 @@ export default function ContactFormulier({ soort = "algemeen" }) {
   }
 
   return (
-    <PaneelPagina titel={`${def.titel} — Art Attack Room`} beschrijving={def.intro}>
+    <PaneelPagina titel={`${def.titel} | Art Attack Room`} beschrijving={def.intro} pad={def.pad}>
       <p className="aar-eyebrow">Art Attack Room</p>
       <h1 className="ct-titel">{def.titel}</h1>
       <p className="ct-intro">{def.intro}</p>
@@ -165,13 +165,14 @@ export function ContactBedankt({ soort = "algemeen" }) {
   );
 }
 
-function PaneelPagina({ titel, beschrijving, geenIndex, children }) {
+function PaneelPagina({ titel, beschrijving, geenIndex, pad, children }) {
   return (
     <>
       <Head>
         <title>{titel}</title>
         <meta name="description" content={beschrijving} />
         {geenIndex && <meta name="robots" content="noindex" />}
+        {pad && <link rel="canonical" href={`https://www.artattackroom.be${pad}`} />}
       </Head>
       <style dangerouslySetInnerHTML={{ __html: ONTWERP_CSS + HUISSTIJL_CSS + AANVULLING_CSS + CONTACT_CSS }} />
       <Nav huidig="contact" />

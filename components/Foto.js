@@ -18,8 +18,10 @@ const FotoContext = createContext({ plaatsen: {}, bewerk: false, actie: null });
 const SLEEP_TYPE = "application/x-aar-fotoplaats";
 const MAX_ZIJDE = 2400;
 
-export function FotoProvider({ bewerkbaar = false, children }) {
-  const [plaatsen, setPlaatsen] = useState({});
+// `begin`: de eigen foto's zoals de server ze al kende (bij het bouwen van de
+// pagina), zodat ze meteen zichtbaar zijn en niet pas na het ophalen.
+export function FotoProvider({ bewerkbaar = false, begin = null, children }) {
+  const [plaatsen, setPlaatsen] = useState(begin || {});
   const [isAdmin, setIsAdmin] = useState(false);
   const [bewerk, setBewerk] = useState(false);
 
@@ -209,6 +211,13 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
       <div className="bw-balk">
         <button type="button" onClick={() => kiezer.current?.click()}>Foto kiezen</button>
         {eigen && <button type="button" onClick={() => setRichten(!richten)}>{richten ? "Annuleren" : "Belangrijkste punt"}</button>}
+        {eigen && (
+          <button type="button" title="Korte beschrijving voor Google en voor wie slecht ziet"
+            onClick={() => {
+              const nieuw = window.prompt("Beschrijf kort wat er op de foto staat (voor Google en voor wie slecht ziet):", eigen.alt || standaard?.alt || "");
+              if (nieuw !== null) doe("Beschrijving bewaren…", () => actie({ actie: "alt", plaats, alt: nieuw }));
+            }}>Beschrijving</button>
+        )}
         <button type="button" onClick={() => doe("Terugzetten…", () => actie({ actie: "terug", plaats }))}>Vorige terugzetten</button>
       </div>
       {fout && (
