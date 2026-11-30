@@ -34,6 +34,13 @@ export function FotoProvider({ bewerkbaar = false, children }) {
         // Bezoekers krijgen de lijst uit de cache (tot 30 s oud); wie bewerkt,
         // wil na herladen meteen de laatste stand zien.
         laad(true);
+        // De knop "Website bewerken" in de back-end opent de site met ?bewerk=1.
+        const url = new URL(window.location.href);
+        if (url.searchParams.get("bewerk") === "1") {
+          try { window.sessionStorage.setItem("aar-bewerk", "1"); } catch { /* geen opslag */ }
+          url.searchParams.delete("bewerk");
+          window.history.replaceState(window.history.state, "", url.pathname + url.search + url.hash);
+        }
         try { setBewerk(window.sessionStorage.getItem("aar-bewerk") === "1"); } catch { /* geen opslag */ }
       }
     }).catch(() => {});
@@ -65,9 +72,12 @@ export function FotoProvider({ bewerkbaar = false, children }) {
       {isAdmin && (
         <>
           <style dangerouslySetInnerHTML={{ __html: BEWERK_CSS }} />
-          <button type="button" className={`bw-schakel${bewerk ? " bw-aan" : ""}`} onClick={() => zetBewerk(!bewerk)}>
-            {bewerk ? "✓ Bewerkmodus aan" : "✎ Bewerkmodus"}
-          </button>
+          <div className="bw-beheer">
+            <a className="bw-terug" href="/backend">← Back-end</a>
+            <button type="button" className={`bw-schakel${bewerk ? " bw-aan" : ""}`} onClick={() => zetBewerk(!bewerk)}>
+              {bewerk ? "✓ Bewerkmodus aan" : "✎ Bewerkmodus"}
+            </button>
+          </div>
         </>
       )}
     </FotoContext.Provider>
@@ -215,7 +225,11 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
 // Opmaak van de bewerkmodus zelf: geel, zodat ze nooit met het ontwerp
 // verward wordt. Bezoekers zien hier nooit iets van.
 const BEWERK_CSS = `
-  .bw-schakel { position: fixed; right: 16px; bottom: 16px; z-index: 400; padding: 12px 16px; border-radius: 2px;
+  .bw-beheer { position: fixed; right: 16px; bottom: 16px; z-index: 400; display: flex; gap: 8px; align-items: stretch; }
+  .bw-terug { display: flex; align-items: center; padding: 0 14px; border: 2px solid #FFC93C; background: #0b0b0d; color: #FFC93C;
+    font: 700 12px/1 'Inter', Helvetica, Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+    border-radius: 2px; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
+  .bw-schakel { padding: 12px 16px; border-radius: 2px;
     border: 2px solid #FFC93C; background: #0b0b0d; color: #FFC93C; font: 700 12px/1 'Inter', Helvetica, Arial, sans-serif;
     letter-spacing: .1em; text-transform: uppercase; cursor: pointer; box-shadow: 0 12px 30px rgba(0,0,0,.5); }
   .bw-schakel.bw-aan { background: #FFC93C; color: #0b0b0d; }

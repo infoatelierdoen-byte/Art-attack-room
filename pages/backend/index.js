@@ -1380,6 +1380,9 @@ export default function Backend() {
           <span style={{ fontSize: 13, color: "var(--admin-text-muted)" }}>
             Ingelogd als {authRole === "admin" ? "Admin" : "Gast"}
           </span>
+          {authRole === "admin" && (
+            <a className="nav-btn" href="/?bewerk=1" style={{ textDecoration: "none" }}>Website bewerken</a>
+          )}
           <button className="nav-btn" onClick={logout}>Uitloggen</button>
         </div>
       </header>
