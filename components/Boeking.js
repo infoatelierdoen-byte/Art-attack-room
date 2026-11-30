@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WORKSHOP_KLEUR, RESERVEKLEUREN, CONTACT_URL, Regenboog } from "../lib/huisstijl";
 import { BewerkbareFoto } from "./Foto";
+import { haalHerkomst } from "../lib/website/bron";
+import { tijdstipGekozen, naarBetaling, aankoop, wachtOpBetaling } from "../lib/website/meting";
 
 const MONTHS_NL = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -232,12 +234,23 @@ export default function Boeking({ weergave = "paneel" }) {
           marketingOptIn: form.marketingOptIn,
           invoiceRequested: form.invoiceRequested,
           invoiceDetails: form.invoiceRequested ? { vatNumber: form.vatNumber, companyName: form.companyName } : null,
-          giftCardCode: form.giftCardCode.trim() || null
+          giftCardCode: form.giftCardCode.trim() || null,
+          herkomst: haalHerkomst()
         })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Er ging iets mis.");
       setResult(data);
+      // Meting (zie lib/website/meting.js): volledig met een cadeaubon betaald
+      // = meteen een aankoop; anders vertrekt de klant nu naar de betaling.
+      if (data.coveredByGiftCard) {
+        wachtOpBetaling(`boeking=${data.bookingId}`).then(aankoop);
+      } else {
+        naarBetaling({
+          soort: "boeking", waarde: data.amountDue, dienst: gekozen.service,
+          dienstNaam: currentService?.name, aantal: partySize
+        });
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -284,6 +297,7 @@ export default function Boeking({ weergave = "paneel" }) {
   function kiesTijdstip(s) {
     setGekozen({ service: s.service, dateISO: selectedDateISO, start: s.start });
     setError("");
+    tijdstipGekozen({ dienst: s.service, dienstNaam: services.find(x => x.code === s.service)?.name });
   }
 
   // ---------- de onderdelen ----------

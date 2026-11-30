@@ -39,7 +39,9 @@ export default async function handler(req, res) {
         molliePaymentId: payment.id,
         invoiceRequested: meta.invoiceRequested === true,
         invoiceVatNumber: meta.invoiceVatNumber,
-        invoiceCompanyName: meta.invoiceCompanyName
+        invoiceCompanyName: meta.invoiceCompanyName,
+        herkomst: meta.herkomst,
+        ref: meta.ref
       });
     } else if (payment.status === "paid" && meta.bookingId) {
       await store.markBookingPaid(meta.bookingId);

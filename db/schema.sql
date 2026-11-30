@@ -214,7 +214,10 @@ CREATE TABLE gift_cards (
     invoice_requested    BOOLEAN NOT NULL DEFAULT FALSE, -- koper vroeg een factuur (migratie 011)
     invoice_vat_number   TEXT,
     invoice_company_name TEXT,
-    billit_invoice_id    TEXT                -- NULL = (nog) geen factuur in Billit
+    billit_invoice_id    TEXT,               -- NULL = (nog) geen factuur in Billit
+    herkomst             JSONB,              -- waar de koper vandaan kwam (migratie 013)
+    meta_verstuurd_op    TIMESTAMPTZ,        -- aankoop gemeld aan Meta (migratie 013)
+    bevestig_ref         TEXT                -- referentie in de terugkeer-URL na betaling (migratie 013)
 );
 
 CREATE INDEX idx_gift_cards_code ON gift_cards(code);
@@ -256,6 +259,10 @@ CREATE TABLE bookings (
     refunded_amount         NUMERIC(8,2) NOT NULL DEFAULT 0, -- bij annuleren: wat effectief terugbetaald is (kan minder zijn dan amount_due bij een gedeeltelijke terugbetaling/annuleringskost)
     refund_reason           TEXT,                            -- vrije notitie, bv. "annulering 2 dagen op voorhand, 20 EUR kost ingehouden"
     refunded_at             TIMESTAMPTZ,
+    herkomst                JSONB,                           -- waar de klant vandaan kwam, zie lib/herkomst.js (migratie 013)
+    doelgroep               TEXT,                            -- duo, kleine_groep, blacklight, fluid_art, ... (migratie 013)
+    nieuwe_klant            BOOLEAN,                         -- eerste betaalde boeking van dit e-mailadres (migratie 013)
+    meta_verstuurd_op       TIMESTAMPTZ,                     -- betaling gemeld aan Meta (migratie 013)
     created_at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -467,3 +474,26 @@ CREATE TABLE IF NOT EXISTS site_foto_historiek (
     vervangen_op TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_site_foto_historiek_plaats ON site_foto_historiek(plaats, vervangen_op DESC);
+
+-- Contactaanvragen met opvolging en herkomst — zie migratie 013
+CREATE TABLE IF NOT EXISTS aanvragen (
+    id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    soort             TEXT NOT NULL,                  -- algemeen, teambuilding, groepen
+    doelgroep         TEXT NOT NULL,
+    naam              TEXT,
+    email             TEXT,
+    telefoon          TEXT,
+    gegevens          JSONB NOT NULL DEFAULT '{}',    -- alle ingevulde velden
+    herkomst          JSONB,
+    status            TEXT NOT NULL DEFAULT 'nieuw'
+                      CHECK (status IN ('nieuw', 'offerte', 'geboekt', 'geen')),
+    bedrag            NUMERIC(8,2),                   -- bij 'geboekt': de omzet (excl. niets, zoals gefactureerd)
+    notitie           TEXT,
+    geboekt_op        TIMESTAMPTZ,
+    meta_verstuurd_op TIMESTAMPTZ,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_aanvragen_created ON aanvragen(created_at);
+CREATE INDEX IF NOT EXISTS idx_bookings_created ON bookings(created_at);

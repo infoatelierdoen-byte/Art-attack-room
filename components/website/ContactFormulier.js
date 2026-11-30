@@ -1,5 +1,5 @@
 import Head from "next/head";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/router";
 import Nav from "./Nav";
 import Voet from "./Voet";
@@ -7,7 +7,8 @@ import { HUISSTIJL_CSS, Regenboog } from "../../lib/huisstijl";
 import { ONTWERP_CSS } from "../../lib/website/ontwerpCss";
 import { AANVULLING_CSS } from "../../lib/website/aanvulling";
 import { SOORTEN } from "../../lib/contact";
-import { haalBron } from "../../lib/website/bron";
+import { haalBron, haalHerkomst } from "../../lib/website/bron";
+import { aanvraag } from "../../lib/website/meting";
 
 // Eén contactformulier, drie varianten (lib/contact.js: algemeen,
 // teambuilding, groepen). Na versturen gaat de bezoeker naar de eigen
@@ -32,10 +33,13 @@ export default function ContactFormulier({ soort = "algemeen" }) {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, soort, gestart: gestart.current, bron: haalBron() })
+        body: JSON.stringify({ ...form, soort, gestart: gestart.current, bron: haalBron(), herkomst: haalHerkomst() })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Er ging iets mis.");
+      // De bedankpagina meldt de aanvraag aan de meting — enkel na een echt
+      // verstuurd formulier, niet bij wie de pagina rechtstreeks opent of herlaadt.
+      try { window.sessionStorage.setItem("aar-aanvraag", soort); } catch { /* geen opslag */ }
       router.push(`${def.pad}/bedankt`);
     } catch (err) {
       setFout(err.message);
@@ -59,6 +63,7 @@ export default function ContactFormulier({ soort = "algemeen" }) {
         <div key={v.naam} className={v.volle ? "ct-vol" : ""}>
           {label}
           <select id={id} className="aar-veld ct-select" value={form[v.naam]} onChange={zet}>
+            {v.plaatshouder && <option value="">{v.plaatshouder}</option>}
             {v.keuzes.map(k => <option key={k} value={k}>{k}</option>)}
           </select>
         </div>
@@ -139,6 +144,13 @@ export default function ContactFormulier({ soort = "algemeen" }) {
 // Ads per formulier een conversie kan tellen.
 export function ContactBedankt({ soort = "algemeen" }) {
   const def = SOORTEN[soort];
+  useEffect(() => {
+    try {
+      if (window.sessionStorage.getItem("aar-aanvraag") !== soort) return;
+      window.sessionStorage.removeItem("aar-aanvraag");
+    } catch { return; }
+    aanvraag(soort);
+  }, [soort]);
   return (
     <PaneelPagina titel={`Bedankt — Art Attack Room`} beschrijving={def.intro} geenIndex>
       <p className="aar-eyebrow">{def.mailLabel}</p>

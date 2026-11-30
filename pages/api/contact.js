@@ -1,5 +1,6 @@
 const { controleerContact } = require("../../lib/contact");
 const { sendContactMessage } = require("../../lib/email");
+const { maakAanvraag } = require("../../lib/aanvragen");
 
 // POST /api/contact — bericht uit het contactformulier, als mail naar
 // CONTACT_EMAIL (standaard artattackroom@gmail.com) via de Gmail-koppeling
@@ -37,11 +38,22 @@ export default async function handler(req, res) {
   if (!uitslag.ok) return res.status(400).json({ error: uitslag.fout });
   if (uitslag.spam) return res.status(200).json({ ok: true });
 
+  // Eerst bewaren (voor de opvolging in de back-end en het overzicht per
+  // kanaal), dan mailen. Lukt één van beide, dan is de aanvraag niet verloren.
+  let bewaard = false;
+  try {
+    await maakAanvraag(uitslag, req.body && req.body.herkomst);
+    bewaard = true;
+  } catch (err) {
+    console.error("[contact] bewaren mislukt:", err.message);
+  }
+
   try {
     await sendContactMessage(uitslag);
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error("[contact] versturen mislukt:", err.message);
+    if (bewaard) return res.status(200).json({ ok: true });
     return res.status(502).json({
       error: "Je bericht kon niet verstuurd worden. Probeer het later opnieuw, of bel ons op +32 469 40 97 61."
     });

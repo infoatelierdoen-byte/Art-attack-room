@@ -3,7 +3,7 @@ const store = require("../../lib/store-sql");
 // POST /api/bookings
 // body: { serviceCode, dateISO, start, partySize, customer:{name,email,phone,birthDate},
 //         note, termsAccepted, marketingOptIn,
-//         invoiceRequested, invoiceDetails, giftCardCode }
+//         invoiceRequested, invoiceDetails, giftCardCode, herkomst }
 //
 // Let op: kortingen mogen NOOIT uit deze body komen. Hier stond eerder een
 // applyLoyaltyDiscount-vlag die ongecontroleerd 10% korting gaf aan wie ze zelf

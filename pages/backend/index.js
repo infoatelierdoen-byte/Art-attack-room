@@ -1381,7 +1381,11 @@ export default function Backend() {
             Ingelogd als {authRole === "admin" ? "Admin" : "Gast"}
           </span>
           {authRole === "admin" && (
-            <a className="nav-btn" href="/?bewerk=1" style={{ textDecoration: "none" }}>Website bewerken</a>
+            <>
+              <a className="nav-btn" href="/backend/aanvragen" style={{ textDecoration: "none" }}>Aanvragen</a>
+              <a className="nav-btn" href="/backend/resultaten" style={{ textDecoration: "none" }}>Resultaten</a>
+              <a className="nav-btn" href="/?bewerk=1" style={{ textDecoration: "none" }}>Website bewerken</a>
+            </>
           )}
           <button className="nav-btn" onClick={logout}>Uitloggen</button>
         </div>

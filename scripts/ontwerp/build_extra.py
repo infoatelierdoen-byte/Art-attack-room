@@ -539,8 +539,10 @@ def privacy():
 <p>Onze website gebruikt noodzakelijke cookies en lokale opslag om de site te laten werken: om uw cookiekeuze te onthouden, om aangemelde medewerkers aangemeld te houden, en om tijdens uw bezoek te onthouden via welke pagina of campagne u op de site kwam, zodat we dat bij uw contactaanvraag zien. Die laatste gegevens verdwijnen wanneer u het browservenster sluit.</p>
 <p>Met uw toestemming gebruiken wij daarnaast:</p>
 <ul><li><b>statistische cookies</b> (Google Analytics), om te meten hoe de site gebruikt wordt;</li>
-<li><b>marketingcookies</b> (Google Ads), om te meten welke advertenties bezoekers naar ons brengen.</li></ul>
-<p>Standaard staan statistische en marketingcookies uit. U kiest zelf via de cookiebanner, en u kunt uw keuze altijd wijzigen via "Cookie-instellingen" onderaan elke pagina. Uw keuze wordt zes maanden bewaard.</p>"""
+<li><b>marketingcookies</b> (Google Ads en de Meta-pixel van Facebook en Instagram), om te meten welke advertenties bezoekers naar ons brengen en tot een boeking of aanvraag leiden.</li></ul>
+<p>Standaard staan statistische en marketingcookies uit. U kiest zelf via de cookiebanner, en u kunt uw keuze altijd wijzigen via "Cookie-instellingen" onderaan elke pagina. Uw keuze wordt zes maanden bewaard. Zonder toestemming stuurt Google enkel anonieme signalen zonder cookies (Google Consent Mode) en laadt de Meta-pixel niet.</p>
+<h3>Herkomst van boekingen en aanvragen</h3>
+<p>Bij een boeking, de aankoop van een cadeaubon of een contactaanvraag bewaren wij via welk kanaal u op onze site kwam (bijvoorbeeld een advertentie of een zoekmachine), de campagnegegevens in de link en de eerste pagina die u bezocht. Zo zien wij welke advertenties werken. Gaf u toestemming voor marketingcookies, dan bewaren wij ook de klik-ID van Google of Meta, en melden wij een betaalde boeking of geboekte aanvraag aan Google en Meta. Uw e-mailadres en telefoonnummer gaan daarbij enkel onleesbaar gemaakt (gehasht) naar Meta. Dit gebeurt op basis van uw toestemming, die u op elk moment kunt intrekken.</p>"""
     html = kop("Juridisch", "blauw", "Privacybeleid",
                "Hoe Art Attack Room met uw persoonsgegevens omgaat.")
     html += sectie(f'<div class="e-tekst">{t}</div>', na_strook=True)

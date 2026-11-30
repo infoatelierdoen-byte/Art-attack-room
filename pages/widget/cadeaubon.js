@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { HUISSTIJL_CSS, Regenboog } from "../../lib/huisstijl";
+import { haalHerkomst } from "../../lib/website/bron";
+import { naarBetaling } from "../../lib/website/meting";
 
 const PRESET_AMOUNTS = [25, 50, 75, 100];
 
@@ -28,12 +30,14 @@ export default function CadeaubonKopen() {
           amount: effectiveAmount,
           purchaser: { name: form.name, email: form.email, note: form.note },
           invoiceRequested: form.invoiceRequested,
-          invoiceDetails: form.invoiceRequested ? { vatNumber: form.vatNumber, companyName: form.companyName } : null
+          invoiceDetails: form.invoiceRequested ? { vatNumber: form.vatNumber, companyName: form.companyName } : null,
+          herkomst: haalHerkomst()
         })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Er ging iets mis.");
       setResult(data);
+      naarBetaling({ soort: "cadeaubon", waarde: effectiveAmount, dienst: "cadeaubon", dienstNaam: "Cadeaubon" });
     } catch (err) {
       setError(err.message);
     } finally {

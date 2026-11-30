@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { HUISSTIJL_CSS, Regenboog } from "../../lib/huisstijl";
+import { aankoop, wachtOpBetaling } from "../../lib/website/meting";
 
 // Redirect-pagina na Mollie-betaling. In productie: status opvragen via
 // GET /api/bookings/:id (nog te bouwen) i.p.v. enkel op de query-param te
@@ -7,6 +9,13 @@ import { HUISSTIJL_CSS, Regenboog } from "../../lib/huisstijl";
 export default function Bevestiging() {
   const router = useRouter();
   const { booking, mock_payment } = router.query;
+
+  // Meting: de aankoop pas melden als de betaling echt bevestigd is, met het
+  // echte bedrag (lib/website/meting.js — enkel op artattackroom.be).
+  useEffect(() => {
+    if (!booking) return;
+    wachtOpBetaling(`boeking=${encodeURIComponent(booking)}`).then(aankoop);
+  }, [booking]);
 
   return (
     <div className="aar">
