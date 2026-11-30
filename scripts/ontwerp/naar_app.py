@@ -96,6 +96,14 @@ BEDRIJF = {
         "addressCountry": "BE",
     },
     "areaServed": ["Gent", "Aalst", "Brussel", "Oost-Vlaanderen", "West-Vlaanderen"],
+    # Geen vaste openingsuren, enkel op reservatie; dit zijn de momenten waarop
+    # er meestal workshops zijn (Robin, 30 nov 2026).
+    "openingHoursSpecification": [
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Wednesday", "opens": "14:00", "closes": "20:30"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Thursday", "opens": "13:30", "closes": "20:00"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "14:00", "closes": "18:00"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "11:00", "closes": "18:00"},
+    ],
     "sameAs": [
         "https://www.instagram.com/artattackroom/",
         "https://www.facebook.com/profile.php?id=61568256254347",
@@ -264,6 +272,12 @@ def home():
         return re.sub(r'(<a class="st"[^>]*href=")[^"]*"', r'\g<1>/formules/%s"' % slug, m.group(0))
     body = re.sub(r'<article class="f[ "].*?</article>', kaartlink, body, flags=re.S)
     body = body.replace('href="#contact">Vraag een offerte', 'href="/contact/teambuilding">Vraag een offerte')
+    # Openingsuren (Robin, 30 nov 2026): geen vaste uren, enkel op reservatie;
+    # dit zijn de momenten waarop er meestal workshops zijn.
+    body = body.replace(
+        '<span class="todo">In te vullen — of enkel tijdens geboekte sessies?</span>',
+        'Enkel op reservatie. Meestal open:<br>wo 14:00–20:30 · do 13:30–20:00<br>'
+        'vr 14:00–18:00 · za en zo 11:00–18:00')
     body = koppen(body)
     # De contactgegevens onderaan hebben geen zichtbare sectiekop.
     body = body.replace('<section id="contact" class="nastrook"><div class="wrap">',
