@@ -29,6 +29,8 @@ sys.path.insert(0, str(HIER))
 import basis  # noqa: E402
 import build_formulepaginas as bf  # noqa: E402
 import build_sub as bs  # noqa: E402
+import build_extra as be  # noqa: E402
+import unicodedata  # noqa: E402
 from formules_data import FORMULES  # noqa: E402
 
 PUBLIEK = REPO / "public" / "ontwerp"
@@ -169,6 +171,25 @@ def formule(f):
             "kleur": f["kleur"], "beschrijving": tekst, "html": html.strip()}
 
 
+def slugify(t):
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:40]
+
+
+def extra(pad, p):
+    """Overige pagina's (team, foto's, rage room, ...): elk fotovak krijgt een
+    plaats op basis van zijn omschrijving, bv. team.isabelle."""
+    html = links(p["html"])
+    namen = []
+    for sh in re.findall(r'<div class="[^"]*\bshot\b[^"]*"[^>]*>.*?<span class="sh">(.*?)</span>', html, re.S):
+        naam = "%s.%s" % (pad.replace("-", "_"), slugify(sh.replace("&amp;", "en")))
+        assert naam not in namen, "dubbele fotoplaats " + naam
+        namen.append(naam)
+    html, n = fotovakken(html, lambda i, rest: namen[i])
+    assert n == len(namen)
+    return dict(p, html=html.strip())
+
+
 def main():
     paginas = {
         "home": home(),
@@ -176,6 +197,8 @@ def main():
         "teambuilding": teambuilding(),
         "formuleCss": bf.EXTRA,
         "formule": {f["slug"]: formule(f) for f in FORMULES},
+        "extraCss": be.EXTRA,
+        "extra": {pad: extra(pad, p) for pad, p in be.paginas().items()},
     }
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(

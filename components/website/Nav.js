@@ -26,9 +26,9 @@ export default function Nav({ huidig }) {
 
   const meer = [
     { href: LINKS.team, kl: "turkoois", titel: "Team", sub: "Wie je voor je krijgt" },
-    { href: LINKS.fotos, kl: "flamingo", titel: "Foto's", sub: "Werk van vorige sessies" },
+    { href: LINKS.fotos, kl: "flamingo", titel: "Foto's", sub: "Sfeerbeelden uit het atelier" },
     { href: LINKS.atelierDoen, kl: "violet", titel: "Workshops by Atelier Doen", sub: "Keramiek, houtbrand en meer" },
-    { href: LINKS.nieuws, kl: "geel", titel: "Nieuws", sub: "Nieuwe formules en data" },
+    { href: LINKS.collectie, kl: "geel", titel: "Collectie", sub: "Onze werken op groot formaat" },
   ];
 
   return (

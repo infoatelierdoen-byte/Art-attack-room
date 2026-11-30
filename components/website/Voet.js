@@ -2,6 +2,19 @@ import { LINKS } from "../../lib/website/links";
 import { openInstellingen } from "../../lib/website/toestemming";
 import CookieBanner from "./CookieBanner";
 
+const ONTDEK = [
+  ["Rage room Gent", "/rage-room-gent"], ["Splash painting", "/splashpainting"],
+  ["Team", LINKS.team], ["Collectie", LINKS.collectie], ["Foto's", LINKS.fotos],
+  ["Atelier Doen", LINKS.atelierDoen], ["Cadeaubon", LINKS.cadeaubon], ["Vacatures", LINKS.vacatures],
+];
+
+const SOCIAAL = [
+  ["Instagram", "https://www.instagram.com/artattackroom/"],
+  ["Facebook", "https://www.facebook.com/profile.php?id=61568256254347"],
+  ["LinkedIn", "https://www.linkedin.com/company/105666137/"],
+  ["TikTok", "https://www.tiktok.com/@atelierdoenartattackroom"],
+];
+
 const FORMULES = [
   ["Action Painting", "action-painting"], ["Teambuilding", "teambuilding-formule"],
   ["Groepen / vrijgezellen", "groepen-vrijgezellen"], ["Fluid Art", "fluid-art"],
@@ -23,8 +36,8 @@ export default function Voet() {
           </p>
         </div>
         <div><h5>Formules</h5><ul>{FORMULES.map(([naam, slug]) => <li key={slug}><a href={`/formules/${slug}`}>{naam}</a></li>)}</ul></div>
-        <div><h5>Ontdek</h5><ul><li>Rage room</li><li>Collectie</li><li>Foto&apos;s</li><li>Atelier Doen</li><li>Cadeaubon</li><li>Loyalty</li></ul></div>
-        <div><h5>Volg ons</h5><ul><li>Instagram</li><li>Facebook</li><li>LinkedIn</li><li>TikTok</li></ul></div>
+        <div><h5>Ontdek</h5><ul>{ONTDEK.map(([naam, href]) => <li key={href}><a href={href}>{naam}</a></li>)}</ul></div>
+        <div><h5>Volg ons</h5><ul>{SOCIAAL.map(([naam, href]) => <li key={naam}><a href={href} target="_blank" rel="noopener noreferrer">{naam}</a></li>)}</ul></div>
       </div>
       <div className="fbot">
         <span>© 2026 Art Attack Room — BE0672 920 474</span>
