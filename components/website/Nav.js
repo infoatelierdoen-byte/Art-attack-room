@@ -25,6 +25,8 @@ export default function Nav({ huidig }) {
     return () => { document.removeEventListener("click", klik); document.removeEventListener("keydown", toets); };
   }, [open]);
 
+  // Enkel de titels worden getoond (Robin, dec 2026: de uitleg per item maakte
+  // het menu te druk); `sub` blijft hier als beschrijving voor later.
   // Op gsm zijn Formules, Contact en Cadeaubonnen uit de balk verdwenen; ze
   // staan dan bovenaan in dit menu (klasse "gsm").
   const meer = [
@@ -65,7 +67,7 @@ export default function Nav({ huidig }) {
         <div className="mpanel" id="meermenu" role="menu">
           {meer.map(m => (
             <a key={m.titel} role="menuitem" href={m.href} className={m.gsm ? "gsm" : undefined} style={{ "--kl": `var(--${m.kl})` }}>
-              <b>{m.titel}</b><span>{m.sub}</span>
+              <b>{m.titel}</b>
             </a>
           ))}
         </div>
