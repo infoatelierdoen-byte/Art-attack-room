@@ -410,6 +410,8 @@ def main():
     controleer_lengtes(alle)
     for pad, p in alle:
         p["html"] = galerijen(met_alt(p["html"], p.get("kort") or "Art Attack Room"))
+        # Formulekaarten: "Op aanvraag" als linktekst wordt "Meer info" (Robin, dec 2026).
+        p["html"] = re.sub(r'(<a class="st"[^>]*>)Op aanvraag(</a>)', r"\1Meer info\2", p["html"])
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"
