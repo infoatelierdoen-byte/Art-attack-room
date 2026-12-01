@@ -307,7 +307,7 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
           onPointerCancel={sleepStop} />
       )}
 
-      <div className="bw-label">{label || plaats}{!eigen && src ? " · standaardfoto" : ""}{eigen && eigen.video ? " · met filmpje (de foto is het voorbeeldbeeld)" : ""}</div>
+      <div className="bw-label">{label || plaats}{!eigen && src ? " · standaardfoto" : ""}{eigen && eigen.video ? ` · met filmpje ${decodeURIComponent(eigen.video.url.split("/").pop()).slice(-40)} (de foto is het voorbeeldbeeld)` : ""}</div>
       {(erboven || bezig || uitsnede) && (
         <div className="bw-melding">
           {bezig || (uitsnede ? "Sleep de foto op de juiste plaats · zoom in of uit met + en −" : "Laat los om deze foto te plaatsen")}
