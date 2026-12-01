@@ -204,11 +204,13 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
         v.onerror = () => ok({ breedte: null, hoogte: null });
         v.src = URL.createObjectURL(bestand);
       });
-      const { upload } = await import("@vercel/blob/client");
+      const { upload, uploadPresigned } = await import("@vercel/blob/client");
+      const me = await fetch("/api/auth/me", { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
+      const laadOp = me.filmopslag === "oidc" ? uploadPresigned : upload;
       const naam = "video/" + (bestand.name || "filmpje.mp4").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+/, "").slice(-60);
       let blob;
       try {
-        blob = await upload(naam, bestand, {
+        blob = await laadOp(naam, bestand, {
           access: "public",
           handleUploadUrl: "/api/admin/video-upload",
           multipart: bestand.size > 8 * 1024 * 1024,
