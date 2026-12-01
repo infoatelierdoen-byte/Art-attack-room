@@ -64,6 +64,14 @@ export default function Leads() {
     return [...m.values()].sort((a, b) => b.leads - a.leads);
   }, [leads]);
 
+  // Een cel die met =, +, - of @ begint, voert Excel uit als formule. Een
+  // aanvrager kan dat in zijn naam of bericht zetten; daarom een ' ervoor.
+  function csvCel(w) {
+    let t = w == null ? "" : String(w);
+    if (/^[=+\-@\t\r]/.test(t)) t = `'${t}`;
+    return `"${t.replace(/"/g, '""')}"`;
+  }
+
   function exporteer() {
     const kol = ["Datum", "Naam", "Bedrijf", "E-mail", "Telefoon", "Personen", "Zakelijk/particulier", "Workshops",
       "Hoe bij ons", "Kanaal", "Gewenste datum", "Status", "Bedrag", "Notitie"];
@@ -71,7 +79,7 @@ export default function Leads() {
       l.workshops.join(" + "), l.hoeBijOns, KANAAL[l.kanaal] || l.kanaal, l.gewensteDatum, STATUS[l.status],
       l.bedrag ?? "", l.notitie];
     const csv = [kol, ...zichtbaar.map(rij)]
-      .map(r => r.map(w => `"${String(w).replace(/"/g, '""')}"`).join(";")).join("\n");
+      .map(r => r.map(csvCel).join(";")).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
     a.download = `leads-${new Date().toISOString().slice(0, 10)}.csv`;
