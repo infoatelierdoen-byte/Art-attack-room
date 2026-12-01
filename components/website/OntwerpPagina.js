@@ -34,6 +34,12 @@ function standaardAlt(label, pagina) {
   return hint ? `${hint} — ${naam}` : naam;
 }
 
+// Zelfde verschuiving en zoom als beeldStijl() in components/Foto.js.
+function stijlAttr(f) {
+  const punt = `${(f.focusX * 100).toFixed(1)}% ${(f.focusY * 100).toFixed(1)}%`;
+  return f.zoom > 1 ? `object-position:${punt};transform:scale(${f.zoom});transform-origin:${punt}` : `object-position:${punt}`;
+}
+
 function metHero(html, fotos) {
   const r = heroVerhouding(fotos && fotos["home.hero"]);
   if (!r) return html;
@@ -55,7 +61,7 @@ function metFotos(html, fotos, pagina) {
       const set = srcsetVoor(f.url);
       const formaten = set ? `srcset="${esc(set)}" sizes="${STANDAARD_SIZES}" ` : "";
       return `${open}<img class="vak-foto ssr" src="${esc(f.url)}" ${formaten}alt="${esc(alt)}" ${laden} decoding="async" ` +
-        `style="object-position:${(f.focusX * 100).toFixed(1)}% ${(f.focusY * 100).toFixed(1)}%">`;
+        `style="${stijlAttr(f)}">`;
     });
 }
 

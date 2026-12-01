@@ -464,6 +464,7 @@ CREATE TABLE IF NOT EXISTS site_foto_plaatsen (
     focus_x     NUMERIC(4,3) NOT NULL DEFAULT 0.5 CHECK (focus_x BETWEEN 0 AND 1),
     focus_y     NUMERIC(4,3) NOT NULL DEFAULT 0.5 CHECK (focus_y BETWEEN 0 AND 1),
     alt         TEXT,
+    zoom        NUMERIC(4,2) NOT NULL DEFAULT 1, -- inzoomen (1 = vak gevuld) — migratie 016
     video_url   TEXT,                          -- filmpje (Vercel Blob), enkel bij home.hero — migratie 016
     video_breedte INT,
     video_hoogte  INT,
@@ -477,6 +478,7 @@ CREATE TABLE IF NOT EXISTS site_foto_historiek (
     focus_x     NUMERIC(4,3),
     focus_y     NUMERIC(4,3),
     alt         TEXT,
+    zoom        NUMERIC(4,2),
     vervangen_op TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_site_foto_historiek_plaats ON site_foto_historiek(plaats, vervangen_op DESC);

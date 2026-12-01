@@ -11,9 +11,18 @@ import { srcsetVoor, STANDAARD_SIZES } from "../lib/website/beeld";
 // In bewerkmodus kan je bij elke foto:
 //   - een foto van je computer erop slepen (of "Foto kiezen", ook op gsm)
 //   - een foto naar een andere plaats slepen: de twee wisselen
-//   - het belangrijkste punt aanduiden, zodat het in elke uitsnede in beeld blijft
+//   - de uitsnede aanpassen: de foto verslepen in het vak en in- of uitzoomen
 //   - de vorige foto terugzetten
 // Foto's worden in de browser verkleind (max. 2400 px, webp) vóór het opladen.
+
+// Hoe een foto in haar vak staat: verschoven (object-position) en ingezoomd
+// (scale rond hetzelfde punt). Gebruikt op de site én in de bewerkmodus.
+export function beeldStijl(fx = 0.5, fy = 0.5, zoom = 1) {
+  const punt = `${(fx * 100).toFixed(1)}% ${(fy * 100).toFixed(1)}%`;
+  return zoom > 1
+    ? { objectPosition: punt, transform: `scale(${zoom})`, transformOrigin: punt }
+    : { objectPosition: punt };
+}
 
 const FotoContext = createContext({ plaatsen: {}, galerijen: {}, bewerk: false, actie: null, galerijActie: null });
 export const useFotos = () => useContext(FotoContext);
@@ -142,26 +151,29 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
   const eigen = plaatsen[plaats];
   const src = eigen ? eigen.url : standaard?.src;
   const alt = (eigen && eigen.alt) || standaard?.alt || "";
-  const fx = eigen ? eigen.focusX : 0.5, fy = eigen ? eigen.focusY : 0.5;
+  const fx0 = eigen ? eigen.focusX : 0.5, fy0 = eigen ? eigen.focusY : 0.5, z0 = eigen && eigen.zoom ? eigen.zoom : 1;
 
   const [bezig, setBezig] = useState("");
   const [fout, setFout] = useState("");
-  const [richten, setRichten] = useState(false);
+  // Uitsnede aanpassen: de foto verslepen in het vak en in- of uitzoomen.
+  const [uitsnede, setUitsnede] = useState(null); // { fx, fy, zoom } tijdens het aanpassen
+  const sleep = useRef(null);
   const [erboven, setErboven] = useState(false);
   const kiezer = useRef(null);
   const beeldRef = useRef(null);
   const videoKiezer = useRef(null);
+  const fx = uitsnede ? uitsnede.fx : fx0, fy = uitsnede ? uitsnede.fy : fy0, zoom = uitsnede ? uitsnede.zoom : z0;
 
   if (!bewerk) {
     if (!src) return null;
     if (eigen && eigen.video) {
-      return <HeroVideo video={eigen.video} poster={src} alt={alt} className={className} fx={fx} fy={fy} />;
+      return <HeroVideo video={eigen.video} poster={src} alt={alt} className={className} stijl={beeldStijl(fx, fy, zoom)} />;
     }
     const set = srcsetVoor(src);
     return (
       <img src={src} srcSet={set} sizes={set ? STANDAARD_SIZES : undefined} alt={alt} className={className}
         loading={plaats === "home.hero" ? undefined : "lazy"} decoding="async"
-        style={{ objectPosition: `${fx * 100}% ${fy * 100}%` }} />
+        style={beeldStijl(fx, fy, zoom)} />
     );
   }
 
@@ -184,7 +196,7 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
     if (!bestand) return;
     doe("Filmpje opladen…", async () => {
       if (!/^video\/(mp4|webm|quicktime)$/.test(bestand.type)) throw new Error("Kies een MP4-, WebM- of MOV-filmpje.");
-      if (bestand.size > 60 * 1024 * 1024) throw new Error("Dit filmpje is groter dan 60 MB. Maak het korter of kleiner (bv. 15 seconden, 1080p).");
+      if (bestand.size > 200 * 1024 * 1024) throw new Error("Dit filmpje is groter dan 200 MB. Exporteer het eerst kleiner (bv. 1080p).");
       const maat = await new Promise(ok => {
         const v = document.createElement("video");
         v.preload = "metadata";
@@ -229,19 +241,38 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
     nieuwBestand(bestand);
   }
 
-  function klikOpBeeld(e) {
-    if (!richten || !beeldRef.current) return;
+  // Slepen verschuift de foto in het vak; scrollen of de knoppen − en + zoomen.
+  // Hoe verder ingezoomd, hoe fijner het verschuiven.
+  function sleepStart(e) {
+    if (!uitsnede || !beeldRef.current) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
     const r = beeldRef.current.getBoundingClientRect();
-    // De foto is uitgesneden (object-fit: cover); voor het belangrijkste punt
-    // telt de plaats binnen het zichtbare kader — goed genoeg om "hier" aan te wijzen.
-    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    setRichten(false);
-    doe("Belangrijkste punt bewaren…", () => actie({ actie: "focus", plaats, focusX: x, focusY: y }));
+    sleep.current = { x: e.clientX, y: e.clientY, fx: uitsnede.fx, fy: uitsnede.fy, b: r.width, h: r.height };
+  }
+  function sleepBeweeg(e) {
+    const s0 = sleep.current;
+    if (!s0 || !uitsnede) return;
+    const dx = (e.clientX - s0.x) / s0.b, dy = (e.clientY - s0.y) / s0.h;
+    const f = 1 / Math.max(1, uitsnede.zoom);
+    const klem = v => Math.min(1, Math.max(0, v));
+    setUitsnede(u => ({ ...u, fx: klem(s0.fx - dx * f * 1.5), fy: klem(s0.fy - dy * f * 1.5) }));
+  }
+  function sleepStop() { sleep.current = null; }
+  function zoomMet(stap) {
+    setUitsnede(u => ({ ...u, zoom: Math.round(Math.min(4, Math.max(1, u.zoom + stap)) * 100) / 100 }));
+  }
+  function bewaarUitsnede() {
+    const u = uitsnede;
+    doe("Uitsnede bewaren…", async () => {
+      await actie({ actie: "focus", plaats, focusX: u.fx, focusY: u.fy, zoom: u.zoom });
+      setUitsnede(null);
+    });
   }
 
   return (
     <div
-      className={`bw-kader${erboven ? " bw-erboven" : ""}${richten ? " bw-richten" : ""}`}
+      className={`bw-kader${erboven ? " bw-erboven" : ""}${uitsnede ? " bw-uitsnede" : ""}`}
       onDragOver={e => { e.preventDefault(); setErboven(true); }}
       onDragLeave={() => setErboven(false)}
       onDrop={opLos}
@@ -252,26 +283,37 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
           src={src}
           alt={alt}
           className={className}
-          style={{ objectPosition: `${fx * 100}% ${fy * 100}%` }}
-          draggable={!!eigen}
+          style={beeldStijl(fx, fy, zoom)}
+          draggable={!!eigen && !uitsnede}
           onDragStart={e => { e.dataTransfer.setData(SLEEP_TYPE, plaats); e.dataTransfer.effectAllowed = "move"; }}
-          onClick={klikOpBeeld}
         />
       ) : (
         <div className={`${className} bw-leeg`}>Sleep hier een foto naartoe</div>
       )}
-      {eigen && !richten && <span className="bw-punt" style={{ left: `${fx * 100}%`, top: `${fy * 100}%` }} aria-hidden="true" />}
+      {uitsnede && (
+        <div className="bw-sleepvlak" onPointerDown={sleepStart} onPointerMove={sleepBeweeg} onPointerUp={sleepStop}
+          onPointerCancel={sleepStop} />
+      )}
 
       <div className="bw-label">{label || plaats}{!eigen && src ? " · standaardfoto" : ""}{eigen && eigen.video ? " · met filmpje (de foto is het voorbeeldbeeld)" : ""}</div>
-      {(erboven || bezig || richten) && (
+      {(erboven || bezig || uitsnede) && (
         <div className="bw-melding">
-          {bezig || (richten ? "Klik op het belangrijkste punt van de foto" : "Laat los om deze foto te plaatsen")}
+          {bezig || (uitsnede ? "Sleep de foto op de juiste plaats · zoom in of uit met + en −" : "Laat los om deze foto te plaatsen")}
         </div>
       )}
 
       <div className="bw-balk">
+        {uitsnede ? (
+          <>
+            <button type="button" title="Uitzoomen" onClick={() => zoomMet(-0.2)} disabled={uitsnede.zoom <= 1}>−</button>
+            <button type="button" title="Inzoomen" onClick={() => zoomMet(0.2)} disabled={uitsnede.zoom >= 4}>+</button>
+            <button type="button" className="bw-hoofd" onClick={bewaarUitsnede}>Bewaren</button>
+            <button type="button" onClick={() => setUitsnede(null)}>Annuleren</button>
+          </>
+        ) : (
+          <>
         <button type="button" onClick={() => kiezer.current?.click()}>Foto kiezen</button>
-        {eigen && <button type="button" onClick={() => setRichten(!richten)}>{richten ? "Annuleren" : "Belangrijkste punt"}</button>}
+        {eigen && <button type="button" onClick={() => setUitsnede({ fx: fx0, fy: fy0, zoom: z0 })}>Uitsnede aanpassen</button>}
         {eigen && (
           <button type="button" title="Korte beschrijving voor Google en voor wie slecht ziet"
             onClick={() => {
@@ -285,6 +327,8 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
         )}
         {plaats === "home.hero" && eigen && eigen.video && (
           <button type="button" onClick={() => doe("Filmpje weghalen…", () => actie({ actie: "video", plaats, url: null }))}>Filmpje weghalen</button>
+        )}
+          </>
         )}
       </div>
       {fout && (
@@ -305,7 +349,7 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
 // Het filmpje bovenaan de homepagina. De foto staat er meteen (snel, en wat
 // Google meet); het filmpje start pas daarna, zonder geluid en in een lus. Wie
 // in zijn toestel "minder beweging" of "databesparing" aanzette, ziet enkel de foto.
-function HeroVideo({ video, poster, alt, className, fx, fy }) {
+function HeroVideo({ video, poster, alt, className, stijl }) {
   const [speel, setSpeel] = useState(false);
   useEffect(() => {
     try {
@@ -314,7 +358,6 @@ function HeroVideo({ video, poster, alt, className, fx, fy }) {
       if (!minder && !zuinig) setSpeel(true);
     } catch { setSpeel(true); }
   }, []);
-  const stijl = { objectPosition: `${fx * 100}% ${fy * 100}%` };
   if (!speel) return <img src={poster} alt={alt} className={className} decoding="async" style={stijl} />;
   return (
     <video className={className} style={stijl} src={video.url} poster={poster} autoPlay muted loop playsInline
@@ -477,7 +520,12 @@ const BEWERK_CSS = `
   .bw-schakel.bw-aan { background: #FFC93C; color: #0b0b0d; }
   .bw-kader { position: relative; outline: 2px dashed #FFC93C; outline-offset: -2px; }
   .bw-kader img { display: block; cursor: grab; }
-  .bw-richten img { cursor: crosshair; }
+  .bw-kader { overflow: hidden; }
+  .bw-kader .bw-balk, .bw-kader .bw-label { z-index: 5; }
+  .bw-sleepvlak { position: absolute; inset: 0; z-index: 3; cursor: move; touch-action: none; }
+  .bw-uitsnede .bw-melding { align-items: flex-start; padding-top: 40px; }
+  .bw-balk button.bw-hoofd { background: #FFC93C; color: #0b0b0d; }
+  .bw-balk button:disabled { opacity: .35; cursor: default; }
   .bw-erboven { outline: 3px solid #FFC93C; }
   .bw-erboven img, .bw-erboven .bw-leeg { filter: brightness(.45); }
   .bw-leeg { display: flex; align-items: center; justify-content: center; min-height: 170px; background: repeating-linear-gradient(45deg, #141417 0 12px, #1a1a1e 12px 24px);
@@ -486,9 +534,7 @@ const BEWERK_CSS = `
     font: 700 10.5px/1.3 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; pointer-events: none; }
   .bw-melding { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 20px;
     color: #fff; font: 700 14px/1.4 'Inter', sans-serif; pointer-events: none; text-shadow: 0 2px 10px rgba(0,0,0,.9); }
-  .bw-richten .bw-melding { align-items: flex-end; padding-bottom: 54px; }
-  .bw-punt { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid #fff; border-radius: 50%;
-    background: rgba(255,201,60,.85); box-shadow: 0 0 0 2px rgba(0,0,0,.5); pointer-events: none; }
+
   .bw-balk { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
   .bw-balk button { padding: 7px 10px; border: none; border-radius: 2px; background: rgba(11,11,13,.88); color: #fff; cursor: pointer;
     font: 600 11px/1 'Inter', sans-serif; letter-spacing: .06em; text-transform: uppercase; }

@@ -15,6 +15,9 @@
 -- het adres en het formaat. De foto blijft als voorbeeldbeeld (en voor wie
 -- geen filmpjes wil laden).
 --
+-- Elke vaste foto kan ook ingezoomd worden (zoom, 1 = het hele vak gevuld),
+-- samen met de plaats in het vak (focus_x/focus_y) door de foto te verslepen.
+--
 -- Veilig om meermaals te draaien.
 
 CREATE TABLE IF NOT EXISTS site_galerijen (
@@ -35,3 +38,5 @@ CREATE INDEX IF NOT EXISTS idx_site_galerij_items ON site_galerij_items (galerij
 ALTER TABLE site_foto_plaatsen ADD COLUMN IF NOT EXISTS video_url TEXT;
 ALTER TABLE site_foto_plaatsen ADD COLUMN IF NOT EXISTS video_breedte INT;
 ALTER TABLE site_foto_plaatsen ADD COLUMN IF NOT EXISTS video_hoogte INT;
+ALTER TABLE site_foto_plaatsen ADD COLUMN IF NOT EXISTS zoom NUMERIC(4,2) NOT NULL DEFAULT 1;
+ALTER TABLE site_foto_historiek ADD COLUMN IF NOT EXISTS zoom NUMERIC(4,2);

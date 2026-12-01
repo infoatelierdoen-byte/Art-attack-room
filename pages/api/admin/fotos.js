@@ -26,7 +26,7 @@ export default async function handler(req, res) {
       const inhoud = Buffer.from(String(b.data || ""), "base64");
       await fotos.zetFoto({ plaats: b.plaats, mime: b.mime, inhoud, breedte: b.breedte, hoogte: b.hoogte, focusX: b.focusX, focusY: b.focusY });
     } else if (b.actie === "focus") {
-      await fotos.zetFocus({ plaats: b.plaats, focusX: b.focusX, focusY: b.focusY });
+      await fotos.zetFocus({ plaats: b.plaats, focusX: b.focusX, focusY: b.focusY, zoom: b.zoom });
     } else if (b.actie === "wissel") {
       await fotos.wissel({ van: b.van, naar: b.naar });
     } else if (b.actie === "video") {

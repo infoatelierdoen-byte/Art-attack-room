@@ -132,6 +132,19 @@ async function main() {
       log("Ongeldige reeksnaam geweigerd", await verwachtFout(() => gal.start({ galerij: "../x", vakken: [] }), /Ongeldige/));
       log("Ongeldig foto-ID geweigerd", await verwachtFout(() => gal.verwijder({ galerij: "formule.test", vakken, id: "1 OR 1=1" }), /niet gevonden/));
 
+      // Uitsnede: verschuiven en zoomen
+      await fotos.zetFocus({ plaats: "formule.test.sfeer", focusX: 0.3, focusY: 0.7, zoom: 2.5 });
+      let z = (await fotos.lijstPlaatsen())["formule.test.sfeer"];
+      log("Zoom en verschuiving bewaard", z.zoom === 2.5 && z.focusX === 0.3, JSON.stringify(z));
+      await fotos.zetFocus({ plaats: "formule.test.sfeer", focusX: 0.3, focusY: 0.7, zoom: 9 });
+      log("Zoom begrensd tot 4", (await fotos.lijstPlaatsen())["formule.test.sfeer"].zoom === 4);
+      await fotos.wissel({ van: "formule.test.sfeer", naar: "formule.test.leeg" });
+      log("Zoom verhuist mee bij wisselen", (await fotos.lijstPlaatsen())["formule.test.leeg"].zoom === 4);
+      await fotos.zetFoto({ plaats: "formule.test.leeg", mime: "image/webp", inhoud: beeld("z2") });
+      log("Nieuwe foto begint niet ingezoomd", (await fotos.lijstPlaatsen())["formule.test.leeg"].zoom === 1);
+      await fotos.zetTerug({ plaats: "formule.test.leeg" });
+      log("Terugzetten herstelt ook de zoom", (await fotos.lijstPlaatsen())["formule.test.leeg"].zoom === 4);
+
       // Filmpje bovenaan de homepagina
       await fotos.zetFoto({ plaats: "home.hero", mime: "image/webp", inhoud: beeld("h"), breedte: 2000, hoogte: 1000 });
       await fotos.zetVideo({ plaats: "home.hero", url: "https://abc123.public.blob.vercel-storage.com/video/clip-x.mp4", breedte: 1920, hoogte: 1080 });

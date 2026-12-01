@@ -11,7 +11,7 @@ const { requireStaff } = require("../../../lib/auth");
 // project, dat zet zelf BLOB_READ_WRITE_TOKEN.
 export const config = { api: { bodyParser: { sizeLimit: "100kb" } } };
 
-const MAX_MB = 60;
+const MAX_MB = 200;
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
