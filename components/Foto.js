@@ -240,6 +240,15 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
       setFout("Er kwam geen fotobestand mee. Sleep de foto vanuit een map (Finder of Verkenner), of gebruik \"Foto kiezen\".");
       return;
     }
+    // Een filmpje dat op het vak bovenaan de homepagina gesleept wordt, gaat
+    // naar de filmopslag (net als met de knop "Filmpje kiezen").
+    if (bestand.type && bestand.type.startsWith("video/")) {
+      if (plaats === "home.hero" && eigen) return nieuwFilmpje(bestand);
+      setFout(plaats === "home.hero"
+        ? "Zet eerst een foto in dit vak (die dient als voorbeeldbeeld), en sleep daarna het filmpje erop."
+        : "Een filmpje kan enkel bovenaan de homepagina. Sleep hier een foto naartoe.");
+      return;
+    }
     nieuwBestand(bestand);
   }
 
