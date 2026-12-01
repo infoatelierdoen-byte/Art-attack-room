@@ -371,9 +371,11 @@ function HeroVideo({ video, poster, alt, className, stijl }) {
     } catch { setSpeel(true); }
   }, []);
   if (!speel) return <img src={poster} alt={alt} className={className} decoding="async" style={stijl} />;
+  // Kan het filmpje niet geladen of afgespeeld worden (verwijderd, of een
+  // formaat dat deze browser niet kent), dan gewoon de foto.
   return (
     <video className={className} style={stijl} src={video.url} poster={poster} autoPlay muted loop playsInline
-      preload="auto" aria-label={alt} />
+      preload="auto" aria-label={alt} onError={() => setSpeel(false)} />
   );
 }
 
