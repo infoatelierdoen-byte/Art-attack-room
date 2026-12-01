@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import { HUISSTIJL_CSS, Regenboog } from "../../lib/huisstijl";
 import { aankoop } from "../../lib/website/meting";
+import { HOUD_MINUTEN } from "../../lib/houdtijd";
 
 // Redirect-pagina na Mollie. Mollie stuurt de klant hierheen na het betalen,
 // maar óók na een geannuleerde of mislukte betaling. Daarom eerst bij de
@@ -35,7 +36,7 @@ const TEKST = {
   },
   onbekend: {
     kop: "We wachten nog op je betaling",
-    tekst: `Heb je betaald? Dan krijg je binnen enkele minuten een bevestigingsmail. Niet betaald? Dan wordt je plaats na ${30} minuten automatisch weer vrijgegeven.`
+    tekst: `Heb je betaald? Dan krijg je binnen enkele minuten een bevestigingsmail. Niet betaald? Dan wordt je plaats na ${HOUD_MINUTEN} minuten automatisch weer vrijgegeven.`
   }
 };
 

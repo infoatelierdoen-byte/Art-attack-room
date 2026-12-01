@@ -3,6 +3,7 @@ import { WORKSHOP_KLEUR, RESERVEKLEUREN, CONTACT_URL, Regenboog } from "../lib/h
 import { BewerkbareFoto } from "./Foto";
 import { haalHerkomst } from "../lib/website/bron";
 import { tijdstipGekozen, naarBetaling, aankoop, wachtOpBetaling } from "../lib/website/meting";
+import { HOUD_MINUTEN } from "../lib/houdtijd";
 
 const MONTHS_NL = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -98,6 +99,16 @@ export default function Boeking({ weergave = "paneel" }) {
   });
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  // Aftelklok: zolang de klant nog niet naar Mollie is, ziet hij hoeveel tijd
+  // hij nog heeft. Daarna geeft de server de plaats vrij (lib/store-sql.js).
+  const [houdTot, setHoudTot] = useState(null);
+  const [nu, setNu] = useState(() => Date.now());
+  useEffect(() => {
+    if (!houdTot) return;
+    const t = setInterval(() => setNu(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [houdTot]);
+  const resterend = houdTot ? Math.max(0, houdTot - nu) : 1;
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -241,6 +252,7 @@ export default function Boeking({ weergave = "paneel" }) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Er ging iets mis.");
       setResult(data);
+      setHoudTot(Date.now() + HOUD_MINUTEN * 60 * 1000);
       // Meting (zie lib/website/meting.js): volledig met een cadeaubon betaald
       // = meteen een aankoop; anders vertrekt de klant nu naar de betaling.
       if (data.coveredByGiftCard) {
@@ -300,6 +312,17 @@ export default function Boeking({ weergave = "paneel" }) {
     tijdstipGekozen({ dienst: s.service, dienstNaam: services.find(x => x.code === s.service)?.name });
   }
 
+  function klok(ms) {
+    const sec = Math.ceil(ms / 1000);
+    return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+  }
+
+  // Tijd om: de pagina opnieuw laden, zodat de klant met de actuele vrije
+  // plaatsen opnieuw begint.
+  function opnieuw() {
+    window.location.reload();
+  }
+
   // ---------- de onderdelen ----------
 
   const klaarDeel = result && (
@@ -314,14 +337,26 @@ export default function Boeking({ weergave = "paneel" }) {
         <>
           <p className="aar-eyebrow">Nog één stap</p>
           <h2 className="abr-titel">Bijna klaar</h2>
-          <p>Je reservatie is aangemaakt. Rond de betaling af om ze te bevestigen.</p>
-          <p className="abr-te-betalen">Te betalen <span>€{result.amountDue.toFixed(2)}</span></p>
+          {resterend > 0 ? (
+            <>
+              <p>Je plaats is voor je vastgehouden. Rond de betaling af om je boeking te bevestigen.</p>
+              <p className="abr-te-betalen">Te betalen <span>€{result.amountDue.toFixed(2)}</span></p>
+              <p className="abr-klok" role="timer" aria-live="off">
+                Nog <strong>{klok(resterend)}</strong> om te betalen
+              </p>
+            </>
+          ) : (
+            <>
+              <p>De {HOUD_MINUTEN} minuten om te betalen zijn voorbij. Je plaats is weer vrijgegeven.</p>
+              <button type="button" className="aar-knop" onClick={opnieuw}>Opnieuw boeken</button>
+            </>
+          )}
           {result.mocked && (
             <p className="abr-klein">
               (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
             </p>
           )}
-          <a href={result.checkoutUrl} className="aar-knop">Naar betaling →</a>
+          {resterend > 0 && <a href={result.checkoutUrl} className="aar-knop">Naar betaling →</a>}
         </>
       )}
     </div>
@@ -423,6 +458,10 @@ export default function Boeking({ weergave = "paneel" }) {
 
               {error && <p className="abr-waarschuwing">{error}</p>}
 
+              <p className="abr-klein abr-houd">
+                Na deze stap houden we je plaats {HOUD_MINUTEN} minuten voor je vast. Rond je betaling
+                binnen die tijd af, anders vervalt je boeking en moet je opnieuw boeken.
+              </p>
               <button type="submit" disabled={knopUit} className="aar-knop" style={{ marginTop: 18 }}>
                 {submitting ? "Bezig…" : price !== null ? `Bevestig en betaal — €${price}` : "Bevestig en betaal"}
               </button>
@@ -653,6 +692,9 @@ export const BOEKING_CSS = `
   .abr-veldlabel { display: block; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 4px 0 6px; }
   .abr-waarschuwing { color: #ff8a7a; font-size: 14px; font-weight: 400; margin: 10px 0 0; }
   .abr-linkknop { border: none; background: none; padding: 0; color: inherit; text-decoration: underline; cursor: pointer; font: inherit; }
+  .abr-klok { font-size: 15px; margin: 0 0 18px; }
+  .abr-klok strong { font-family: 'Archivo Black', Impact, sans-serif; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--paper); }
+  .abr-houd { margin-top: 14px; }
   .abr-te-betalen { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--rand); border-bottom: 1px solid var(--rand); padding: 14px 0; margin: 18px 0; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 600; color: var(--muted); }
   .abr-te-betalen span { font-family: 'Archivo Black', Impact, sans-serif; font-size: 26px; letter-spacing: 0; color: var(--paper); }
 
