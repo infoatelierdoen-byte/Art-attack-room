@@ -217,9 +217,10 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
           onUploadProgress: p => setBezig(`Filmpje opladen… ${Math.round(p.percentage)}%`)
         });
       } catch (e) {
-        throw new Error(/opslag|Blob|token/i.test(e.message || "")
+        console.error("[filmpje]", e);
+        throw new Error(/nog geen opslag/i.test(e.message || "")
           ? "Er is nog geen opslag voor filmpjes ingesteld in Vercel (Storage › Blob). Vraag het even na."
-          : `Opladen mislukt: ${e.message}`);
+          : `Opladen van het filmpje mislukt: ${e.message || e}`);
       }
       await actie({ actie: "video", plaats, url: blob.url, ...maat });
     });
