@@ -44,12 +44,21 @@ export default async function handler(req, res) {
         ref: meta.ref
       });
     } else if (payment.status === "paid" && meta.bookingId) {
+      // Al vrijgegeven omdat het betalen te lang duurde? Dan geen gewone
+      // bevestiging (de plaats kan intussen weg zijn), maar het team verwittigen.
+      if (await store.betaaldNaVrijgeven(meta.bookingId, payment.id)) {
+        return res.status(200).json({ received: true });
+      }
       await store.markBookingPaid(meta.bookingId);
       // De bevestigingsmail (klant + team), de Billit-factuur (bij "ik
       // wens een factuur"), en het afschrijven van een eventueel gebruikte
       // cadeaubon gebeuren alle drie automatisch binnen markBookingPaid(),
       // zie lib/store-sql.js.
       // TODO productie: loyaltypunten (+10) toekennen via Wix Members/Loyalty Program.
+    } else if (["failed", "canceled", "expired"].includes(payment.status) && meta.bookingId) {
+      // Niet betaald: de plaats meteen vrijgeven (Robin, dec 2026).
+      await store.geefOnbetaaldVrij(meta.bookingId,
+        "Betaling " + payment.status + " bij Mollie (automatisch vrijgegeven)");
     }
     res.status(200).json({ received: true });
   } catch (err) {

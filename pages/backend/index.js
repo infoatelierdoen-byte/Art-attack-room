@@ -263,6 +263,11 @@ export default function Backend() {
   // inloggen), niet meer van een klikbare knop — voorheen kon eender wie
   // zichzelf met die knop tot "Admin" maken zonder wachtwoord.
   const [authRole, setAuthRole] = useState(null);
+  // Admin mag alles; de gastlogin mag de agenda bekijken en wijzigen en
+  // cadeaubonnen beheren, maar niet annuleren, terugbetalen of exporteren
+  // (Robin, dec 2026). De server dwingt hetzelfde af in /api/admin/*.
+  const isAdmin = authRole === "admin";
+  const magAgenda = authRole === "admin" || authRole === "guest";
   const [loginPassword, setLoginPassword] = useState("");
   const [loginError, setLoginError] = useState("");
   const [loginSubmitting, setLoginSubmitting] = useState(false);
@@ -811,6 +816,7 @@ export default function Backend() {
       .then(d => {
         if (d.error) throw new Error(d.error);
         setGiftCardResults(d.cards || []);
+        if (d.hint) setGiftCardListError(d.hint);
       })
       .catch(err => setGiftCardListError(err.message))
       .finally(() => setGiftCardLoading(false));
@@ -1539,8 +1545,8 @@ export default function Backend() {
                                 key={cell.key} className="cal-slot-tag"
                                 style={{ top: cell.top, left: cell.left, height: cell.height }}
                                 title={`${cell.slotStart} — rechterklik voor opties voor dit hele tijdslot`}
-                                onContextMenu={authRole === "admin" ? e => openCtxMenu(e, menu) : undefined}
-                                {...(authRole === "admin" ? langIndrukken(menu) : {})}
+                                onContextMenu={magAgenda ? e => openCtxMenu(e, menu) : undefined}
+                                {...(magAgenda ? langIndrukken(menu) : {})}
                               >
                                 {cell.slotStart}
                               </div>
@@ -1552,8 +1558,8 @@ export default function Backend() {
                               <div
                                 key={cell.key} className="cal-room-cell free"
                                 style={{ top: cell.top, height: cell.height, left: cell.left, width: cell.width }}
-                                onContextMenu={authRole === "admin" ? e => openCtxMenu(e, menu) : undefined}
-                                {...(authRole === "admin" ? langIndrukken(menu) : {})}
+                                onContextMenu={magAgenda ? e => openCtxMenu(e, menu) : undefined}
+                                {...(magAgenda ? langIndrukken(menu) : {})}
                                 title="Rechterklik voor opties"
                               >
                                 <div className="cal-room-label">{cell.roomLabel}</div>
@@ -1568,8 +1574,8 @@ export default function Backend() {
                                 key={cell.key} className="cal-room-cell closed"
                                 style={{ top: cell.top, height: cell.height, left: cell.left, width: cell.width }}
                                 title={`${cell.ev.reason || "Gesloten"} — rechterklik om te heropenen`}
-                                onContextMenu={authRole === "admin" ? e => openCtxMenu(e, menu) : undefined}
-                                {...(authRole === "admin" ? langIndrukken(menu) : {})}
+                                onContextMenu={magAgenda ? e => openCtxMenu(e, menu) : undefined}
+                                {...(magAgenda ? langIndrukken(menu) : {})}
                               >
                                 <div className="cal-room-label">{cell.roomLabel}</div>
                                 <div className="cal-room-sub">Niet beschikbaar</div>
@@ -1587,10 +1593,10 @@ export default function Backend() {
                               className={`cal-event cal-room-booked ${v.cls}${cell.ev.pendingConfirmation || cell.ev.bookingId ? " clickable" : ""}`}
                               style={{ top: cell.top, height: cell.height, left: cell.left, width: cell.width }}
                               onClick={() => handleEventClick(cell.ev)}
-                              onContextMenu={authRole === "admin" && cell.ev.bookingId
+                              onContextMenu={magAgenda && cell.ev.bookingId
                                 ? e => openCtxMenu(e, { soort: "boeking", ev: cell.ev, roomId: cell.roomLabel })
                                 : undefined}
-                              {...(authRole === "admin" && cell.ev.bookingId
+                              {...(magAgenda && cell.ev.bookingId
                                 ? langIndrukken({ soort: "boeking", ev: cell.ev, roomId: cell.roomLabel })
                                 : {})}
                               title={[
@@ -2123,7 +2129,7 @@ export default function Backend() {
                     <span className={`gift-card-status ${card.status}`}>
                       {card.status === "active" ? "actief" : card.status === "disabled" ? "uitgeschakeld" : "opgebruikt"}
                     </span>
-                    {card.status !== "depleted" && (
+                    {isAdmin && card.status !== "depleted" && (
                       <button type="button" className="add-btn secondary" style={{ padding: "4px 10px", fontSize: 12 }}
                         onClick={() => toggleGiftCardStatus(card)}>
                         {card.status === "active" ? "Uitschakelen" : "Activeren"}
@@ -2211,7 +2217,7 @@ export default function Backend() {
               )}
             </p>
 
-            {authRole === "admin" ? (
+            {magAgenda ? (
               <>
                 {/* Aantal personen — bewust bovenaan: de rooms verschillen in
                     capaciteit (A=10, VL=7, VR=7, M=5), dus dit is meestal het
@@ -2234,10 +2240,12 @@ export default function Backend() {
                       {detailSubmitting ? "Bezig…" : "Aanpassen en room herbekijken"}
                     </button>
                   </div>
+                  {isAdmin && (
                   <label style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, marginTop: 6, color: "var(--admin-text-muted)" }}>
                     <input type="checkbox" checked={recalcPrice} onChange={e => setRecalcPrice(e.target.checked)} />
                     Prijs mee herrekenen naar het tarief voor deze groepsgrootte
                   </label>
+                  )}
                   <p style={{ fontSize: 12, color: "var(--admin-text-muted)", margin: "6px 0 0" }}>
                     Het systeem kiest de kleinste vrije room die past. Vink hierboven aan als de
                     klant ook een ander bedrag moet betalen — anders blijft het betaalde bedrag staan.
@@ -2277,6 +2285,7 @@ export default function Backend() {
                   </p>
                 </div>
 
+                {isAdmin && (<>
                 <p style={{ fontSize: 12, color: "var(--admin-text-muted)" }}>
                   Vul hieronder het bedrag in en kies dan onderaan wat er moet gebeuren.
                   <br />
@@ -2313,20 +2322,22 @@ export default function Backend() {
                     <input type="text" placeholder='bv. "annulering 2 dagen op voorhand, 20 EUR kost"' value={cancelReason} onChange={e => setCancelReason(e.target.value)} />
                   </>
                 )}
+                </>)}
                 {detailError && <p className="error-text">{detailError}</p>}
                 <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
                   <button type="button" onClick={() => setDetailTarget(null)}>Sluiten</button>
-                  <a
+                  {isAdmin && <a
                     className="add-btn secondary"
                     style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}
                     href={`/api/admin/booking-export-pdf?bookingId=${detailTarget.bookingId}`}
                     title="Download deze boeking als PDF, om extern te bewaren"
                   >
                     Boeking exporteren (PDF)
-                  </a>
+                  </a>}
                   <button type="button" className="add-btn secondary" onClick={openRescheduleFromDetail}>
                     Boeking verplaatsen
                   </button>
+                  {isAdmin && (<>
                   <button
                     type="button"
                     className="add-btn secondary"
@@ -2347,6 +2358,7 @@ export default function Backend() {
                   >
                     {detailSubmitting ? "Bezig…" : "Boeking annuleren"}
                   </button>
+                  </>)}
                 </div>
               </>
             ) : (
@@ -2371,8 +2383,8 @@ export default function Backend() {
                 <button type="button" onClick={() => { setCtxMenu(null); openDetail(ctxMenu.ev); }}>Boeking wijzigen</button>
                 <button type="button" onClick={() => { setCtxMenu(null); openDetail(ctxMenu.ev); }}>Aantal personen aanpassen</button>
                 <button type="button" onClick={() => { const ev = ctxMenu.ev; setCtxMenu(null); openReschedule(ev); }}>Boeking verplaatsen</button>
-                <div className="ctx-scheiding" />
-                <button type="button" className="gevaar" onClick={() => { setCtxMenu(null); openDetail(ctxMenu.ev); }}>Boeking annuleren</button>
+                {isAdmin && <div className="ctx-scheiding" />}
+                {isAdmin && <button type="button" className="gevaar" onClick={() => { setCtxMenu(null); openDetail(ctxMenu.ev); }}>Boeking annuleren</button>}
               </>
             )}
 

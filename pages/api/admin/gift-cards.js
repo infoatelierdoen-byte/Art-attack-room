@@ -5,22 +5,24 @@ const { requireStaff } = require("../../../lib/auth");
 // POST /api/admin/gift-cards — manueel een cadeaubon aanmaken (bv. cash verkocht)
 //   body: { amount, purchaserName, purchaserEmail, note, expiresAtISO }
 //
-// Enkel Admin. Een cadeauboncode is een waardepapier: wie de lijst kan
-// opvragen, ziet honderd geldige codes mét restsaldo staan en kan die zelf
-// gaan opgebruiken in de widget. Hier stond eerder alleen requireStaff(),
-// waardoor het gast-wachtwoord — dat per definitie breder gedeeld wordt —
-// daar volledige toegang toe had. Zie het veiligheidsrapport van 19-08-2026.
+// Admin en gastlogin (Robin, dec 2026: de gastlogin beheert ook cadeaubonnen).
+// Een cadeauboncode is een waardepapier: wie een lijst kan opvragen, ziet
+// geldige codes mét restsaldo. Daarom krijgt de gastlogin geen "laatste 100"-
+// lijst, maar enkel zoekresultaten (minstens 3 tekens, hoogstens 20). Aanmaken
+// mag; uitschakelen/activeren (gift-cards/[id]) blijft voor Admin.
 export default async function handler(req, res) {
   const session = requireStaff(req, res);
   if (!session) return;
-  if (session.role !== "admin") {
-    return res.status(403).json({ error: "Enkel toegankelijk voor Admin." });
-  }
+  const gast = session.role !== "admin";
 
   if (req.method === "GET") {
     try {
-      const cards = await store.searchGiftCards(req.query.q || "");
-      return res.status(200).json({ cards });
+      const q = String(req.query.q || "").trim();
+      if (gast && q.length < 3) {
+        return res.status(200).json({ cards: [], hint: "Zoek op code, naam of e-mailadres (minstens 3 tekens)." });
+      }
+      const cards = await store.searchGiftCards(q);
+      return res.status(200).json({ cards: gast ? cards.slice(0, 20) : cards });
     } catch (err) {
       return res.status(400).json({ error: err.message });
     }
