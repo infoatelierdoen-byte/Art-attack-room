@@ -6,13 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node reservation_test.js && node giftcard_test.js && node migration_test.js"
+    "test": "node reservation_test.js && node giftcard_test.js && node migration_test.js && node veiligheid_test.js"
   },
   "dependencies": {
     "@mollie/api-client": "4.6.0",
     "csv-parse": "^7.0.1",
     "next": "^14.2.35",
-    "nodemailer": "^9.0.3",
+    "nodemailer": "^10.6.2",
     "pdfkit": "^0.19.1",
     "pg": "8.22.0",
     "pg-mem": "3.0.14",

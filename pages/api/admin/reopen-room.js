@@ -20,9 +20,7 @@ export default async function handler(req, res) {
   }
   const session = requireStaff(req, res);
   if (!session) return;
-  if (session.role !== "admin") {
-    return res.status(403).json({ error: "Enkel toegankelijk voor Admin." });
-  }
+  // Admin én gastlogin: dit hoort bij de agenda (Robin, dec 2026).
 
   try {
     const { dateISO, start, roomId, allRooms, allDay } = req.body || {};

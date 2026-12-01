@@ -13,10 +13,18 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!requireStaff(req, res)) return;
+  const session = requireStaff(req, res);
+  if (!session) return;
+
+  // Gastlogin mag boekingen toevoegen, maar enkel als reservering aan het
+  // gewone tarief: geen eigen bedrag en niet meteen "betaald". Een betaling
+  // bevestigen of een prijs aanpassen blijft voor Admin (externe audit, dec 2026).
+  const body = session.role === "admin"
+    ? req.body
+    : { ...(req.body || {}), reserveOnly: true, amountOverride: undefined };
 
   try {
-    const { booking } = await store.createManualBooking(req.body);
+    const { booking } = await store.createManualBooking(body);
     // roomCodes hoort erbij sinds grote groepen manueel geboekt kunnen worden
     // (aug 2026): een groep die niet in één room past neemt er twee in.
     res.status(201).json({

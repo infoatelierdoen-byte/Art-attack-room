@@ -25,7 +25,11 @@ export default async function handler(req, res) {
 
   const cronSecret = process.env.CRON_SECRET;
   const authorizedByCron = cronSecret && req.headers.authorization === `Bearer ${cronSecret}`;
-  if (!authorizedByCron && !requireStaff(req, res)) return;
+  if (!authorizedByCron) {
+    const session = requireStaff(req, res);
+    if (!session) return;
+    if (session.role !== "admin") return res.status(403).json({ error: "Enkel toegankelijk voor Admin." });
+  }
 
   const week = req.query.week || addDaysISO(toISODate(new Date()), -7);
 

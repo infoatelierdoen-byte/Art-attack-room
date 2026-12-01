@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { HOUD_MINUTEN } from "../lib/houdtijd";
 
 const MONTHS_NL = [
   "januari", "februari", "maart", "april", "mei", "juni",
@@ -101,12 +102,23 @@ export default function Widget() {
 
   const [form, setForm] = useState({
     name: "", email: "", phone: "", birthDate: "", note: "",
-    termsAccepted: false, marketingOptIn: true,
+    termsAccepted: false, marketingOptIn: false,
     invoiceRequested: false, vatNumber: "", companyName: "",
     giftCardCode: ""
   });
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState(null);
+  // Aftelklok: de plaats wordt HOUD_MINUTEN vastgehouden tijdens het betalen;
+  // daarna geeft de server ze vrij (lib/store-sql.js).
+  const [houdTot, setHoudTot] = useState(null);
+  const [nu, setNu] = useState(() => Date.now());
+  useEffect(() => {
+    if (!houdTot) return;
+    const t = setInterval(() => setNu(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [houdTot]);
+  const resterend = houdTot ? Math.max(0, houdTot - nu) : 1;
+  const klok = ms => { const sec = Math.ceil(ms / 1000); return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -185,6 +197,7 @@ export default function Widget() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Er ging iets mis.");
       setResult(data);
+      setHoudTot(Date.now() + HOUD_MINUTEN * 60 * 1000);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -221,14 +234,24 @@ export default function Widget() {
           ) : (
             <>
               <h2 style={{ color: "var(--accent)" }}>Bijna klaar!</h2>
-              <p>Je reservatie is aangemaakt. Rond de betaling af om ze te bevestigen.</p>
-              <p style={{ fontWeight: 700 }}>Te betalen: €{result.amountDue.toFixed(2)}</p>
+              {resterend > 0 ? (
+                <>
+                  <p>Je plaats is voor je vastgehouden. Rond de betaling af om je boeking te bevestigen.</p>
+                  <p style={{ fontWeight: 700 }}>Te betalen: €{result.amountDue.toFixed(2)}</p>
+                  <p role="timer">Nog <strong style={{ fontSize: 20, fontVariantNumeric: "tabular-nums" }}>{klok(resterend)}</strong> om te betalen</p>
+                </>
+              ) : (
+                <>
+                  <p>De {HOUD_MINUTEN} minuten om te betalen zijn voorbij. Je plaats is weer vrijgegeven.</p>
+                  <button type="button" style={styles.primaryBtn} onClick={() => window.location.reload()}>Opnieuw boeken</button>
+                </>
+              )}
               {result.mocked && (
                 <p style={{ color: "var(--muted)", fontSize: 13 }}>
                   (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
                 </p>
               )}
-              <a href={result.checkoutUrl} style={styles.primaryBtn}>Naar betaling</a>
+              {resterend > 0 && <a href={result.checkoutUrl} style={styles.primaryBtn}>Naar betaling</a>}
             </>
           )}
         </div>
@@ -441,7 +464,10 @@ export default function Widget() {
                   onChange={e => setForm({ ...form, email: e.target.value })} style={styles.input} />
                 <input required placeholder="Telefoon" value={form.phone}
                   onChange={e => setForm({ ...form, phone: e.target.value })} style={styles.input} />
-                <input required type="date" placeholder="Geboortedatum" value={form.birthDate}
+                <label style={{ fontSize: 12, color: "var(--muted)" }}>
+                  Geboortedatum (optioneel, voor een verjaardagsverrassing als je ook nieuws van ons wil)
+                </label>
+                <input type="date" placeholder="Geboortedatum" value={form.birthDate}
                   onChange={e => setForm({ ...form, birthDate: e.target.value })} style={styles.input} />
                 <textarea placeholder="Notitie (optioneel)" value={form.note}
                   onChange={e => setForm({ ...form, note: e.target.value })} style={{ ...styles.input, minHeight: 60 }} />
@@ -481,6 +507,10 @@ export default function Widget() {
 
                 {error && <p style={{ color: "#FF8A8A" }}>{error}</p>}
 
+                <p style={{ fontSize: 13, color: "var(--muted)", margin: "4px 0" }}>
+                  Na deze stap houden we je plaats {HOUD_MINUTEN} minuten voor je vast. Rond je betaling binnen
+                  die tijd af, anders vervalt je boeking en moet je opnieuw boeken.
+                </p>
                 <button type="submit" disabled={!form.termsAccepted || submitting} style={styles.primaryBtn}>
                   {submitting ? "Bezig…" : `Bevestig en betaal — €${price}`}
                 </button>

@@ -12,7 +12,11 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
   }
-  if (!requireStaff(req, res)) return;
+  const session = requireStaff(req, res);
+  if (!session) return;
+  // Een betaling als ontvangen bevestigen is een financiële handeling: enkel
+  // Admin (externe audit, dec 2026).
+  if (session.role !== "admin") return res.status(403).json({ error: "Enkel toegankelijk voor Admin." });
 
   try {
     const { bookingId, paymentMethod } = req.body;

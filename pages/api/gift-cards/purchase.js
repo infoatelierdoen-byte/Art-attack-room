@@ -1,4 +1,5 @@
 const store = require("../../../lib/store-sql");
+const { teVaak } = require("../../../lib/rem");
 
 // POST /api/gift-cards/purchase
 // body: { amount, purchaser: { name, email, note } }
@@ -9,6 +10,10 @@ export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "Method not allowed" });
+  }
+  // Rem tegen scripts die massaal betaalsessies aanmaken (externe audit, dec 2026).
+  if (await teVaak(req, { soort: "cadeaubon", max: 10, vensterMs: 30 * 60 * 1000 })) {
+    return res.status(429).json({ error: "Te veel pogingen. Probeer het later opnieuw." });
   }
 
   try {

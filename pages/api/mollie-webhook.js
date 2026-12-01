@@ -25,6 +25,11 @@ export default async function handler(req, res) {
   try {
     const payment = await mollie.getPaymentStatus(id);
     const meta = payment.metadata || {};
+    // Tweede slot naast de live_-sleutel: een testbetaling telt in productie nooit.
+    if (process.env.NODE_ENV === "production" && payment.mode && payment.mode !== "live") {
+      console.error("[mollie-webhook] testbetaling genegeerd:", payment.id);
+      return res.status(200).json({ received: true });
+    }
 
     if (payment.status === "paid" && meta.giftCardPurchase) {
       // Aankoop van een cadeaubon (niet gekoppeld aan een boeking) — de
@@ -39,20 +44,33 @@ export default async function handler(req, res) {
         molliePaymentId: payment.id
       });
     } else if (payment.status === "paid" && meta.bookingId) {
+      // Al vrijgegeven omdat het betalen te lang duurde? Dan geen gewone
+      // bevestiging (de plaats kan intussen weg zijn), maar het team verwittigen.
+      if (await store.betaaldNaVrijgeven(meta.bookingId, payment.id)) {
+        return res.status(200).json({ received: true });
+      }
       await store.markBookingPaid(meta.bookingId);
       // De bevestigingsmail (klant + team), de Billit-factuur (bij "ik
       // wens een factuur"), en het afschrijven van een eventueel gebruikte
       // cadeaubon gebeuren alle drie automatisch binnen markBookingPaid(),
       // zie lib/store-sql.js.
       // TODO productie: loyaltypunten (+10) toekennen via Wix Members/Loyalty Program.
+    } else if (["failed", "canceled", "expired"].includes(payment.status) && meta.bookingId) {
+      // Niet betaald: de plaats meteen vrijgeven (Robin, dec 2026).
+      await store.geefOnbetaaldVrij(meta.bookingId,
+        "Betaling " + payment.status + " bij Mollie (automatisch vrijgegeven)");
     }
     res.status(200).json({ received: true });
   } catch (err) {
-    // Mollie verwacht bij een mislukte verwerking toch een 200, anders blijft
-    // het retries sturen voor iets dat aan onze kant structureel faalt — hier
-    // bewust 200 + gelogde fout i.p.v. 400, zodat Mollie's retry-mechanisme
-    // niet nodeloos blijft proberen op een permanente fout.
     console.error("Mollie-webhook fout:", err.message);
-    res.status(200).json({ received: true, error: err.message });
+    // Onbekend betaal-ID (bv. iemand die zelf iets naar deze URL stuurt): niets
+    // te doen, gewoon 200.
+    if (err && (err.statusCode === 404 || err.status === 404)) {
+      return res.status(200).json({ received: true });
+    }
+    // Elke andere fout (bv. de database even onbereikbaar): een 500, zodat
+    // Mollie de melding later opnieuw stuurt. Bevestigingsmail, factuur en
+    // cadeaubon gebeuren elk maar één keer (externe audit, dec 2026).
+    res.status(500).json({ received: false });
   }
 }

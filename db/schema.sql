@@ -180,7 +180,8 @@ CREATE TABLE customers (
     phone               TEXT,
     birth_date          DATE,                              -- voor de verjaardagsmail (een maand vooraf)
     birthday_mail_year  INT,                               -- jaar waarin de verjaardagsmail laatst vertrok (1x per jaar)
-    marketing_opt_in    BOOLEAN NOT NULL DEFAULT TRUE,      -- default aangevinkt bij boeking (bewust gekozen, zie voorstel §8)
+    marketing_opt_in    BOOLEAN NOT NULL DEFAULT FALSE,     -- enkel als de klant het vakje zelf aanvinkt (AVG, migratie 015)
+    marketing_opt_in_op TIMESTAMPTZ,                        -- moment van die toestemming
     terms_accepted_at   TIMESTAMPTZ,                        -- moment van akkoord algemene voorwaarden
     wix_member_id       TEXT,                               -- koppeling met Wix Members / Loyalty Program
     loyalty_points       INT NOT NULL DEFAULT 0,             -- lokale cache; bron van waarheid is Wix Loyalty
@@ -244,6 +245,8 @@ CREATE TABLE bookings (
     invoice_vat_number      TEXT,
     invoice_company_name    TEXT,
     invoice_company_address TEXT,
+    bevestiging_verstuurd_op TIMESTAMPTZ,       -- bevestigingsmail verstuurd (migratie 015)
+    billit_bezig_op         TIMESTAMPTZ,       -- Billit-factuur wordt aangemaakt (migratie 015)
     billit_invoice_id       TEXT,
     gift_card_id            UUID REFERENCES gift_cards(id),  -- NULL = geen cadeaubon gebruikt
     gift_card_amount        NUMERIC(8,2),                    -- bedrag dat de cadeaubon dekt; effectief afgeschreven pas bij bevestigde betaling
@@ -430,3 +433,11 @@ ORDER BY bookings_count DESC;
 --   zaterdag  11:00, 13:30, 16:00   (interval_weeks=1, end_date=NULL)
 --   zondag    11:00, 13:30, 16:00   (interval_weeks=1, end_date=NULL)
 -- Fluid Art: dinsdag 19:00, interval_weeks=2
+
+-- Gedeelde rem op inloggen, boeken en formulieren (migratie 015).
+CREATE TABLE IF NOT EXISTS rem_pogingen (
+    soort   TEXT NOT NULL,
+    sleutel TEXT NOT NULL,
+    tijd    TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_rem_pogingen ON rem_pogingen (soort, sleutel, tijd);

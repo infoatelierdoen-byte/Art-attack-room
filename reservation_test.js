@@ -1021,6 +1021,58 @@ async function main() {
     log("Klantnaam staat in de juiste kolom na herinlezen",
         heringelezen.some(r => r["Boeking Contactnaam"] === "Terugbetaal Klant" && r["Status"] === "Geboekt"));
 
+    // --- Onbetaalde online boekingen geven hun plaats vrij (dec 2026) ---
+    {
+      let dISO = null, st = null;
+      for (let i = 30; i <= 60 && !st; i++) {
+        const d = new Date(); d.setDate(d.getDate() + i);
+        const iso = d.toISOString().slice(0, 10);
+        const av = await store.getAvailability("action_painting", iso, 2);
+        const ok = av.find(x => x.bookable);
+        if (ok) { dISO = iso; st = ok.start; }
+      }
+      const maak = async (mail) => (await store.createBooking({
+        serviceCode: "action_painting", dateISO: dISO, start: st, partySize: 2,
+        customer: { name: "Trage Betaler", email: mail, phone: "0470000077", birthDate: "1990-01-01" },
+        note: "", termsAccepted: true, marketingOptIn: false
+      })).booking;
+
+      const oud = await maak("traag1@test.be");
+      const vers = await maak("traag2@test.be");
+      await pool.query("UPDATE bookings SET created_at = now() - interval '31 minutes' WHERE id = $1", [oud.id]);
+      const { booking: balie } = await store.createManualBooking({
+        serviceCode: "action_painting", dateISO: dISO, start: st, partySize: 2,
+        customer: { name: "Balie Klant", email: "balie77@test.be", phone: "0470000078" },
+        note: "", paymentMethod: "cash", reserveOnly: true
+      });
+      await pool.query("UPDATE bookings SET created_at = now() - interval '2 hours' WHERE id = $1", [balie.id]);
+
+      const n = await store.ruimOnbetaaldOp({ forceer: true });
+      const st1 = async id => (await pool.query("SELECT status, payment_status FROM bookings WHERE id = $1", [id])).rows[0];
+      const rb = async id => (await pool.query("SELECT COUNT(*)::int AS n FROM room_bookings WHERE booking_id = $1", [id])).rows[0].n;
+      log("Onbetaald na 30 min: geannuleerd", (await st1(oud.id)).status === "cancelled", JSON.stringify(await st1(oud.id)));
+      log("Onbetaald na 30 min: room weer vrij", (await rb(oud.id)) === 0);
+      log("Pas gestarte betaling houdt haar plaats nog vast", (await st1(vers.id)).status !== "cancelled" && (await rb(vers.id)) === 1);
+      log("Reservatie van het team blijft staan", (await st1(balie.id)).status !== "cancelled");
+      log("Opruiming telt één vrijgegeven boeking", n === 1, String(n));
+
+      // Mollie meldt "geannuleerd": meteen vrij.
+      const vrij = await store.geefOnbetaaldVrij(vers.id, "test");
+      log("Mislukte betaling geeft meteen vrij", vrij === true && (await st1(vers.id)).status === "cancelled");
+
+      // Toch nog betaald na het vrijgeven: betaald, geannuleerd, team verwittigd.
+      const laat = await store.betaaldNaVrijgeven(oud.id, "tr_test");
+      const na = await st1(oud.id);
+      log("Late betaling wordt herkend", laat === true && na.payment_status === "paid" && na.status === "cancelled", JSON.stringify(na));
+      log("Gewone betaling valt niet onder 'laat'", (await store.betaaldNaVrijgeven(balie.id, "tr_x")) === false);
+
+      const { betaalStatus } = require(path.join(PROJECT, "lib/betaalstatus.js"));
+      const s1 = (await betaalStatus({ boeking: vers.id })).body;
+      const s2 = (await betaalStatus({ boeking: oud.id })).body;
+      log("Status: mislukte betaling = geannuleerd, niet betaald", s1.geannuleerd === true && !s1.betaald && !s1.laatBetaald);
+      log("Status: late betaling = geannuleerd + laat betaald", s2.geannuleerd === true && s2.laatBetaald === true && !s2.betaald);
+    }
+
     // Bij het afsluiten sluit embedded-postgres de server terwijl `pg` soms nog
     // een inactieve verbinding openhoudt. Die gooit dan een niet-afgevangen
     // 'error'-event ('terminating connection due to administrator command'),

@@ -6,11 +6,30 @@ const nextConfig = {
   // effectief op Vercel draait. Zonder dat is "het werkt niet" niet te
   // onderscheiden van "de nieuwe versie staat er nog niet op" (aug 2026).
   // BIJ ELKE NIEUWE VERSIE HIER OPHOGEN.
-  env: { APP_VERSIE: "64.2" },
+  env: { APP_VERSIE: "64.3" },
   // De widget wordt via een Wix HTML-embed (iframe) getoond — X-Frame-Options
   // moet dus NIET op DENY/SAMEORIGIN staan voor de /widget route.
   async headers() {
     return [
+      {
+        // Basisbeveiliging voor alles (veiligheidscheck dec 2026).
+        source: "/:pad*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" }
+        ]
+      },
+      {
+        // De back-end mag niet in een kader op een andere site (clickjacking).
+        // De widget en de cadeaubon wél: die staan ingesloten op Wix.
+        source: "/backend/:pad*",
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: "frame-ancestors 'self'" }]
+      },
+      {
+        source: "/backend",
+        headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: "frame-ancestors 'self'" }]
+      },
       {
         source: "/widget",
         headers: [

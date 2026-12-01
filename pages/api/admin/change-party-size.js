@@ -13,7 +13,7 @@ const { requireStaff } = require("../../../lib/auth");
 // wat de klant effectief betaald heeft. Zet recalculatePrice op true om het
 // tarief voor de nieuwe groepsgrootte toe te passen.
 //
-// Enkel Admin: dit verschuift rooms en kan omzetcijfers raken.
+// Admin en gast; prijs herrekenen enkel Admin.
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
@@ -21,12 +21,14 @@ export default async function handler(req, res) {
   }
   const session = requireStaff(req, res);
   if (!session) return;
-  if (session.role !== "admin") {
-    return res.status(403).json({ error: "Enkel toegankelijk voor Admin." });
-  }
+  // Gastlogin mag het aantal personen aanpassen (agenda), maar de prijs
+  // herrekenen raakt de omzet en blijft voor Admin (Robin, dec 2026).
 
   try {
     const { bookingId, partySize, recalculatePrice } = req.body;
+    if (recalculatePrice && session.role !== "admin") {
+      return res.status(403).json({ error: "Enkel Admin kan de prijs herrekenen." });
+    }
     if (!bookingId) return res.status(400).json({ error: "bookingId is verplicht." });
     const result = await store.changePartySize(bookingId, {
       partySize,
