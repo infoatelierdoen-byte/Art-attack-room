@@ -167,7 +167,8 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
   if (!bewerk) {
     if (!src) return null;
     if (eigen && eigen.video) {
-      return <HeroVideo video={eigen.video} poster={src} alt={alt} className={className} stijl={beeldStijl(fx, fy, zoom)} />;
+      // key: bij een ander filmpje begint alles opnieuw (ook na een eerdere fout).
+      return <HeroVideo key={eigen.video.url} video={eigen.video} poster={src} alt={alt} className={className} stijl={beeldStijl(fx, fy, zoom)} />;
     }
     const set = srcsetVoor(src);
     return (

@@ -1,5 +1,6 @@
 const galerijen = require("../../../lib/galerijen");
 const { requireStaff } = require("../../../lib/auth");
+const { herbouw } = require("../../../lib/website/herbouw");
 
 // POST /api/admin/galerij — de vrije fotoreeksen in de bewerkmodus. Enkel Admin.
 //   { actie: "start",     galerij, vakken }  — de oude foto's overnemen (eerste bewerking)
@@ -37,6 +38,7 @@ export default async function handler(req, res) {
     } else {
       return res.status(400).json({ error: "Onbekende actie." });
     }
+    await herbouw(res, b.galerij);
     res.status(200).json({ galerijen: await galerijen.lijstGalerijen() });
   } catch (err) {
     res.status(400).json({ error: err.message });

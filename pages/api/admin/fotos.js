@@ -1,5 +1,6 @@
 const fotos = require("../../../lib/fotos");
 const { requireStaff } = require("../../../lib/auth");
+const { herbouw } = require("../../../lib/website/herbouw");
 
 // POST /api/admin/fotos — de bewerkmodus van de website. Enkel Admin.
 //   { actie: "zet",    plaats, mime, data (base64), breedte, hoogte, focusX, focusY }
@@ -41,6 +42,7 @@ export default async function handler(req, res) {
     } else {
       return res.status(400).json({ error: "Onbekende actie." });
     }
+    await herbouw(res, b.plaats, b.van, b.naar);
     res.status(200).json({ plaatsen: await fotos.lijstPlaatsen() });
   } catch (err) {
     res.status(400).json({ error: err.message });
