@@ -15,5 +15,8 @@ export default async function handler(req, res) {
   // aangemeld (7 dagen vanaf het laatste bezoek).
   res.setHeader("Set-Cookie", sessieCookie(session.role));
   res.setHeader("Cache-Control", "no-store");
-  res.status(200).json({ role: session.role });
+  // Voor Admin: staat Mollie op een live-sleutel? (enkel het soort, nooit de sleutel)
+  const k = String(process.env.MOLLIE_API_KEY || "");
+  const mollie = session.role === "admin" ? (k.startsWith("live_") ? "live" : k.startsWith("test_") ? "test" : "geen") : undefined;
+  res.status(200).json({ role: session.role, mollie });
 }

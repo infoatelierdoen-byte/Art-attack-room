@@ -420,8 +420,10 @@ export default function Boeking({ weergave = "paneel" }) {
                 onChange={e => setForm({ ...form, email: e.target.value })} />
               <input required placeholder="Telefoon" type="tel" autoComplete="tel" value={form.phone} className="aar-veld"
                 onChange={e => setForm({ ...form, phone: e.target.value })} />
-              <label className="abr-veldlabel" htmlFor={`abr-geboortedatum-${weergave}`}>Geboortedatum</label>
-              <input id={`abr-geboortedatum-${weergave}`} required type="date" value={form.birthDate} className="aar-veld"
+              <label className="abr-veldlabel" htmlFor={`abr-geboortedatum-${weergave}`}>
+                Geboortedatum (optioneel, voor een verjaardagsverrassing als je ook nieuws van ons wil)
+              </label>
+              <input id={`abr-geboortedatum-${weergave}`} type="date" value={form.birthDate} className="aar-veld"
                 onChange={e => setForm({ ...form, birthDate: e.target.value })} />
               <textarea placeholder="Notitie (optioneel)" value={form.note} className="aar-veld" style={{ minHeight: 70 }}
                 onChange={e => setForm({ ...form, note: e.target.value })} />

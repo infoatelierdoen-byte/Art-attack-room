@@ -263,6 +263,7 @@ export default function Backend() {
   // inloggen), niet meer van een klikbare knop — voorheen kon eender wie
   // zichzelf met die knop tot "Admin" maken zonder wachtwoord.
   const [authRole, setAuthRole] = useState(null);
+  const [mollieStand, setMollieStand] = useState(null);
   // Admin mag alles; de gastlogin mag de agenda bekijken en wijzigen en
   // cadeaubonnen beheren, maar niet annuleren, terugbetalen of exporteren
   // (Robin, dec 2026). De server dwingt hetzelfde af in /api/admin/*.
@@ -426,7 +427,7 @@ export default function Backend() {
   useEffect(() => {
     fetch("/api/auth/me")
       .then(r => (r.ok ? r.json() : Promise.reject()))
-      .then(d => setAuthRole(d.role))
+      .then(d => { setAuthRole(d.role); setMollieStand(d.mollie || null); })
       .catch(() => setAuthRole("none"));
   }, []);
 
@@ -1412,6 +1413,12 @@ export default function Backend() {
           <span style={{ fontSize: 13, color: "var(--admin-text-muted)" }}>
             Ingelogd als {authRole === "admin" ? "Admin" : "Gast"}
           </span>
+          {isAdmin && mollieStand && (
+            <span title="Welke Mollie-sleutel deze site gebruikt" style={{ fontSize: 12, padding: "2px 8px", borderRadius: 999,
+              border: "1px solid var(--admin-line)", color: mollieStand === "live" ? "var(--admin-text-muted)" : "#B33A2E", fontWeight: 700 }}>
+              Mollie: {mollieStand === "live" ? "live ✓" : mollieStand === "test" ? "TEST-sleutel" : "geen sleutel"}
+            </span>
+          )}
           {authRole === "admin" && (
             <>
               <a className="nav-btn" href="/backend/aanvragen" style={{ textDecoration: "none" }}>Aanvragen</a>
