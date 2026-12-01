@@ -6,21 +6,10 @@ const { maakAanvraag } = require("../../lib/aanvragen");
 // CONTACT_EMAIL (standaard artattackroom@gmail.com) via de Gmail-koppeling
 // die het boekingssysteem al gebruikt.
 //
-// Eenvoudige rem tegen misbruik: per IP-adres hoogstens 5 berichten per
-// 10 minuten. Op Vercel geldt dat per draaiende instantie, dus het is een rem
-// en geen waterdichte grens; de honingpot en de minimale invultijd in
+// Rem tegen misbruik: per IP-adres hoogstens 5 berichten per 10 minuten, over
+// alle servers heen (lib/rem.js). De honingpot en de minimale invultijd in
 // lib/contact.js houden de meeste bots al tegen.
-const VENSTER_MS = 10 * 60 * 1000;
-const MAX_PER_VENSTER = 5;
-const recent = new Map();
-
-function teVaak(ip, nu) {
-  const lijst = (recent.get(ip) || []).filter(t => nu - t < VENSTER_MS);
-  lijst.push(nu);
-  recent.set(ip, lijst);
-  if (recent.size > 5000) recent.clear();
-  return lijst.length > MAX_PER_VENSTER;
-}
+const { teVaak } = require("../../lib/rem");
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -29,8 +18,7 @@ export default async function handler(req, res) {
   }
 
   const nu = Date.now();
-  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
-  if (teVaak(ip, nu)) {
+  if (await teVaak(req, { soort: "contact", max: 5, vensterMs: 10 * 60 * 1000 })) {
     return res.status(429).json({ error: "Je hebt net al een paar berichten gestuurd. Probeer het over enkele minuten opnieuw." });
   }
 

@@ -236,7 +236,7 @@ const EMPTY_CLOSE_FORM = {
 
 const EMPTY_EXTRA_FORM = { serviceCode: "", dateISO: "", start: "", capacity: "" };
 
-const EMPTY_GIFT_CARD_FORM = { amount: "", purchaserName: "", purchaserEmail: "", note: "" };
+const EMPTY_GIFT_CARD_FORM = { amount: "", purchaserName: "", purchaserEmail: "", note: "", betaalwijze: "" };
 
 const EMPTY_STAFF_FORM = { id: null, dateISO: "", staffName: "", start: "", end: "", note: "" };
 
@@ -857,7 +857,8 @@ export default function Backend() {
           amount: Number(giftCardForm.amount),
           purchaserName: giftCardForm.purchaserName || null,
           purchaserEmail: giftCardForm.purchaserEmail || null,
-          note: giftCardForm.note || null
+          note: giftCardForm.note || null,
+          betaalwijze: giftCardForm.betaalwijze || null
         })
       });
       const data = await res.json();
@@ -1300,7 +1301,7 @@ export default function Backend() {
   }
 
   function handleEventClick(ev) {
-    if (ev.pendingConfirmation) return openConfirmBooking(ev);
+    if (ev.pendingConfirmation && isAdmin) return openConfirmBooking(ev);
     if (ev.kind === "service" && ev.bookingId) return openDetail(ev);
   }
 
@@ -1935,7 +1936,7 @@ export default function Backend() {
                 door aan de prijs per persoon van de hoogste trede (€52), maar
                 voor een grote groep wordt vaak apart onderhandeld — vandaar
                 dit vakje om het afgesproken bedrag zelf te zetten. */}
-            {grotereGroep > 7 && (
+            {isAdmin && grotereGroep > 7 && (
               <div>
                 <label className="field-label">Totaalbedrag (optioneel)</label>
                 <input type="number" min={0} step="0.01"
@@ -1948,11 +1949,17 @@ export default function Backend() {
             <input placeholder="Cadeaubon-code (optioneel)" value={manualForm.giftCardCode}
               onChange={e => setManualForm({ ...manualForm, giftCardCode: e.target.value })} />
 
+            {isAdmin ? (
             <label className="checkbox-row">
               <input type="checkbox" checked={manualForm.reserveOnly}
                 onChange={e => setManualForm({ ...manualForm, reserveOnly: e.target.checked })} />
               Enkel reserveren (nog niet bevestigd/betaald)
             </label>
+            ) : (
+              <p className="muted-text" style={{ fontSize: 12 }}>
+                Wordt toegevoegd als reservering. De betaling bevestigen gebeurt door een admin.
+              </p>
+            )}
 
             <label className="checkbox-row">
               <input type="checkbox" checked={manualForm.invoiceRequested}
@@ -1975,7 +1982,7 @@ export default function Backend() {
             <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
               <button type="button" onClick={() => setShowAddBooking(false)}>Annuleren</button>
               <button type="submit" className="add-btn" disabled={!manualForm.start || manualSubmitting}>
-                {manualSubmitting ? "Bezig…" : manualForm.reserveOnly ? "Reserveren" : "Toevoegen"}
+                {manualSubmitting ? "Bezig…" : (manualForm.reserveOnly || !isAdmin) ? "Reserveren" : "Toevoegen"}
               </button>
             </div>
           </form>
@@ -2148,6 +2155,14 @@ export default function Backend() {
               <form onSubmit={submitGiftCard} style={{ marginTop: 8, display: "flex", flexDirection: "column", gap: 8 }}>
                 <input required type="number" min="1" placeholder="Bedrag (€)" value={giftCardForm.amount}
                   onChange={e => setGiftCardForm({ ...giftCardForm, amount: e.target.value })} />
+                <select required={!isAdmin} value={giftCardForm.betaalwijze}
+                  onChange={e => setGiftCardForm({ ...giftCardForm, betaalwijze: e.target.value })}>
+                  <option value="">{isAdmin ? "Betaald via… (optioneel)" : "Betaald via…"}</option>
+                  <option value="cash">Cash</option>
+                  <option value="kaart">Kaart</option>
+                  <option value="overschrijving">Overschrijving</option>
+                  {isAdmin && <option value="gratis">Gratis (promotie)</option>}
+                </select>
                 <input placeholder="Naam koper (optioneel)" value={giftCardForm.purchaserName}
                   onChange={e => setGiftCardForm({ ...giftCardForm, purchaserName: e.target.value })} />
                 <input type="email" placeholder="E-mail koper (optioneel)" value={giftCardForm.purchaserEmail}

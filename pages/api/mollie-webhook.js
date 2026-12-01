@@ -25,6 +25,11 @@ export default async function handler(req, res) {
   try {
     const payment = await mollie.getPaymentStatus(id);
     const meta = payment.metadata || {};
+    // Tweede slot naast de live_-sleutel: een testbetaling telt in productie nooit.
+    if (process.env.NODE_ENV === "production" && payment.mode && payment.mode !== "live") {
+      console.error("[mollie-webhook] testbetaling genegeerd:", payment.id);
+      return res.status(200).json({ received: true });
+    }
 
     if (payment.status === "paid" && meta.giftCardPurchase) {
       // Aankoop van een cadeaubon (niet gekoppeld aan een boeking) — de
@@ -62,11 +67,17 @@ export default async function handler(req, res) {
     }
     res.status(200).json({ received: true });
   } catch (err) {
-    // Mollie verwacht bij een mislukte verwerking toch een 200, anders blijft
-    // het retries sturen voor iets dat aan onze kant structureel faalt — hier
-    // bewust 200 + gelogde fout i.p.v. 400, zodat Mollie's retry-mechanisme
-    // niet nodeloos blijft proberen op een permanente fout.
     console.error("Mollie-webhook fout:", err.message);
-    res.status(200).json({ received: true, error: err.message });
+    // Onbekend betaal-ID (bv. iemand die zelf iets naar deze URL stuurt): niets
+    // te doen, gewoon 200.
+    if (err && (err.statusCode === 404 || err.status === 404)) {
+      return res.status(200).json({ received: true });
+    }
+    // Elke andere fout (bv. de database even onbereikbaar): een 500, zodat
+    // Mollie de melding later opnieuw stuurt (tot 10 keer, gespreid over een
+    // dag). De verwerking is daarop voorzien: bevestigingsmail, factuur en
+    // cadeaubon gebeuren elk maar één keer (externe audit, dec 2026).
+    // Nooit de interne foutmelding teruggeven.
+    res.status(500).json({ received: false });
   }
 }

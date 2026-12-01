@@ -5,23 +5,12 @@ const { verifyPassword, sessieCookie } = require("../../../lib/auth");
 // match een ondertekende, HttpOnly sessie-cookie (7 dagen, verlengd bij elk bezoek).
 //
 // Rem tegen wachtwoorden raden (veiligheidscheck dec 2026): per IP-adres
-// hoogstens 10 foute pogingen per 15 minuten. Op Vercel geldt dat per draaiende
-// instantie, dus het is een rem en geen waterdichte grens; een lang, willekeurig
-// wachtwoord (Bitwarden) blijft de echte bescherming.
+// hoogstens 10 foute pogingen per 15 minuten, over alle servers heen
+// (lib/rem.js). Een lang, willekeurig wachtwoord (Bitwarden) blijft de echte
+// bescherming.
+const { teVaak, noteer, wis } = require("../../../lib/rem");
 const VENSTER_MS = 15 * 60 * 1000;
 const MAX_FOUT = 10;
-const fouten = new Map();
-
-function geblokkeerd(ip, nu) {
-  const lijst = (fouten.get(ip) || []).filter(t => nu - t < VENSTER_MS);
-  fouten.set(ip, lijst);
-  return lijst.length >= MAX_FOUT;
-}
-
-function noteerFout(ip, nu) {
-  if (fouten.size > 5000) fouten.clear();
-  fouten.set(ip, [...(fouten.get(ip) || []), nu]);
-}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -29,20 +18,18 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const nu = Date.now();
-  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "").split(",")[0].trim();
-  if (geblokkeerd(ip, nu)) {
+  if (await teVaak(req, { soort: "login", max: MAX_FOUT, vensterMs: VENSTER_MS, tel: false })) {
     return res.status(429).json({ error: "Te veel foute pogingen. Probeer het over een kwartier opnieuw." });
   }
 
   const { password } = req.body || {};
   const role = verifyPassword(typeof password === "string" ? password : "");
   if (!role) {
-    noteerFout(ip, nu);
+    await noteer(req, "login");
     return res.status(401).json({ error: "Onjuist wachtwoord." });
   }
 
-  fouten.delete(ip);
+  await wis(req, "login");
   res.setHeader("Set-Cookie", sessieCookie(role));
   res.setHeader("Cache-Control", "no-store");
   res.status(200).json({ role });

@@ -1,9 +1,8 @@
 const store = require("../../lib/store-sql");
-const { maakRem } = require("../../lib/rem");
+const { teVaak } = require("../../lib/rem");
 
 // Elke online boeking houdt 30 minuten een plaats vast. Zonder rem kan iemand
 // zo met een script de agenda leegboeken zonder te betalen.
-const teVaak = maakRem({ max: 8, vensterMs: 30 * 60 * 1000 });
 
 // POST /api/bookings
 // body: { serviceCode, dateISO, start, partySize, customer:{name,email,phone,birthDate},
@@ -20,7 +19,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  if (teVaak(req)) {
+  if (await teVaak(req, { soort: "boeking", max: 8, vensterMs: 30 * 60 * 1000 })) {
     return res.status(429).json({ error: "Je hebt net al enkele boekingen gestart. Probeer het later opnieuw, of bel ons op +32 469 40 97 61." });
   }
 

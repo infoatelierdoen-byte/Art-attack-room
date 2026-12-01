@@ -93,7 +93,7 @@ export default function Boeking({ weergave = "paneel" }) {
 
   const [form, setForm] = useState({
     name: "", email: "", phone: "", birthDate: "", note: "",
-    termsAccepted: false, marketingOptIn: true,
+    termsAccepted: false, marketingOptIn: false,
     invoiceRequested: false, vatNumber: "", companyName: "",
     giftCardCode: ""
   });
