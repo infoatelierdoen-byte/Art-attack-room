@@ -3,8 +3,8 @@ import { PAGINAS } from "../lib/website/paginas";
 import { paginaProps } from "../lib/website/paginaProps";
 
 // Teambuilding voor bedrijven, uit het ontwerp (nov 2026).
-export default function Teambuilding({ pagina, fotos }) {
-  return <OntwerpPagina pagina={pagina} fotos={fotos} huidig="teambuilding" />;
+export default function Teambuilding({ pagina, fotos, galerijen }) {
+  return <OntwerpPagina pagina={pagina} fotos={fotos} galerijen={galerijen} huidig="teambuilding" />;
 }
 
 export function getStaticProps() {

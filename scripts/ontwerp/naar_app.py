@@ -236,6 +236,41 @@ def fotovakken(html, plaatsen):
     return "".join(uit), i
 
 
+def galerijen(html):
+    """Fotoreeksen waarvan Robin zelf het aantal, de volgorde en het formaat kiest
+    (dec 2026): de blokken "Zo ziet het eruit" op de formulepagina's
+    (class "fotos") en de galerijen op de rage-room-, foto- en collectiepagina
+    (class "galerij"). De container krijgt data-galerij (de naam van de reeks)
+    en data-vakken (de oude vaste vakken, in volgorde: hun foto's vormen de
+    startinhoud tot de reeks voor het eerst bewerkt wordt)."""
+    uit, pos = [], 0
+    for m in re.finditer(r'<div class="(fotos|galerij(?: [^"]*)?)">', html):
+        if m.start() < pos:
+            continue
+        diepte, i = 1, m.end()
+        for t in re.finditer(r'<(/?)div\b[^>]*>', html[m.end():]):
+            diepte += -1 if t.group(1) else 1
+            if diepte == 0:
+                i = m.end() + t.end()
+                break
+        blok = html[m.start():i]
+        vakken = re.findall(r'data-foto="([^"]+)"', blok)
+        if not vakken:
+            continue
+        sleutel = os.path.commonprefix(vakken)
+        sleutel = sleutel.rsplit(".", 1)[0] if "." in sleutel else sleutel
+        sleutel = sleutel.rstrip(".-")
+        if vakken[0].startswith("collectie.werk"):
+            sleutel = "collectie.werk"
+        uit.append(html[pos:m.start()])
+        uit.append('<div class="%s" data-galerij="%s" data-vakken="%s">' % (m.group(1), sleutel, ",".join(vakken)))
+        uit.append(html[m.end():i])
+        pos = i
+    uit.append(html[pos:])
+    # Ontwerpzin die niet meer klopt zodra er foto's staan.
+    return "".join(uit).replace("<p>Foto's van deze workshop — nog toe te voegen.</p>", "")
+
+
 def koppen(html, lijsten_als_h2=False):
     """Koppen in de juiste volgorde voor Google en schermlezers (nov 2026):
     de kleine kopjes van de infokaartjes worden h3 in plaats van h4, en op
@@ -374,7 +409,7 @@ def main():
     alle += [(p["pad"], p) for p in paginas["formule"].values()] + [(p["pad"], p) for p in paginas["extra"].values()]
     controleer_lengtes(alle)
     for pad, p in alle:
-        p["html"] = met_alt(p["html"], p.get("kort") or "Art Attack Room")
+        p["html"] = galerijen(met_alt(p["html"], p.get("kort") or "Art Attack Room"))
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"

@@ -97,6 +97,54 @@ async function main() {
     log("Lege foto geweigerd",
         await verwachtFout(() => fotos.zetFoto({ plaats: "x", mime: "image/webp", inhoud: Buffer.alloc(0) }), /Lege foto/));
 
+    // --- Vrije fotoreeksen en filmpje (migratie 016, dec 2026) ---
+    {
+      const m016 = fs.readFileSync(path.join(PROJECT, "db/migrations/016_galerijen_en_video.sql"), "utf8");
+      let ok16 = true;
+      try { await pool.query(m016); await pool.query(m016); } catch (e) { ok16 = false; console.log("   " + e.message); }
+      log("016 draait over het schema en is idempotent", ok16);
+      const gal = require(path.join(PROJECT, "lib/galerijen.js"));
+      // Twee oude vaste vakken met een foto, één zonder.
+      await fotos.zetFoto({ plaats: "formule.test.sfeer", mime: "image/webp", inhoud: beeld("s"), breedte: 1600, hoogte: 900 });
+      await fotos.zetAlt({ plaats: "formule.test.sfeer", alt: "Sfeer" });
+      await fotos.zetFoto({ plaats: "formule.test.detail", mime: "image/webp", inhoud: beeld("d"), breedte: 1200, hoogte: 1600 });
+      const vakken = ["formule.test.sfeer", "formule.test.leeg", "formule.test.detail"];
+      log("Nog nooit bewerkte reeks staat niet in de lijst", !(await gal.lijstGalerijen())["formule.test"]);
+      await Promise.all([gal.start({ galerij: "formule.test", vakken }), gal.start({ galerij: "formule.test", vakken })]);
+      let lijst = (await gal.lijstGalerijen())["formule.test"];
+      log("Eerste bewerking neemt de oude foto's over, in volgorde, maar één keer",
+          lijst.length === 2 && lijst[0].alt === "Sfeer" && lijst[0].breedte === 1600 && lijst[1].hoogte === 1600, JSON.stringify(lijst));
+      await gal.voegToe({ galerij: "formule.test", vakken, mime: "image/webp", inhoud: beeld("n"), breedte: 3000, hoogte: 1000 });
+      lijst = (await gal.lijstGalerijen())["formule.test"];
+      log("Foto toevoegen komt achteraan", lijst.length === 3 && lijst[2].breedte === 3000);
+      await gal.verplaats({ galerij: "formule.test", vakken, id: lijst[2].id, naar: 0 });
+      const na = (await gal.lijstGalerijen())["formule.test"];
+      log("Slepen naar voren", na[0].id === lijst[2].id && na[1].id === lijst[0].id);
+      await gal.verplaats({ galerij: "formule.test", vakken, id: na[0].id, richting: 1 });
+      const na2 = (await gal.lijstGalerijen())["formule.test"];
+      log("Eén plaats naar achteren", na2[1].id === na[0].id && na2[0].id === na[1].id);
+      await gal.zetAlt({ galerij: "formule.test", vakken, id: na2[0].id, alt: "Nieuwe <b>tekst</b>" });
+      await gal.verwijder({ galerij: "formule.test", vakken, id: na2[2].id });
+      const na3 = (await gal.lijstGalerijen())["formule.test"];
+      log("Beschrijving aanpassen en foto weghalen", na3.length === 2 && na3[0].alt === "Nieuwe  b tekst /b", JSON.stringify(na3));
+      for (const id of na3.map(x => x.id)) await gal.verwijder({ galerij: "formule.test", vakken, id });
+      log("Leeggemaakte reeks blijft leeg (oude foto's komen niet terug)", (await gal.lijstGalerijen())["formule.test"].length === 0);
+      log("Ongeldige reeksnaam geweigerd", await verwachtFout(() => gal.start({ galerij: "../x", vakken: [] }), /Ongeldige/));
+      log("Ongeldig foto-ID geweigerd", await verwachtFout(() => gal.verwijder({ galerij: "formule.test", vakken, id: "1 OR 1=1" }), /niet gevonden/));
+
+      // Filmpje bovenaan de homepagina
+      await fotos.zetFoto({ plaats: "home.hero", mime: "image/webp", inhoud: beeld("h"), breedte: 2000, hoogte: 1000 });
+      await fotos.zetVideo({ plaats: "home.hero", url: "https://abc123.public.blob.vercel-storage.com/video/clip-x.mp4", breedte: 1920, hoogte: 1080 });
+      const h = (await fotos.lijstPlaatsen())["home.hero"];
+      log("Filmpje bij de hero bewaard met formaat", h.video && h.video.breedte === 1920 && h.breedte === 2000, JSON.stringify(h));
+      log("Filmpje van een ander adres geweigerd",
+          await verwachtFout(() => fotos.zetVideo({ plaats: "home.hero", url: "https://evil.example.com/x.mp4" }), /bewerkmodus/));
+      log("Filmpje op een andere plaats geweigerd",
+          await verwachtFout(() => fotos.zetVideo({ plaats: "formule.test.sfeer", url: "https://abc.public.blob.vercel-storage.com/v.mp4" }), /geen filmpje/));
+      await fotos.zetVideo({ plaats: "home.hero", url: null });
+      log("Filmpje weghalen, foto blijft", !(await fotos.lijstPlaatsen())["home.hero"].video);
+    }
+
     const internal = await require(path.join(PROJECT, "lib/db.js")).getPool();
     internal.on("error", () => {});
     await internal.end();

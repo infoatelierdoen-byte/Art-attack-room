@@ -5,8 +5,8 @@ import { paginaProps } from "../lib/website/paginaProps";
 // De overige pagina's met hetzelfde adres als op de Wix-site: team, foto's,
 // collectie, andere workshops, splash painting, vacatures, privacybeleid,
 // algemene voorwaarden en de rage-roompagina's (scripts/ontwerp/build_extra.py).
-export default function Pagina({ pagina, fotos, pad }) {
-  return <OntwerpPagina pagina={pagina} fotos={fotos} huidig={pad} />;
+export default function Pagina({ pagina, fotos, galerijen, pad }) {
+  return <OntwerpPagina pagina={pagina} fotos={fotos} galerijen={galerijen} huidig={pad} />;
 }
 
 export function getStaticPaths() {

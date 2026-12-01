@@ -464,6 +464,9 @@ CREATE TABLE IF NOT EXISTS site_foto_plaatsen (
     focus_x     NUMERIC(4,3) NOT NULL DEFAULT 0.5 CHECK (focus_x BETWEEN 0 AND 1),
     focus_y     NUMERIC(4,3) NOT NULL DEFAULT 0.5 CHECK (focus_y BETWEEN 0 AND 1),
     alt         TEXT,
+    video_url   TEXT,                          -- filmpje (Vercel Blob), enkel bij home.hero — migratie 016
+    video_breedte INT,
+    video_hoogte  INT,
     updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -477,6 +480,21 @@ CREATE TABLE IF NOT EXISTS site_foto_historiek (
     vervangen_op TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS idx_site_foto_historiek_plaats ON site_foto_historiek(plaats, vervangen_op DESC);
+
+-- Vrije fotoreeksen (migratie 016)
+CREATE TABLE IF NOT EXISTS site_galerijen (
+    galerij     TEXT PRIMARY KEY,
+    bewerkt_op  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS site_galerij_items (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    galerij     TEXT NOT NULL,
+    positie     INT NOT NULL,
+    bestand_id  UUID NOT NULL REFERENCES site_foto_bestanden(id),
+    alt         TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_site_galerij_items ON site_galerij_items (galerij, positie);
 
 -- Contactaanvragen met opvolging en herkomst — zie migratie 013
 CREATE TABLE IF NOT EXISTS aanvragen (

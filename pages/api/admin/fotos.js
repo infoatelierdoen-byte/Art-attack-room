@@ -29,6 +29,10 @@ export default async function handler(req, res) {
       await fotos.zetFocus({ plaats: b.plaats, focusX: b.focusX, focusY: b.focusY });
     } else if (b.actie === "wissel") {
       await fotos.wissel({ van: b.van, naar: b.naar });
+    } else if (b.actie === "video") {
+      // Filmpje bovenaan de homepagina (opgeladen via /api/admin/video-upload);
+      // url leeg = filmpje weghalen, de foto blijft.
+      await fotos.zetVideo({ plaats: b.plaats, url: b.url || null, breedte: b.breedte, hoogte: b.hoogte });
     } else if (b.actie === "alt") {
       await fotos.zetAlt({ plaats: b.plaats, alt: b.alt });
     } else if (b.actie === "terug") {
