@@ -173,6 +173,27 @@ function Inhoud({ html, fotos, galerijen, pagina }) {
     })));
   }, [volledig]);
 
+  // Vangnet: lukt een verkleinde versie (/_next/image) niet, bv. omdat de
+  // testversie achter de Vercel-login zit en de beeldoptimalisatie de foto dan
+  // niet kan ophalen, dan gewoon het origineel tonen in plaats van een leeg vak.
+  useEffect(() => {
+    function terugval(e) {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG" || !img.getAttribute("srcset") || img.dataset.terugval) return;
+      img.dataset.terugval = "1";
+      const origineel = img.getAttribute("src");
+      img.removeAttribute("srcset");
+      img.removeAttribute("sizes");
+      if (origineel) img.src = origineel;
+    }
+    document.addEventListener("error", terugval, true);
+    // Foto's die al mislukt waren vóór dit vangnet er stond.
+    document.querySelectorAll("img[srcset]").forEach(img => {
+      if (img.complete && img.naturalWidth === 0) terugval({ target: img });
+    });
+    return () => document.removeEventListener("error", terugval, true);
+  }, []);
+
   // Formaat van het vak bovenaan de homepagina volgen als de foto of het
   // filmpje in de bewerkmodus verandert.
   const hero = plaatsen && plaatsen["home.hero"];
