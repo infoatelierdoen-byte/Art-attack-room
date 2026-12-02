@@ -14,7 +14,7 @@ function adressen() {
 }
 
 export async function getServerSideProps({ res }) {
-  const prioriteit = pad => (pad === "/" ? "1.0" : pad.startsWith("/rage-room") || pad === "/formules" || pad === "/boeken" ? "0.9" : "0.7");
+  const prioriteit = pad => (pad === "/" ? "1.0" : /^\/(rage-room|action-painting|fluid-art|blacklight)-/.test(pad) || pad === "/formules" || pad === "/boeken" ? "0.9" : "0.7");
   const xml =
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +

@@ -8,6 +8,9 @@ import CookieBanner from "./CookieBanner";
 // om de cookiekeuze achteraf te wijzigen.
 export const ADRES = { straat: "Oudenaardsesteenweg 701", gemeente: "9420 Erpe-Mere" };
 export const BTW = "BE 1036.174.883";
+// Google-reviews: opent ons bedrijfsprofiel in Google Maps (met de reviews).
+export const REVIEWS = "https://www.google.com/maps/search/?api=1&query=" +
+  encodeURIComponent("Art Attack Room Erpe-Mere");
 export const MAPS = "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("Art Attack Room, Oudenaardsesteenweg 701, 9420 Erpe-Mere");
 
@@ -33,11 +36,16 @@ export default function Voet() {
         <div>
           <p className="fkop">Adres</p>
           <a className="fadres" href={MAPS} target="_blank" rel="noopener noreferrer">
-            {ADRES.straat}<br />{ADRES.gemeente}<span className="fpijl"> ↗</span>
+            <span className="fpin" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#EA4335" d="M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 13.5 7.5 13.5S19.5 14.6 19.5 9A7.5 7.5 0 0 0 12 1.5z"/><circle cx="12" cy="9" r="2.8" fill="#7A1A12"/></svg></span>
+            <span>{ADRES.straat}<br />{ADRES.gemeente}</span>
           </a>
         </div>
         <div>
-          <p className="fkop fkop-link"><a href={LINKS.formules}>Formules →</a></p>
+          <p className="fkop fkop-link"><a href={LINKS.formules}>Formules</a></p>
+          <ul>
+            <li><a href={REVIEWS} target="_blank" rel="noopener noreferrer">Reviews</a></li>
+            <li><a href="/faq">FAQ</a></li>
+          </ul>
         </div>
         <div>
           <p className="fkop">Contact</p>
@@ -82,11 +90,11 @@ const VOET_CSS = `
 .ck-voetlink{background:none;border:none;border-bottom:1px solid rgba(255,255,255,.25);padding:0;font:inherit;color:inherit;cursor:pointer}
 .ck-voetlink:hover{color:var(--paper);border-bottom-color:var(--koraal)}
 footer .fgrid-kort{grid-template-columns:1fr 1.1fr .8fr 1.3fr 1fr;align-items:start}
-footer .fadres{display:inline-block;font-size:14.5px;line-height:1.7;color:#B9B5AE;text-decoration:none}
+footer .fadres{display:inline-flex;gap:8px;align-items:flex-start;font-size:14.5px;line-height:1.7;color:#B9B5AE;text-decoration:none}
 footer .fadres:hover{color:var(--paper)}
-footer .fadres .fpijl{color:var(--koraal)}
-footer .fkop-link a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.25)}
-footer .fkop-link a:hover{color:var(--paper);border-bottom-color:var(--koraal)}
+footer .fpin{flex:none;margin-top:4px}
+footer .fkop-link a{color:var(--paper);text-decoration:none}
+footer .fkop-link a:hover{color:var(--koraal)}
 footer .fcontact a{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
 footer .fcontact a:hover{color:var(--paper);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--koraal)}
 footer .fic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18);font-size:12px;color:var(--koraal);flex:none}

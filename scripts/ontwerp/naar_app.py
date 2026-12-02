@@ -31,6 +31,7 @@ import build_formulepaginas as bf  # noqa: E402
 import build_sub as bs  # noqa: E402
 import build_extra as be  # noqa: E402
 import build_faq as bq  # noqa: E402
+import build_steden as bst  # noqa: E402
 import unicodedata  # noqa: E402
 from formules_data import FORMULES  # noqa: E402
 
@@ -410,7 +411,7 @@ def main():
         "formuleCss": bf.EXTRA,
         "formule": {f["slug"]: formule(f) for f in FORMULES},
         "extraCss": be.EXTRA,
-        "extra": {pad: extra(pad, p) for pad, p in {**be.paginas(), **bq.paginas()}.items()},
+        "extra": {pad: extra(pad, p) for pad, p in {**be.paginas(), **bq.paginas(), **bst.paginas()}.items()},
     }
 
     # Adres, gestructureerde gegevens en de controle op lengtes.
