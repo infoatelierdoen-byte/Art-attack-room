@@ -33,6 +33,7 @@ export default function Nav({ huidig }) {
     { href: LINKS.formules, kl: "koraal", titel: "Formules", sub: "Alle workshops op een rij", gsm: true },
     { href: LINKS.contact, kl: "blauw", titel: "Contact", sub: "Stel je vraag of vraag een offerte", gsm: true },
     { href: LINKS.cadeaubon, kl: "geel", titel: "Cadeaubonnen", sub: "Geef een workshop cadeau", gsm: true },
+    { href: "/faq", kl: "violet", titel: "Veelgestelde vragen", sub: "Alles wat je wil weten voor je komt" },
     { href: LINKS.team, kl: "turkoois", titel: "Team", sub: "Wie je voor je krijgt" },
     { href: LINKS.fotos, kl: "flamingo", titel: "Foto's", sub: "Sfeerbeelden uit het atelier" },
     { href: LINKS.atelierDoen, kl: "violet", titel: "Workshops by Atelier Doen", sub: "Keramiek, houtbrand en meer" },

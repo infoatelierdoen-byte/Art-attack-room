@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     } else if (b.actie === "wissel") {
       await fotos.wissel({ van: b.van, naar: b.naar });
     } else if (b.actie === "video") {
-      // Filmpje bovenaan de homepagina (opgeladen via /api/admin/video-upload);
+      // Filmpje bovenaan de homepagina (een Vimeo-link);
       // url leeg = filmpje weghalen, de foto blijft.
       await fotos.zetVideo({ plaats: b.plaats, url: b.url || null, breedte: b.breedte, hoogte: b.hoogte });
     } else if (b.actie === "alt") {

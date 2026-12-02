@@ -7,7 +7,7 @@ import { PAGINAS } from "../lib/website/paginas";
 const SITE = "https://www.artattackroom.be";
 
 function adressen() {
-  const vast = ["/", "/formules", "/teambuilding", "/boeken", "/cadeaubon", "/contact", "/contact/teambuilding", "/contact/groepen"];
+  const vast = ["/", "/formules", "/teambuilding", "/boeken", "/cadeaubon", "/contact", "/contact/teambuilding", "/contact/groepen", "/sitemap"];
   const formules = Object.keys(PAGINAS.formule).map(s => `/formules/${s}`);
   const extra = Object.keys(PAGINAS.extra).map(s => `/${s}`);
   return [...vast, ...formules, ...extra];

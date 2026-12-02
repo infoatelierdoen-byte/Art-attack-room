@@ -151,9 +151,16 @@ async function main() {
       const h = (await fotos.lijstPlaatsen())["home.hero"];
       log("Filmpje bij de hero bewaard met formaat", h.video && h.video.breedte === 1920 && h.breedte === 2000, JSON.stringify(h));
       log("Filmpje van een ander adres geweigerd",
-          await verwachtFout(() => fotos.zetVideo({ plaats: "home.hero", url: "https://evil.example.com/x.mp4" }), /bewerkmodus/));
+          await verwachtFout(() => fotos.zetVideo({ plaats: "home.hero", url: "https://evil.example.com/x.mp4" }), /Vimeo/));
       log("Filmpje op een andere plaats geweigerd",
           await verwachtFout(() => fotos.zetVideo({ plaats: "formule.test.sfeer", url: "https://abc.public.blob.vercel-storage.com/v.mp4" }), /geen filmpje/));
+      await fotos.zetVideo({ plaats: "home.hero", url: "https://vimeo.com/123456789/abcdef1234", breedte: 1080, hoogte: 1080 });
+      log("Vimeo-link (niet-openbaar) omgezet naar speleradres",
+          (await fotos.lijstPlaatsen())["home.hero"].video.url === "https://player.vimeo.com/video/123456789?h=abcdef1234");
+      await fotos.zetVideo({ plaats: "home.hero", url: "https://player.vimeo.com/video/987654321?h=0a1b2c", breedte: 1920, hoogte: 1080 });
+      log("Vimeo-spelerlink aanvaard", (await fotos.lijstPlaatsen())["home.hero"].video.url === "https://player.vimeo.com/video/987654321?h=0a1b2c");
+      log("Vimeo-link zonder filmnummer geweigerd",
+          await verwachtFout(() => fotos.zetVideo({ plaats: "home.hero", url: "https://vimeo.com/artattackroom" }), /Vimeo/));
       await fotos.zetVideo({ plaats: "home.hero", url: null });
       log("Filmpje weghalen, foto blijft", !(await fotos.lijstPlaatsen())["home.hero"].video);
     }

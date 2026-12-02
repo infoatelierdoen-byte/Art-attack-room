@@ -30,6 +30,7 @@ import basis  # noqa: E402
 import build_formulepaginas as bf  # noqa: E402
 import build_sub as bs  # noqa: E402
 import build_extra as be  # noqa: E402
+import build_faq as bq  # noqa: E402
 import unicodedata  # noqa: E402
 from formules_data import FORMULES  # noqa: E402
 
@@ -84,6 +85,7 @@ BEDRIJF = {
                    "in een privéruimte, voor duo's, groepen, vrijgezellen en teambuilding.",
     "url": SITE + "/",
     "telephone": "+32 469 40 97 61",
+    "vatID": "BE1036174883",
     "email": "artattackroom@gmail.com",
     "image": SITE + "/ontwerp/logo.png",
     "logo": SITE + "/ontwerp/logo.png",
@@ -271,6 +273,25 @@ def galerijen(html):
     return "".join(uit).replace("<p>Foto's van deze workshop — nog toe te voegen.</p>", "")
 
 
+def segmenten(html):
+    """Homepagina (advies bureau, dec 2026): de segmenten wisselen af van
+    achtergrond, zwart en donkergrijs. Elk tweede segment krijgt de klasse
+    seg-grijs (het teambuildingblok telt mee maar houdt zijn eigen achtergrond)."""
+    teller = [0]
+
+    def zet(m):
+        tag = m.group(0)
+        i = teller[0]
+        teller[0] += 1
+        if i % 2 == 0 or 'class="team"' in tag:
+            return tag
+        if 'class="' in tag:
+            return tag.replace('class="', 'class="seg-grijs ', 1)
+        return tag.replace("<section", '<section class="seg-grijs"', 1)
+
+    return re.sub(r"<section\b[^>]*>", zet, html)
+
+
 def koppen(html, lijsten_als_h2=False):
     """Koppen in de juiste volgorde voor Google en schermlezers (nov 2026):
     de kleine kopjes van de infokaartjes worden h3 in plaats van h4, en op
@@ -389,14 +410,21 @@ def main():
         "formuleCss": bf.EXTRA,
         "formule": {f["slug"]: formule(f) for f in FORMULES},
         "extraCss": be.EXTRA,
-        "extra": {pad: extra(pad, p) for pad, p in be.paginas().items()},
+        "extra": {pad: extra(pad, p) for pad, p in {**be.paginas(), **bq.paginas()}.items()},
     }
 
     # Adres, gestructureerde gegevens en de controle op lengtes.
     paginas["home"].update(pad="/", jsonld=[BEDRIJF])
+    paginas["home"]["html"] = segmenten(paginas["home"]["html"])
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
     for slug, p in paginas["formule"].items():
+        # Elke formule krijgt een eigen FAQ-pagina (advies bureau, dec 2026).
+        if slug in bq.FAQ:
+            p["html"] += ('<section style="padding-top:0"><div class="wrap"><div class="pkop-knoppen" '
+                          'style="justify-content:center;margin-top:0"><a class="btn knop-zacht" '
+                          'href="/faq-%s">Veelgestelde vragen over %s →</a></div></div></section>'
+                          % (slug, bq.FAQ[slug]["naam"]))
         p.update(pad="/formules/" + slug,
                  jsonld=[kruimelpad(("Formules", "/formules"), (p["kort"], "/formules/" + slug))])
     for slug, p in paginas["extra"].items():
@@ -410,6 +438,11 @@ def main():
     controleer_lengtes(alle)
     for pad, p in alle:
         p["html"] = galerijen(met_alt(p["html"], p.get("kort") or "Art Attack Room"))
+        # Cadeaubonknop in dezelfde stijl als "Book now" (advies bureau, dec 2026).
+        p["html"] = re.sub(r'<a class="bladknop" href="([^"]+)">\s*<span class="bk-bg"></span><span class="bk-tx">([^<]+)</span></a>',
+                           r'<a class="btn boeknu" href="\1">\2</a>', p["html"])
+        # Juist btw-nummer (Robin, 2 dec 2026).
+        p["html"] = re.sub(r"BE ?0672[ .]?920[ .]?474", "BE 1036.174.883", p["html"])
         # Formulekaarten: "Op aanvraag" als linktekst wordt "Meer info" (Robin, dec 2026).
         p["html"] = re.sub(r'(<a class="st"[^>]*>)Op aanvraag(</a>)', r"\1Meer info\2", p["html"])
     doel = REPO / "lib" / "website" / "paginas.js"

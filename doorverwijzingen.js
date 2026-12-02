@@ -40,8 +40,6 @@ module.exports = [
   { source: "/fluo-gravity", destination: "/collectie" },
   { source: "/sunset-sky", destination: "/collectie" },
   { source: "/loyalty", destination: "/" },
-  { source: "/faq", destination: "/rage-room-gent" },
-  { source: "/sitemap", destination: "/sitemap.xml" },
 
   // Formulieren en bedankpagina's van Wix
   { source: "/bedankingspagina-contactformulier", destination: "/contact" },
