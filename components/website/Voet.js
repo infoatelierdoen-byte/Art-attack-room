@@ -11,6 +11,18 @@ export const BTW = "BE 1036.174.883";
 export const MAPS = "https://www.google.com/maps/search/?api=1&query=" +
   encodeURIComponent("Art Attack Room, Oudenaardsesteenweg 701, 9420 Erpe-Mere");
 
+// Sociale kanalen: naam, adres, icoon (eenvoudige vectorpaden, 24x24).
+export const SOCIAAL = [
+  ["Instagram", "https://www.instagram.com/artattackroom/",
+   "M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8C2.4 3.9 3.9 2.4 7.2 2.3 8.4 2.2 8.8 2.2 12 2.2zm0 4.6a5.2 5.2 0 1 0 0 10.4 5.2 5.2 0 0 0 0-10.4zm0 8.6a3.4 3.4 0 1 1 0-6.8 3.4 3.4 0 0 1 0 6.8zm5.4-9.9a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"],
+  ["Facebook", "https://www.facebook.com/profile.php?id=61568256254347",
+   "M24 12a12 12 0 1 0-13.9 11.9v-8.4H7.1V12h3V9.4c0-3 1.8-4.7 4.5-4.7 1.3 0 2.7.2 2.7.2v3h-1.5c-1.5 0-2 .9-2 1.9V12h3.4l-.5 3.5h-2.9v8.4A12 12 0 0 0 24 12z"],
+  ["LinkedIn", "https://www.linkedin.com/company/105666137/",
+   "M20.4 20.5h-3.6v-5.6c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.8 3.4-1.8 3.6 0 4.3 2.4 4.3 5.5v6.2zM5.3 7.4a2.1 2.1 0 1 1 0-4.2 2.1 2.1 0 0 1 0 4.2zM7.1 20.5H3.6V9h3.5v11.5zM22.2 0H1.8C.8 0 0 .8 0 1.7v20.6c0 .9.8 1.7 1.8 1.7h20.4c1 0 1.8-.8 1.8-1.7V1.7C24 .8 23.2 0 22.2 0z"],
+  ["TikTok", "https://www.tiktok.com/@atelierdoenartattackroom",
+   "M12.5 0h3.9c.2 1.9 1.3 3.7 3 4.6.9.5 1.9.8 3 .8v3.9c-2.1 0-4.1-.6-5.9-1.8v8.1A7.6 7.6 0 1 1 9 8v4a3.6 3.6 0 1 0 3.5 3.6V0z"],
+];
+
 export default function Voet() {
   return (
     <footer><div className="wrap">
@@ -23,23 +35,31 @@ export default function Voet() {
           <a className="fadres" href={MAPS} target="_blank" rel="noopener noreferrer">
             {ADRES.straat}<br />{ADRES.gemeente}<span className="fpijl"> ↗</span>
           </a>
-          <p className="fbtw">BTW {BTW}</p>
         </div>
         <div>
-          <p className="fkop">Formules</p>
-          <ul><li><a href={LINKS.formules}>Alle formules</a></li><li><a href={LINKS.boeken}>Online boeken</a></li></ul>
+          <p className="fkop fkop-link"><a href={LINKS.formules}>Formules →</a></p>
         </div>
         <div>
           <p className="fkop">Contact</p>
-          <ul>
-            <li><a href={LINKS.contact}>Contactformulier</a></li>
-            <li><a href="tel:+32469409761">+32 469 40 97 61</a></li>
-            <li><a href="mailto:artattackroom@gmail.com">artattackroom@gmail.com</a></li>
+          <ul className="fcontact">
+            <li><a href={LINKS.contact}><span className="fic" aria-hidden="true">✎</span>Contactformulier</a></li>
+            <li><a href="tel:+32469409761"><span className="fic" aria-hidden="true">☎</span>+32 469 40 97 61</a></li>
+            <li><a href="mailto:artattackroom@gmail.com"><span className="fic" aria-hidden="true">✉</span>artattackroom@gmail.com</a></li>
           </ul>
+        </div>
+        <div>
+          <p className="fkop">Volg ons</p>
+          <div className="fsociaal">
+            {SOCIAAL.map(([naam, url, pad]) => (
+              <a key={naam} href={url} target="_blank" rel="noopener noreferrer" aria-label={naam} title={naam}>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d={pad} /></svg>
+              </a>
+            ))}
+          </div>
         </div>
       </div>
       <div className="fbot">
-        <span>© 2026 Art Attack Room</span>
+        <span>© 2026 Art Attack Room · BTW {BTW}</span>
         <div className="drips">
           <i className="drip" style={{ color: "var(--blauw)" }} /><i className="drip" style={{ color: "var(--violet)" }} />
           <i className="drip" style={{ color: "var(--turkoois)" }} /><i className="drip" style={{ color: "var(--geel)" }} />
@@ -61,10 +81,17 @@ export default function Voet() {
 const VOET_CSS = `
 .ck-voetlink{background:none;border:none;border-bottom:1px solid rgba(255,255,255,.25);padding:0;font:inherit;color:inherit;cursor:pointer}
 .ck-voetlink:hover{color:var(--paper);border-bottom-color:var(--koraal)}
-footer .fgrid-kort{grid-template-columns:1.2fr 1fr 1fr 1fr;align-items:start}
+footer .fgrid-kort{grid-template-columns:1fr 1.1fr .8fr 1.3fr 1fr;align-items:start}
 footer .fadres{display:inline-block;font-size:14.5px;line-height:1.7;color:#B9B5AE;text-decoration:none}
 footer .fadres:hover{color:var(--paper)}
 footer .fadres .fpijl{color:var(--koraal)}
-footer .fbtw{margin-top:8px;font-size:13px;color:#8D8880}
+footer .fkop-link a{color:var(--paper);text-decoration:none;border-bottom:1px solid rgba(255,255,255,.25)}
+footer .fkop-link a:hover{color:var(--paper);border-bottom-color:var(--koraal)}
+footer .fcontact a{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+footer .fcontact a:hover{color:var(--paper);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--koraal)}
+footer .fic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18);font-size:12px;color:var(--koraal);flex:none}
+footer .fsociaal{display:flex;gap:10px;flex-wrap:wrap}
+footer .fsociaal a{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.18);color:#B9B5AE;transition:color .2s,border-color .2s,transform .2s}
+footer .fsociaal a:hover{color:var(--paper);border-color:var(--koraal);transform:translateY(-2px)}
 @media (max-width: 820px){footer .fgrid-kort{grid-template-columns:1fr 1fr;gap:28px}}
 `;
