@@ -590,7 +590,7 @@ STEDEN = {
  },
  "rage-room-brussel": {
   "naam": "Brussel", "kleur": "blauw",
-  "titel": "Rage room bij Brussel — maar dan met verf",
+  "titel": "Rage room voor Brussel en omstreken — maar dan met verf",
   "lead": "Een kleurrijke uitlaatklep op een korte rit van Brussel: een privéruimte waar je verf "
           "op het doek gooit in plaats van dingen kapot te slaan.",
   "intro": [
@@ -637,7 +637,7 @@ STEDEN = {
  },
  "rage-room-kortrijk": {
   "naam": "Kortrijk", "kleur": "violet",
-  "titel": "Rage room vanuit Kortrijk — maar dan met verf",
+  "titel": "Rage room voor Kortrijk en omstreken — maar dan met verf",
   "lead": "Geen borden, wel verf: in Erpe-Mere gooi je in een privéruimte verf op het doek, "
           "en je neemt je kunstwerk mee naar huis.",
   "intro": [
@@ -652,7 +652,7 @@ STEDEN = {
  },
  "rage-room-brugge": {
   "naam": "Brugge", "kleur": "klei",
-  "titel": "Rage room vanuit Brugge — maar dan met verf",
+  "titel": "Rage room voor Brugge en omstreken — maar dan met verf",
   "lead": "Spatten, gooien en druppelen in een privéruimte: een rage room met verf, met je eigen "
           "kunstwerk als aandenken.",
   "intro": [
@@ -723,6 +723,8 @@ def rage(slug, s):
     html += sectie('<div class="galerij">' + "".join(
         shot("4:3 · min. 1600×1200", "Sfeerbeeld %d" % i) for i in (1, 2, 3)) + '</div>')
     html += '<div class="bstrook sp"></div>'
+    import build_steden
+    html += build_steden.op_locatie_blok()
     html += sectie(f'<div class="e-tekst vragen">{faq}</div>', "Vragen", "geel",
                    "Veelgestelde vragen", na_strook=True)
     html += sectie(f'<div class="andere-steden">{andere}</div>'

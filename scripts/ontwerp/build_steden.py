@@ -40,7 +40,7 @@ FORMULES = {
   "naam": "Action Painting", "kleur": "koraal", "formule": "/formules/action-painting",
   "faq": "/faq-action-painting", "boek": WIDGET,
   "kern": "Verf gooien in een privéruimte, vanaf €53 p.p.",
-  "titel": "Action painting {bij} {stad}",
+  "titel": "Action painting {bij}",
   "lead": "Verf gooien, spatten en laten druppelen in een privéruimte, {waar}. Geen ervaring nodig.",
   "intro": [
    "Action painting is schilderen met je hele lijf: je gooit, spat en druppelt verf op het doek. "
@@ -67,7 +67,7 @@ FORMULES = {
   "naam": "Fluid Art", "kleur": "turkoois", "formule": "/formules/fluid-art",
   "faq": "/faq-fluid-art", "boek": "/formules/fluid-art",
   "kern": "Schilderen met vloeibare verf, op dinsdagavond, €60 p.p.",
-  "titel": "Fluid art workshop {bij} {stad}",
+  "titel": "Fluid art workshop {bij}",
   "lead": "Werken met vloeibare verf en de verf het werk laten doen, {waar}. Op vaste dinsdagavonden.",
   "intro": [
    "Bij fluid art giet je vloeibare verf op het doek en speel je met kleuren, beweging en flow. "
@@ -91,7 +91,7 @@ FORMULES = {
   "naam": "BLACKLIGHT painting", "kleur": "violet", "formule": "/formules/blacklight-edition",
   "faq": "/faq-blacklight-edition", "boek": "/formules/blacklight-edition",
   "kern": "Schilderen met fluoverf onder blacklights, als duo €120.",
-  "titel": "Blacklight painting {bij} {stad}",
+  "titel": "Blacklight painting {bij}",
   "lead": "Schilderen met fluoverf onder blacklights, {waar}. Je kunstwerk licht op zodra het licht uitgaat.",
   "intro": [
    "In de BLACKLIGHT edition schilder je met fluoverf onder blacklights. De kleuren lichten op, lijnen "
@@ -122,8 +122,29 @@ def kort_af(t, n=155):
     return t if len(t) <= n else t[:t.rfind(" ", 0, n - 1)].rstrip(",.") + "…"
 
 
+# Hoe we de plaats noemen in de titel: eerlijk over de afstand.
+OMSCHRIJF = {"Oost-Vlaanderen": "in Oost-Vlaanderen", "West-Vlaanderen": "voor West-Vlaanderen",
+             "Brussel": "voor Brussel en omstreken", "Kortrijk": "voor Kortrijk en omstreken",
+             "Brugge": "voor Brugge en omstreken"}
+
+# Blok voor wie verder woont: op locatie (abstracte schilderworkshop) of naar Erpe-Mere.
+OP_LOCATIE = ("Woon je verder weg? Met een groep van 8 tot 60 personen komen we ook naar je toe met onze "
+              '<a href="/formules/op-locatie">schilderworkshop op locatie</a>, in heel Vlaanderen en daarbuiten. '
+              "Of je bezoekt ons atelier in Erpe-Mere: je parkeert er gratis in de straat.")
+
+
+def op_locatie_blok():
+    return sectie('<div class="e-tekst">' + para(OP_LOCATIE) + '</div>'
+                  '<div class="pkop-knoppen" style="justify-content:center">'
+                  '<a class="btn knop-zacht" href="/formules/op-locatie">Workshop op locatie →</a>'
+                  '<a class="btn knop-zacht" href="https://www.google.com/maps/search/?api=1&amp;query='
+                  'Art+Attack+Room+Oudenaardsesteenweg+701+9420+Erpe-Mere" target="_blank" rel="noopener">'
+                  'Route naar Erpe-Mere →</a></div>',
+                  "Bij jou of bij ons", "creme", "Op locatie of in Erpe-Mere")
+
+
 def bij(stad):
-    return {"Oost-Vlaanderen": "in", "West-Vlaanderen": "voor", "Kortrijk": "vanuit", "Brugge": "vanuit"}.get(stad, "bij")
+    return OMSCHRIJF.get(stad, "bij " + stad)
 
 
 def pagina(fslug, f, sslug, s):
@@ -147,6 +168,7 @@ def pagina(fslug, f, sslug, s):
                    lst("Praktisch", [ADRES, "Gratis parkeren in de straat",
                                      "Standaard in het Nederlands, Engels op aanvraag", s["route"]]) +
                    lst("Prijs", ["%s: %s" % p for p in f["prijzen"]]) + '</div>')
+    html += op_locatie_blok()
     html += sectie('<div class="e-tekst vragen">' +
                    "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen) +
                    f'</div><div class="pkop-knoppen" style="justify-content:center"><a class="btn knop-zacht" '
@@ -156,7 +178,9 @@ def pagina(fslug, f, sslug, s):
                    f'<div class="pkop-knoppen" style="justify-content:center"><a class="btn" '
                    f'href="{f["boek"]}">Reserveer →</a></div>',
                    "Ook dichtbij", "turkoois", "%s in de buurt" % f["naam"])
-    return {"titel": "%s | Art Attack Room" % titel,
+    # Kort voor Google: "Fluid art workshop Brugge en omstreken | Art Attack Room".
+    zoektitel = re.sub(r" (bij|voor|in) ", " ", titel, count=1)
+    return {"titel": "%s | Art Attack Room" % zoektitel,
             "beschrijving": kort_af("%s: Art Attack Room in Erpe-Mere. %s Geen ervaring nodig."
                                     % (titel, f["kern"])),
             "kort": titel,

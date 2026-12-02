@@ -13,6 +13,11 @@ const SITE = "https://www.artattackroom.be";
 const TITEL = "Sitemap | Art Attack Room";
 const OMSCHRIJVING = "Alle pagina's van Art Attack Room op een rij: formules, boeken, cadeaubon, team, foto's en meer.";
 
+// Landingspagina's per stad of regio (niet in menu of footer, wel hier en in sitemap.xml).
+const REGIO = [["gent", "Gent"], ["aalst", "Aalst"], ["brussel", "Brussel"], ["oost-vlaanderen", "Oost-Vlaanderen"],
+  ["west-vlaanderen", "West-Vlaanderen"], ["kortrijk", "Kortrijk"], ["brugge", "Brugge"]];
+const perRegio = (titel, kleur, voor, naam) => [titel, kleur, REGIO.map(([k, n]) => [naam + " " + n, "/" + voor + "-" + k])];
+
 const GROEPEN = [
   ["Formules", "var(--koraal)", [
     ["Alle formules", LINKS.formules],
@@ -62,6 +67,10 @@ const GROEPEN = [
     ["Privacybeleid", LINKS.privacy],
     ["Algemene voorwaarden", LINKS.voorwaarden],
   ]],
+  perRegio("Action painting per regio", "var(--koraal)", "action-painting", "Action painting"),
+  perRegio("Fluid art per regio", "var(--turkoois)", "fluid-art", "Fluid art"),
+  perRegio("Blacklight per regio", "var(--violet)", "blacklight", "Blacklight"),
+  perRegio("Rage room per regio", "var(--flamingo)", "rage-room", "Rage room"),
 ];
 
 export default function Sitemap() {
@@ -104,7 +113,9 @@ export default function Sitemap() {
 }
 
 const CSS = `
-.sm-raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1px;background:var(--line)}
+.sm-raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:1px;background:transparent;border-top:1px solid var(--line)}
+.sm-raster .lst{border-bottom:1px solid var(--line)}
+.sm-raster .lst ul{align-content:start;flex:none}
 .sm-raster .lst{background:var(--ink, #0b0b0d)}
 .sm-raster a{color:inherit;text-decoration:none}
 .sm-raster a:hover{color:var(--paper);text-decoration:underline;text-underline-offset:4px}
