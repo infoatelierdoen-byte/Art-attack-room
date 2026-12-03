@@ -406,6 +406,25 @@ def extra(pad, p):
     return dict(p, html=html.strip())
 
 
+def contactlinks(html):
+    """Elk woord "contactformulier" in de lopende tekst wordt een link naar
+    /contact (Robin, 3 dec 2026). Tekst die al in een link of knop staat, en
+    attributen, blijven ongemoeid."""
+    uit, in_a = [], 0
+    for stuk in re.split(r"(<[^>]+>)", html):
+        if stuk.startswith("<"):
+            if re.match(r"<a[\s>]", stuk, re.I):
+                in_a += 1
+            elif re.match(r"</a>", stuk, re.I):
+                in_a = max(0, in_a - 1)
+            uit.append(stuk)
+        elif in_a:
+            uit.append(stuk)
+        else:
+            uit.append(re.sub(r"\b([Cc]ontactformulier)\b", r'<a href="/contact">\1</a>', stuk))
+    return "".join(uit)
+
+
 def main():
     paginas = {
         "home": home(),
@@ -449,6 +468,7 @@ def main():
         p["html"] = re.sub(r"BE ?0672[ .]?920[ .]?474", "BE 1036.174.883", p["html"])
         # Formulekaarten: "Op aanvraag" als linktekst wordt "Meer info" (Robin, dec 2026).
         p["html"] = re.sub(r'(<a class="st"[^>]*>)Op aanvraag(</a>)', r"\1Meer info\2", p["html"])
+        p["html"] = contactlinks(p["html"])
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"

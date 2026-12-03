@@ -39,7 +39,7 @@ FORMULES = {
  "action-painting": {
   "naam": "Action Painting", "kleur": "koraal", "formule": "/formules/action-painting",
   "faq": "/faq-action-painting", "boek": WIDGET,
-  "kern": "Verf gooien in een privéruimte, vanaf €53 p.p.",
+  "kern": "Verf gooien in een privéruimte, vanaf €52 p.p.",
   "titel": "Action painting {bij}",
   "lead": "Verf gooien, spatten en laten druppelen in een privéruimte, {waar}. Geen ervaring nodig.",
   "intro": [
@@ -50,15 +50,15 @@ FORMULES = {
    "of een vrijgezellen {vanuit}.",
   ],
   "feiten": [("Duur", "90 minuten"), ("Personen", "2 tot 5 online, groepen op aanvraag"),
-             ("Prijs", "vanaf €53 p.p."), ("Waar", "Erpe-Mere")],
+             ("Prijs", "vanaf €52 p.p."), ("Waar", "Erpe-Mere")],
   "prijzen": [("2 personen", "€60 p.p."), ("3 personen", "€58 p.p."), ("4 personen", "€55 p.p."),
-              ("5 personen", "€53 p.p."), ("Groter dan 5 personen", "Op aanvraag")],
+              ("5 personen", "€53 p.p."), ("Vanaf 6 personen", "€52 p.p.")],
   "inbegrepen": ["Privéruimte voor jullie alleen", "Een scala aan verfkleuren", "Beschermende kledij",
                  "Tips en begeleiding", "90 minuten creatief plezier",
                  "Een doos om jullie schilderij mee te nemen"],
   "vragen": [
    ("Wat kost action painting?", "€60 per persoon met twee, €58 met drie, €55 met vier en €53 met vijf. "
-    "Voor grotere groepen maken we een voorstel op maat."),
+    "Vanaf zes personen betaal je €52 per persoon."),
    ("Hoe groot is het canvas?", "Met 2 tot 5 personen krijgt iedereen een canvas van 40x50 cm, of maken "
     "jullie per twee een werk op 50x60 cm. Grotere formaten zijn mogelijk op aanvraag."),
   ],

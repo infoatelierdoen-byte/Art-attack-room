@@ -554,7 +554,7 @@ def privacy():
 
 # ───────────────────────────────────────────────────────────── rage-roompagina's
 PRIJZEN = [("2 personen", "€60 p.p."), ("3 personen", "€58 p.p."), ("4 personen", "€55 p.p."),
-           ("5 personen", "€53 p.p."), ("Groter dan 5 personen", "Contactformulier")]
+           ("5 personen", "€53 p.p."), ("Vanaf 6 personen", "€52 p.p.")]
 
 STEDEN = {
  "rage-room-gent": {
@@ -682,7 +682,8 @@ def rage(slug, s):
     vragen = [
      ("Wat kost een rage room met verf?",
       "Een private Art Attack Room kost €60 per persoon met twee, €58 met drie, €55 met vier en "
-      "€53 met vijf. Voor grotere groepen vraag je een offerte aan via het contactformulier."),
+      "€53 met vijf. Vanaf zes personen betaal je €52 per persoon. Met meer dan zeven personen vraag je "
+      'een voorstel aan via het <a href="/contact/groepen">groepsformulier</a>.'),
      ("Hoe lang duurt het?",
       "Een sessie duurt 90 minuten, uitleg inbegrepen."),
      ("Moet ik kunnen schilderen?",
@@ -718,7 +719,7 @@ def rage(slug, s):
             f'<div class="pkop-tekst"><h1>Op zoek naar een rage room {s["vraag"]}?</h1>'
             + "".join(f'<p class="hlead">{t}</p>' for t in tekst) +
             f'<div class="pkop-knoppen"><a class="btn boeknu" href="{WIDGET}">Reserveer →</a>'
-            '<a class="btn boeknu" href="/contact/groepen">Met meer dan 5 →</a></div></div>'
+            '<a class="btn boeknu" href="/contact/groepen">Met meer dan 7 →</a></div></div>'
             '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
             '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
             '</div></header><div class="bstrook"></div>')
@@ -727,7 +728,7 @@ def rage(slug, s):
     faq_tekst = [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
     return {"titel": "Rage room %s met verf | Art Attack Room" % s["naam"],
             "beschrijving": "Rage room %s met verf: action painting in een privéruimte. 90 min, "
-                            "2–5 personen, vanaf €53 p.p. Voor dates, vrijgezellen en teams." % s["naam"],
+                            "vanaf €52 p.p. Voor dates, vrijgezellen en teams." % s["naam"],
             "kort": "Rage room %s" % s["naam"], "faq": faq_tekst,
             "html": html}
 

@@ -52,8 +52,8 @@ FAQ = {
     f'Online boek je een private Art Attack Room voor 2 tot 5 personen. Met een grotere groep vraag je een '
     f'voorstel aan via het <a href="{GROEPEN}">groepsformulier</a>.'),
    ("Wat kost het?",
-    "€60 per persoon met twee, €58 met drie, €55 met vier en €53 met vijf. Voor grotere groepen maken we "
-    "een voorstel op maat."),
+    "€60 per persoon met twee, €58 met drie, €55 met vier en €53 met vijf. Vanaf zes personen "
+    "betaal je €52 per persoon."),
    ("Hoe lang duurt een sessie?", "90 minuten, uitleg inbegrepen."),
    GEEN_ERVARING,
    ("Hoe groot is het canvas?",
