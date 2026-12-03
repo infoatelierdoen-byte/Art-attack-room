@@ -717,8 +717,8 @@ def rage(slug, s):
     html = (f'<header class="pkop pkop-duo"><div class="pkop-bg"></div><div class="pkop-in">'
             f'<div class="pkop-tekst"><h1>Op zoek naar een rage room {s["vraag"]}?</h1>'
             + "".join(f'<p class="hlead">{t}</p>' for t in tekst) +
-            f'<div class="pkop-knoppen"><a class="btn" href="{WIDGET}">Reserveer →</a>'
-            '<a class="btn knop-zacht" href="/contact/groepen">Met een groep →</a></div></div>'
+            f'<div class="pkop-knoppen"><a class="btn boeknu" href="{WIDGET}">Reserveer →</a>'
+            '<a class="btn boeknu" href="/contact/groepen">Met meer dan 5 →</a></div></div>'
             '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
             '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
             '</div></header><div class="bstrook"></div>')
