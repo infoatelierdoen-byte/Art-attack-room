@@ -400,6 +400,9 @@ def extra(pad, p):
         namen.append(naam)
     html, n = fotovakken(html, lambda i, rest: namen[i])
     assert n == len(namen)
+    # Een vak met class "hero-kopie" toont dezelfde foto of hetzelfde filmpje als
+    # bovenaan de homepagina (rage-roompagina's, Robin 3 dec 2026).
+    html = re.sub(r'(<div class="[^"]*\bhero-kopie\b[^"]*") data-foto="[^"]+"', r'\1 data-foto="home.hero"', html)
     return dict(p, html=html.strip())
 
 

@@ -558,6 +558,10 @@ PRIJZEN = [("2 personen", "€60 p.p."), ("3 personen", "€58 p.p."), ("4 perso
 
 STEDEN = {
  "rage-room-gent": {
+  "vraag": "vlakbij Gent",
+  "tekst2": "Ons atelier ligt in Erpe-Mere, op 15 minuten van Gent. Ideaal voor een date in Gent die eens iets "
+            "anders is, een vriendenuitje, een vrijgezellenfeest of een teambuilding met collega's uit Gent "
+            "en omstreken.",
   "naam": "Gent", "kleur": "koraal",
   "titel": "Rage room vlakbij Gent, maar dan met verf",
   "lead": "Op 15 minuten van Gent laat je in een privéruimte alles los op een doek. Geen borden "
@@ -574,6 +578,7 @@ STEDEN = {
            "in de straat.",
  },
  "rage-room-aalst": {
+  "vraag": "vlakbij Aalst",
   "naam": "Aalst", "kleur": "flamingo",
   "titel": "Rage room vlakbij Aalst, maar dan met verf",
   "lead": "Vlak naast Aalst, in Erpe-Mere, gooi je in een privéruimte verf op een doek in plaats "
@@ -589,6 +594,7 @@ STEDEN = {
            "gratis in de straat.",
  },
  "rage-room-brussel": {
+  "vraag": "in de regio Brussel",
   "naam": "Brussel", "kleur": "blauw",
   "titel": "Rage room voor Brussel en omstreken, maar dan met verf",
   "lead": "Een kleurrijke uitlaatklep op een korte rit van Brussel: een privéruimte waar je verf "
@@ -605,6 +611,7 @@ STEDEN = {
            "de straat.",
  },
  "rage-room-oost-vlaanderen": {
+  "vraag": "in Oost-Vlaanderen",
   "naam": "Oost-Vlaanderen", "kleur": "turkoois",
   "titel": "Rage room in Oost-Vlaanderen, maar dan met verf",
   "lead": "Tussen Gent en Aalst, in Erpe-Mere, ligt een splatter studio waar je in een "
@@ -620,6 +627,7 @@ STEDEN = {
            "parkeert gratis in de straat.",
  },
  "rage-room-west-vlaanderen": {
+  "vraag": "in West-Vlaanderen",
   "naam": "West-Vlaanderen", "kleur": "geel",
   "titel": "Rage room voor West-Vlaanderen, maar dan met verf",
   "lead": "Een uitje dat de rit waard is: in een privéruimte verf op het doek gooien, met je "
@@ -636,6 +644,7 @@ STEDEN = {
            "E17 tot Gent en dan de E40. Je parkeert gratis in de straat.",
  },
  "rage-room-kortrijk": {
+  "vraag": "in de regio Kortrijk",
   "naam": "Kortrijk", "kleur": "violet",
   "titel": "Rage room voor Kortrijk en omstreken, maar dan met verf",
   "lead": "Geen borden, wel verf: in Erpe-Mere gooi je in een privéruimte verf op het doek, "
@@ -651,6 +660,7 @@ STEDEN = {
            "Erpe-Mere. Je parkeert gratis in de straat.",
  },
  "rage-room-brugge": {
+  "vraag": "in de regio Brugge",
   "naam": "Brugge", "kleur": "klei",
   "titel": "Rage room voor Brugge en omstreken, maar dan met verf",
   "lead": "Spatten, gooien en druppelen in een privéruimte: een rage room met verf, met je eigen "
@@ -669,10 +679,6 @@ STEDEN = {
 
 
 def rage(slug, s):
-    prijzen = "".join('<div class="pr"><span>%s</span><b>%s</b></div>' % p for p in PRIJZEN)
-    feiten = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % f for f in [
-        ("Duur", "90 minuten"), ("Personen", "2 tot 5 online, groepen op aanvraag"),
-        ("Prijs", "vanaf €53 p.p."), ("Waar", "Erpe-Mere")])
     vragen = [
      ("Wat kost een rage room met verf?",
       "Een private Art Attack Room kost €60 per persoon met twee, €58 met drie, €55 met vier en "
@@ -696,43 +702,28 @@ def rage(slug, s):
      ("Hoe geraak ik er vanuit %s?" % s["naam"], s["route"]),
     ]
     faq = "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen)
-    andere = "".join('<a href="/%s">Rage room %s</a>' % (k, v["naam"])
-                     for k, v in STEDEN.items() if k != slug)
-    # Optie A (Robin, 3 dec 2026): korte titel, "maar dan met verf" eronder in koraal.
-    hoofd = s["titel"].replace(", maar dan met verf", "")
-    html = kop("", s["kleur"], hoofd + ' <span class="h1-sub">maar dan met verf</span>', s["lead"],
-               f'<a class="btn" href="{WIDGET}">Reserveer →</a>'
-               '<a class="btn knop-zacht" href="/contact/groepen">Met een groep →</a>')
-    html += sectie(
-        '<div class="duo"><div class="e-tekst" style="margin:0">' + para(*s["intro"]) +
-        f'</div>{shot("Portret · 4:5 · min. 1200×1500", "Verf in actie, rage room-gevoel")}</div>'
-        f'<dl class="feitrij">{feiten}</dl>',
-        "Een rage room met verf", s["kleur"], "Wat je bij ons doet", na_strook=True)
-    html += sectie('<div class="lists drie">' + lst("Wat kun je verwachten?", [
-        "Ontdek de leukste schildertechnieken, waaronder action painting",
-        "Maak een kleurrijk boeltje zonder je zorgen te maken over de opkuis",
-        "Laat je fantasie de vrije loop en creëer zonder regels!",
-        "Een introductie over abstracte kunst",
-        "Er is ook een bar! ;)"]) + lst("Wat is inbegrepen?", [
-        "Privéruimte voor jullie alleen", "Verf en een brede waaier aan tools",
-        "Beschermende kledij", "Uitleg en begeleiding",
-        "90 minuten quality time &amp; creatief plezier",
-        "Een doos om jullie schilderij in mee te nemen"]) + lst("Praktisch", [
-        ADRES, "Gratis parkeren in de straat", "Standaard in het Nederlands, Engels op aanvraag",
-        "Draag kleding die vuil mag worden"]) + '</div>')
-    html += sectie(f'<div class="e-tekst"><div class="prijzen">{prijzen}</div></div>',
-                   "Prijs", s["kleur"], "Wat kost het?")
-    html += sectie('<div class="galerij">' + "".join(
-        shot("4:3 · min. 1600×1200", "Sfeerbeeld %d" % i) for i in (1, 2, 3)) + '</div>')
-    html += '<div class="bstrook sp"></div>'
+    # Indeling Robin (3 dec 2026): vraag als titel, tekst met links het filmpje van
+    # de homepagina, dan de kleurrijke strook en de veelgestelde vragen. Meer niet.
     import build_steden
-    html += build_steden.op_locatie_blok()
+    waar = build_steden.PLAATS[slug][1]
+    tekst = [
+     "Laat je verrassen en ontdek onze creatieve variatie. Een privéruimte waar je je frustraties, "
+     "stress of gewoon je energie kwijt kan op een doek. Gooi alles eruit, maar dan met verf! En "
+     "nadien kan je het nog meenemen naar huis ook. Beter, niet?",
+     s.get("tekst2") or ("Ons atelier ligt in Erpe-Mere, %s. Ideaal voor een date die eens iets anders "
+                          "is, een vriendenuitje, een vrijgezellenfeest of een teambuilding met collega's "
+                          "uit %s en omstreken." % (waar, s["naam"])),
+    ]
+    html = (f'<header class="pkop pkop-duo"><div class="pkop-bg"></div><div class="pkop-in">'
+            f'<div class="pkop-tekst"><h1>Op zoek naar een rage room {s["vraag"]}?</h1>'
+            + "".join(f'<p class="hlead">{t}</p>' for t in tekst) +
+            f'<div class="pkop-knoppen"><a class="btn" href="{WIDGET}">Reserveer →</a>'
+            '<a class="btn knop-zacht" href="/contact/groepen">Met een groep →</a></div></div>'
+            '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
+            '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
+            '</div></header><div class="bstrook"></div>')
     html += sectie(f'<div class="e-tekst vragen">{faq}</div>', "Vragen", "geel",
                    "Veelgestelde vragen", na_strook=True)
-    html += sectie(f'<div class="andere-steden">{andere}</div>'
-                   f'<div class="pkop-knoppen" style="justify-content:center"><a class="btn" '
-                   f'href="{WIDGET}">Reserveer →</a></div>',
-                   "Ook dichtbij", "turkoois", "Rage room in de buurt")
     faq_tekst = [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
     return {"titel": "Rage room %s met verf | Art Attack Room" % s["naam"],
             "beschrijving": "Rage room %s met verf: action painting in een privéruimte. 90 min, "
