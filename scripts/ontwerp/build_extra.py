@@ -559,7 +559,7 @@ PRIJZEN = [("2 personen", "€60 p.p."), ("3 personen", "€58 p.p."), ("4 perso
 STEDEN = {
  "rage-room-gent": {
   "naam": "Gent", "kleur": "koraal",
-  "titel": "Rage room bij Gent — maar dan met verf",
+  "titel": "Rage room vlakbij Gent, maar dan met verf",
   "lead": "Op 15 minuten van Gent laat je in een privéruimte alles los op een doek. Geen borden "
           "kapotslaan: bij Art Attack Room gooi, spat en druppel je verf tot er een kunstwerk staat.",
   "intro": [
@@ -575,7 +575,7 @@ STEDEN = {
  },
  "rage-room-aalst": {
   "naam": "Aalst", "kleur": "flamingo",
-  "titel": "Rage room in Aalst — maar dan met verf",
+  "titel": "Rage room vlakbij Aalst, maar dan met verf",
   "lead": "Vlak naast Aalst, in Erpe-Mere, gooi je in een privéruimte verf op een doek in plaats "
           "van borden tegen de muur.",
   "intro": [
@@ -590,7 +590,7 @@ STEDEN = {
  },
  "rage-room-brussel": {
   "naam": "Brussel", "kleur": "blauw",
-  "titel": "Rage room voor Brussel en omstreken — maar dan met verf",
+  "titel": "Rage room voor Brussel en omstreken, maar dan met verf",
   "lead": "Een kleurrijke uitlaatklep op een korte rit van Brussel: een privéruimte waar je verf "
           "op het doek gooit in plaats van dingen kapot te slaan.",
   "intro": [
@@ -606,7 +606,7 @@ STEDEN = {
  },
  "rage-room-oost-vlaanderen": {
   "naam": "Oost-Vlaanderen", "kleur": "turkoois",
-  "titel": "Rage room in Oost-Vlaanderen — maar dan met verf",
+  "titel": "Rage room in Oost-Vlaanderen, maar dan met verf",
   "lead": "Tussen Gent en Aalst, in Erpe-Mere, ligt een splatter studio waar je in een "
           "privéruimte helemaal losgaat met verf.",
   "intro": [
@@ -621,7 +621,7 @@ STEDEN = {
  },
  "rage-room-west-vlaanderen": {
   "naam": "West-Vlaanderen", "kleur": "geel",
-  "titel": "Rage room voor West-Vlaanderen — maar dan met verf",
+  "titel": "Rage room voor West-Vlaanderen, maar dan met verf",
   "lead": "Een uitje dat de rit waard is: in een privéruimte verf op het doek gooien, met je "
           "eigen kunstwerk als souvenir.",
   "intro": [
@@ -637,7 +637,7 @@ STEDEN = {
  },
  "rage-room-kortrijk": {
   "naam": "Kortrijk", "kleur": "violet",
-  "titel": "Rage room voor Kortrijk en omstreken — maar dan met verf",
+  "titel": "Rage room voor Kortrijk en omstreken, maar dan met verf",
   "lead": "Geen borden, wel verf: in Erpe-Mere gooi je in een privéruimte verf op het doek, "
           "en je neemt je kunstwerk mee naar huis.",
   "intro": [
@@ -652,7 +652,7 @@ STEDEN = {
  },
  "rage-room-brugge": {
   "naam": "Brugge", "kleur": "klei",
-  "titel": "Rage room voor Brugge en omstreken — maar dan met verf",
+  "titel": "Rage room voor Brugge en omstreken, maar dan met verf",
   "lead": "Spatten, gooien en druppelen in een privéruimte: een rage room met verf, met je eigen "
           "kunstwerk als aandenken.",
   "intro": [

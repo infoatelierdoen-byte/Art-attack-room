@@ -144,7 +144,7 @@ def op_locatie_blok():
 
 
 def bij(stad):
-    return OMSCHRIJF.get(stad, "bij " + stad)
+    return OMSCHRIJF.get(stad, "vlakbij " + stad)
 
 
 def pagina(fslug, f, sslug, s):
@@ -179,7 +179,7 @@ def pagina(fslug, f, sslug, s):
                    f'href="{f["boek"]}">Reserveer →</a></div>',
                    "Ook dichtbij", "turkoois", "%s in de buurt" % f["naam"])
     # Kort voor Google: "Fluid art workshop Brugge en omstreken | Art Attack Room".
-    zoektitel = re.sub(r" (bij|voor|in) ", " ", titel, count=1)
+    zoektitel = re.sub(r" (vlakbij|bij|voor|in) ", " ", titel, count=1)
     return {"titel": "%s | Art Attack Room" % zoektitel,
             "beschrijving": kort_af("%s: Art Attack Room in Erpe-Mere. %s Geen ervaring nodig."
                                     % (titel, f["kern"])),
