@@ -200,6 +200,17 @@ function Inhoud({ html, fotos, galerijen, pagina }) {
     return () => document.removeEventListener("error", terugval, true);
   }, []);
 
+  // Kleurlijnen laten oplichten zodra ze in beeld komen (telkens opnieuw).
+  useEffect(() => {
+    const root = ref.current;
+    if (!root || typeof IntersectionObserver === "undefined") return;
+    const waarnemer = new IntersectionObserver(items => items.forEach(it => {
+      it.target.classList.toggle("licht", it.isIntersecting);
+    }), { threshold: 1, rootMargin: "0px 0px -12% 0px" });
+    root.querySelectorAll(".rule").forEach(el => waarnemer.observe(el));
+    return () => waarnemer.disconnect();
+  }, [volledig]);
+
   // Reviews doorbladeren met de pijltjes (op de gsm met de vinger).
   useEffect(() => {
     const root = ref.current;

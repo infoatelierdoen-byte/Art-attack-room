@@ -31,4 +31,5 @@ def blok():
             '<button type="button" class="rc-knop rc-volgende" aria-label="Volgende reviews">›</button></div>'
             f'<div class="pkop-knoppen" style="justify-content:center"><a class="btn knop-zacht" href="{GOOGLE}" '
             'target="_blank" rel="noopener">Alle reviews op Google ↗</a></div>'
-            '</div></section>')
+            '</div></section>'
+            '<div class="rule rule-vol"><i></i><i></i><i></i><i></i><i></i><i></i></div>')
