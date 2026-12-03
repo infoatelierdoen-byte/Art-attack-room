@@ -115,8 +115,8 @@ def sectie(inhoud, eyebrow=None, kleur="turkoois", titel=None, sub=None, na_stro
     kopje = ""
     if titel:
         kopje = f"""<div class="shead mid"><div>
-      <span class="eyebrow lbl" style="color:var(--{kleur})">{eyebrow}</span>
-      <h2 style="margin-top:10px">{titel}</h2></div>{('<p>' + sub + '</p>') if sub else ''}</div>"""
+      {f'<span class="eyebrow lbl" style="color:var(--{kleur})">{eyebrow}</span>' if eyebrow else ''}
+      <h2{' style="margin-top:10px"' if eyebrow else ''}>{titel}</h2></div>{('<p>' + sub + '</p>') if sub else ''}</div>"""
     stijl = ' class="nastrook"' if na_strook else ' style="padding-top:0"'
     return f'<section{stijl}{extra}><div class="wrap">{kopje}{inhoud}</div></section>'
 
@@ -725,7 +725,7 @@ def rage(slug, s):
             '</div></header><div class="bstrook"></div>')
     import reviews
     html += reviews.blok()
-    html += sectie(f'<div class="e-tekst vragen">{faq}</div>', "Vragen", "geel",
+    html += sectie(f'<div class="e-tekst vragen">{faq}</div>', None, "geel",
                    "Veelgestelde vragen")
     faq_tekst = [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
     return {"titel": "Rage room %s met verf | Art Attack Room" % s["naam"],

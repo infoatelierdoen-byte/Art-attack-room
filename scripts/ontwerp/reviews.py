@@ -24,8 +24,7 @@ def blok():
                           '<div class="ph">Echte review uit<br>Google Bedrijfsprofiel</div></figure>'
                           for _ in range(5))
     return ('<section class="seg-grijs rc-blok"><div class="wrap">'
-            '<div class="shead mid"><div><span class="eyebrow lbl" style="color:var(--creme)">Ervaringen</span>'
-            '<h2 style="margin-top:10px">Wat bezoekers zeggen</h2></div></div>'
+            '<div class="shead mid"><div><h2>Wat bezoekers zeggen</h2></div></div>'
             '<div class="rc"><button type="button" class="rc-knop rc-vorige" aria-label="Vorige reviews">‹</button>'
             f'<div class="rc-spoor" tabindex="0">{kaarten}</div>'
             '<button type="button" class="rc-knop rc-volgende" aria-label="Volgende reviews">›</button></div>'
