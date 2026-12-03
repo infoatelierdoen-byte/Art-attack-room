@@ -103,7 +103,7 @@ def esc(t):
 
 def kop(eyebrow, kleur, titel, lead, knoppen=""):
     return f"""<header class="pkop"><div class="pkop-bg"></div><div class="pkop-in">
-  <span class="eyebrow" style="color:var(--{kleur})">{eyebrow}</span>
+  {f'<span class="eyebrow" style="color:var(--{kleur})">{eyebrow}</span>' if eyebrow else ''}
   <h1>{titel}</h1>
   <p class="hlead">{lead}</p>
   {('<div class="pkop-knoppen">' + knoppen + '</div>') if knoppen else ''}
@@ -698,7 +698,7 @@ def rage(slug, s):
     faq = "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen)
     andere = "".join('<a href="/%s">Rage room %s</a>' % (k, v["naam"])
                      for k, v in STEDEN.items() if k != slug)
-    html = kop("Rage room · %s" % s["naam"], s["kleur"], s["titel"], s["lead"],
+    html = kop("", s["kleur"], s["titel"], s["lead"],
                f'<a class="btn" href="{WIDGET}">Reserveer →</a>'
                '<a class="btn knop-zacht" href="/contact/groepen">Met een groep →</a>')
     html += sectie(
