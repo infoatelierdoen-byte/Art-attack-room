@@ -200,6 +200,32 @@ function Inhoud({ html, fotos, galerijen, pagina }) {
     return () => document.removeEventListener("error", terugval, true);
   }, []);
 
+  // Reviews doorbladeren met de pijltjes (op de gsm met de vinger).
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const opruimen = [];
+    root.querySelectorAll(".rc").forEach(rc => {
+      const spoor = rc.querySelector(".rc-spoor");
+      const vorige = rc.querySelector(".rc-vorige");
+      const volgende = rc.querySelector(".rc-volgende");
+      if (!spoor || !vorige || !volgende) return;
+      const stap = () => { const k = spoor.querySelector(".rc-kaart"); return k ? k.getBoundingClientRect().width + 16 : spoor.clientWidth; };
+      const knoppen = () => {
+        vorige.disabled = spoor.scrollLeft <= 2;
+        volgende.disabled = spoor.scrollLeft + spoor.clientWidth >= spoor.scrollWidth - 2;
+      };
+      const terug = () => spoor.scrollBy({ left: -stap(), behavior: "smooth" });
+      const verder = () => spoor.scrollBy({ left: stap(), behavior: "smooth" });
+      vorige.addEventListener("click", terug);
+      volgende.addEventListener("click", verder);
+      spoor.addEventListener("scroll", knoppen, { passive: true });
+      knoppen();
+      opruimen.push(() => { vorige.removeEventListener("click", terug); volgende.removeEventListener("click", verder); spoor.removeEventListener("scroll", knoppen); });
+    });
+    return () => opruimen.forEach(f => f());
+  }, [volledig]);
+
   // Formaat van het vak bovenaan de homepagina volgen als de foto of het
   // filmpje in de bewerkmodus verandert.
   const hero = plaatsen && plaatsen["home.hero"];

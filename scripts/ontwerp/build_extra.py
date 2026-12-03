@@ -723,8 +723,10 @@ def rage(slug, s):
             '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
             '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
             '</div></header><div class="bstrook"></div>')
+    import reviews
+    html += reviews.blok()
     html += sectie(f'<div class="e-tekst vragen">{faq}</div>', "Vragen", "geel",
-                   "Veelgestelde vragen", na_strook=True)
+                   "Veelgestelde vragen")
     faq_tekst = [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
     return {"titel": "Rage room %s met verf | Art Attack Room" % s["naam"],
             "beschrijving": "Rage room %s met verf: action painting in een privéruimte. 90 min, "
