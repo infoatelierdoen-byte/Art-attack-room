@@ -698,7 +698,9 @@ def rage(slug, s):
     faq = "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen)
     andere = "".join('<a href="/%s">Rage room %s</a>' % (k, v["naam"])
                      for k, v in STEDEN.items() if k != slug)
-    html = kop("", s["kleur"], s["titel"], s["lead"],
+    # Optie A (Robin, 3 dec 2026): korte titel, "maar dan met verf" eronder in koraal.
+    hoofd = s["titel"].replace(", maar dan met verf", "")
+    html = kop("", s["kleur"], hoofd + ' <span class="h1-sub">maar dan met verf</span>', s["lead"],
                f'<a class="btn" href="{WIDGET}">Reserveer →</a>'
                '<a class="btn knop-zacht" href="/contact/groepen">Met een groep →</a>')
     html += sectie(
