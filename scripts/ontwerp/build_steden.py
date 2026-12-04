@@ -147,6 +147,25 @@ def bij(stad):
     return OMSCHRIJF.get(stad, "vlakbij " + stad)
 
 
+def duo_pagina(titel, tekst, vragen):
+    """Zelfde opbouw als de rage-roompagina's (Robin, 4 dec 2026): titel en tekst
+    met rechts het filmpje van de homepagina, strook, reviews, kleurlijn, FAQ."""
+    import reviews
+    html = (f'<header class="pkop pkop-duo"><div class="pkop-bg"></div><div class="pkop-in">'
+            f'<div class="pkop-tekst"><h1>{titel}</h1>'
+            + "".join(f'<p class="hlead">{t}</p>' for t in tekst) +
+            f'<div class="pkop-knoppen"><a class="btn boeknu" href="{WIDGET}">Reserveer →</a>'
+            '<a class="btn boeknu" href="/contact/groepen">Met meer dan 7 →</a></div></div>'
+            '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
+            '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
+            '</div></header><div class="bstrook"></div>')
+    html += reviews.blok()
+    html += sectie('<div class="e-tekst vragen">' +
+                   "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen) +
+                   '</div>', None, "geel", "Veelgestelde vragen")
+    return html
+
+
 def pagina(fslug, f, sslug, s):
     kort, waar, vanuit = PLAATS[sslug]
     stad = s["naam"]
@@ -157,6 +176,23 @@ def pagina(fslug, f, sslug, s):
     andere = "".join('<a href="/%s-%s">%s %s</a>' % (fslug, PLAATS[k][0], f["naam"], v["naam"])
                      for k, v in STEDEN.items() if k != sslug)
     titel = vul(f["titel"])
+    if fslug == "action-painting":
+        titel = "Action painting&nbsp;/ splatter painting %s" % s["vraag"]
+        tekst = [
+         "Bij action painting schilder je met je hele lijf: je gooit, spat en druppelt verf op het doek, "
+         "net zoals bij splatter painting. Je krijgt een overall aan, wij leggen de technieken uit en daarna "
+         "is de privéruimte helemaal voor jullie. Geen ervaring nodig, en je neemt je kunstwerk mee naar huis.",
+         s.get("tekst2") or ("Ons atelier ligt in Erpe-Mere, %s. Ideaal voor een date die eens iets anders "
+                              "is, een vriendenuitje, een vrijgezellenfeest of een teambuilding met collega's "
+                              "uit %s en omstreken." % (waar, stad)),
+        ]
+        return {"titel": "Action & splatter painting %s | Art Attack Room" % stad,
+                "beschrijving": kort_af("Action painting en splatter painting %s: verf gooien in een "
+                                        "privéruimte in Erpe-Mere, vanaf €52 p.p. Geen ervaring nodig."
+                                        % s["vraag"]),
+                "kort": "Action painting %s" % stad,
+                "faq": [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen],
+                "html": duo_pagina(titel, tekst, vragen)}
     html = kop("%s · %s" % (f["naam"], stad), f["kleur"], titel, vul(f["lead"]),
                f'<a class="btn" href="{f["boek"]}">Reserveer →</a>'
                f'<a class="btn knop-zacht" href="{f["formule"]}">Meer over {f["naam"]} →</a>')
