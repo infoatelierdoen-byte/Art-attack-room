@@ -679,30 +679,34 @@ STEDEN = {
 
 
 def rage(slug, s):
+    # FAQ rage-roompagina's, tekst van Robin (4 dec 2026).
+    prijzen = [("2 personen", "€60"), ("3 personen", "€58"), ("4 personen", "€55"), ("5 personen", "€53"),
+               ("6 personen of meer", "€52")]
+    tabel = ('<table class="prijstabel"><thead><tr><th>Aantal personen</th><th>Prijs per persoon</th></tr>'
+             '</thead><tbody>' + "".join('<tr><td>%s</td><td>%s</td></tr>' % r for r in prijzen) +
+             '</tbody></table>')
     vragen = [
-     ("Wat kost een rage room met verf?",
-      "Een private Art Attack Room kost €60 per persoon met twee, €58 met drie, €55 met vier en "
-      "€53 met vijf. Vanaf zes personen betaal je €52 per persoon. Met meer dan zeven personen vraag je "
-      'een voorstel aan via het <a href="/contact/groepen">groepsformulier</a>.'),
+     ("Hoeveel kost een private Art Attack Room?", tabel),
      ("Hoe lang duurt het?",
       "Een sessie duurt 90 minuten, uitleg inbegrepen."),
      ("Moet ik kunnen schilderen?",
-      "Nee. Er is geen ervaring nodig: wij leggen de technieken uit en begeleiden jullie. Het gaat "
-      "om loslaten en plezier maken, niet om perfect schilderen."),
+      "Nee, helemaal niet! Iedereen die zich wil uitleven of eens zijn creativiteit wil loslaten, is "
+      "hier aan het juiste adres."),
      ("Wat moet ik aandoen?",
-      "Je krijgt beschermende kledij, maar draag comfortabele kleding die vuil mag worden. "
-      "We hebben airco."),
-     ("Wat is inbegrepen?",
-      "Een privéruimte, verf en tools, beschermende kledij, uitleg en begeleiding, een canvas en "
-      "een doos om je schilderij mee naar huis te nemen. Bij elke sessie gaat een donatie naar het "
-      "Dierenasiel van Gent en Warriors Against Cancer."),
+      "Je wordt van kop tot teen beschermd. Maar we raden toch comfortabele kledij aan die al eens een "
+      "spatje mag vangen."),
+     ("Hoe nemen we ons werk mee naar huis?",
+      "Canvassen tot 120x60 cm kunnen in een doos. Is je canvas groter? Dan kan je het bij ons laten "
+      "drogen en later ophalen."),
      ("Kan ik annuleren?",
-      'Een online boeking kan je kosteloos annuleren tot 72 uur vooraf. Daarna kan het nog '
-      'ingewisseld worden voor een cadeaubon tot de dag vóór je reservatie. Alles staat in de '
-      '<a href="/algemene-voorwaarden">algemene voorwaarden</a>.'),
-     ("Hoe geraak ik er vanuit %s?" % s["naam"], s["route"]),
+      "Annuleren kan kosteloos tot 72 uur voor aanvang van de activiteit. Van 72 tot 24 uur op voorhand "
+      "kan je de boeking omzetten naar een cadeaubon. Minder dan 24 uur voor de activiteit is er geen "
+      "restitutie mogelijk."),
+     ("Kunnen we daar parkeren?",
+      "Er is gratis parking langs de kant van de baan."),
     ]
-    faq = "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen)
+    faq = "".join('<details><summary>%s</summary>%s</details>'
+                  % (v, a if a.startswith("<table") else "<p>%s</p>" % a) for v, a in vragen)
     # Indeling Robin (3 dec 2026): vraag als titel, tekst met links het filmpje van
     # de homepagina, dan de kleurrijke strook en de veelgestelde vragen. Meer niet.
     import build_steden
@@ -727,7 +731,8 @@ def rage(slug, s):
     html += reviews.blok()
     html += sectie(f'<div class="e-tekst vragen">{faq}</div>', None, "geel",
                    "Veelgestelde vragen")
-    faq_tekst = [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
+    faq_tekst = [(v, "Prijs per persoon: " + ", ".join("%s %s" % r for r in prijzen) + "."
+                  if a.startswith("<table") else re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
     return {"titel": "Rage room %s met verf | Art Attack Room" % s["naam"],
             "beschrijving": "Rage room %s met verf: action painting in een privéruimte. 90 min, "
                             "vanaf €52 p.p. Voor dates, vrijgezellen en teams." % s["naam"],
