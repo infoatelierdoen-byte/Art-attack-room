@@ -211,6 +211,41 @@ function Inhoud({ html, fotos, galerijen, pagina }) {
     return () => waarnemer.disconnect();
   }, [volledig]);
 
+  // Formule-overzicht op de homepagina: hoofdformule aanklikken klapt de varianten
+  // open op dezelfde plek, zonder de pagina te verlaten (5 dec 2026).
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const opruimen = [];
+    root.querySelectorAll(".fk").forEach(fk => {
+      const kies = sleutel => {
+        fk.querySelectorAll(".fk-hoofd").forEach(h => {
+          const aan = h.dataset.fk === sleutel;
+          h.classList.toggle("actief", aan);
+          h.setAttribute("aria-expanded", aan ? "true" : "false");
+        });
+        fk.querySelectorAll(".fk-paneel").forEach(p => {
+          const aan = p.dataset.fk === sleutel;
+          p.hidden = !aan;
+          if (aan) { p.classList.remove("fk-in"); void p.offsetWidth; p.classList.add("fk-in"); }
+        });
+      };
+      const klik = e => {
+        if (e.target.closest(".foto-knoppen, .foto-bewerk, button, input, a")) return;
+        const h = e.target.closest(".fk-hoofd");
+        if (h && fk.contains(h)) kies(h.dataset.fk);
+      };
+      const toets = e => {
+        const h = e.target.closest(".fk-hoofd");
+        if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); kies(h.dataset.fk); }
+      };
+      fk.addEventListener("click", klik);
+      fk.addEventListener("keydown", toets);
+      opruimen.push(() => { fk.removeEventListener("click", klik); fk.removeEventListener("keydown", toets); });
+    });
+    return () => opruimen.forEach(f => f());
+  }, [volledig]);
+
   // Reviews doorbladeren met de pijltjes (op de gsm met de vinger).
   useEffect(() => {
     const root = ref.current;

@@ -32,6 +32,7 @@ import build_sub as bs  # noqa: E402
 import build_extra as be  # noqa: E402
 import build_faq as bq  # noqa: E402
 import build_steden as bst  # noqa: E402
+import formulekeuze  # noqa: E402
 import unicodedata  # noqa: E402
 from formules_data import FORMULES  # noqa: E402
 
@@ -439,6 +440,15 @@ def main():
     # Adres, gestructureerde gegevens en de controle op lengtes.
     paginas["home"].update(pad="/", jsonld=[BEDRIJF])
     paginas["home"]["html"] = segmenten(paginas["home"]["html"])
+    # Formule-overzicht: vijf hoofdformules die op de homepagina openklappen (5 dec 2026).
+    h = paginas["home"]["html"]
+    a = h.index('id="formules"')
+    b = h.index('<div class="grid mid">', a)
+    e = h.index("</div></section>", b)
+    h = h[:b] + formulekeuze.html() + "\n" + h[e:]
+    h = h.replace("<p>Elke formule krijgt een eigen foto. Hieronder zie je waar die komt en welk formaat ze moet hebben.</p>",
+                  "<p>Kies een formule en ontdek wat bij jullie past.</p>", 1)
+    paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
     for slug, p in paginas["formule"].items():
