@@ -687,6 +687,10 @@ def rage(slug, s):
              '</tbody></table>')
     vragen = [
      ("Hoeveel kost een private Art Attack Room?", tabel),
+     ("Heb je liever een ander formaat?",
+      "We hebben ter plaatse een aanbod van allerlei canvassen, waaronder 50x60, 60x80, 60x120, 100x100 "
+      "en 160x100 cm. Wil je nog groter of een specifiek formaat? Dan vraag je dit gewoon aan via een "
+      '<a href="mailto:artattackroom@gmail.com">mailtje</a>.'),
      ("Hoe lang duurt het?",
       "Een sessie duurt 90 minuten, uitleg inbegrepen."),
      ("Moet ik kunnen schilderen?",
