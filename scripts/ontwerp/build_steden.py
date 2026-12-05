@@ -148,6 +148,30 @@ def bij(stad):
     return OMSCHRIJF.get(stad, "vlakbij " + stad)
 
 
+# FAQ Fluid Art-pagina's (Robin, 5 dec 2026).
+FLUID_VRAGEN = [
+ ("Wat kost de fluid art workshop?",
+  "€60 per persoon, alles inbegrepen. Er is ook een drankje naar keuze inbegrepen."),
+ ("Wanneer gaat de workshop door?",
+  'Op vaste dinsdagavonden om 19 uur. De volgende data vind je op de pagina '
+  '<a href="/formules/fluid-art">Fluid Art</a>.'),
+ ("Wat moet ik al kunnen om dit te kunnen doen?",
+  "Helemaal niets! Een van de leukste dingen aan fluid art is dat je zonder voorkennis of techniek "
+  "toch een prachtig resultaat kunt bekomen."),
+ ("Wat moet ik aandoen?",
+  "Je krijgt een schort, maar we raden toch kledij aan die al eens een spatje mag vangen."),
+ ("Hoe nemen we ons werk mee naar huis?",
+  "Je canvas neem je mee in een doos, of je laat het nog even bij ons drogen."),
+ ("Kan fluid art enkel op dinsdag?",
+  "Nee, voor teambuildings of groepen vanaf 10 personen kunnen we dit ook op een ander tijdstip "
+  'plannen. Vraag het aan via het <a href="/contact/groepen">groepsformulier</a>.'),
+ ("Kan deze workshop ook op verplaatsing worden georganiseerd?",
+  "Dat kan zeker! Ook vanaf 10 personen maken we dit mogelijk over heel Vlaanderen!"),
+ ("Kunnen we daar parkeren?",
+  "Er is gratis parking langs de kant van de baan."),
+]
+
+
 def duo_pagina(titel, tekst, vragen):
     """Zelfde opbouw als de rage-roompagina's (Robin, 4 dec 2026): titel en tekst
     met rechts het filmpje van de homepagina, strook, reviews, kleurlijn, FAQ."""
@@ -172,6 +196,8 @@ def pagina(fslug, f, sslug, s):
     vul = lambda t: t.format(stad=stad, bij=bij(stad), waar=waar, vanuit=vanuit)
     intro = [vul(t) for t in f["intro"]] + ([EIGEN[sslug]] if sslug in EIGEN else [])
     vragen = f["vragen"] + ALGEMEEN + [("Hoe geraak ik er %s?" % vanuit, s["route"])]
+    if fslug == "fluid-art":
+        vragen = FLUID_VRAGEN
     if fslug in ("action-painting", "blacklight"):
         # Zelfde FAQ als de rage-roompagina's (Robin, 5 dec 2026).
         vragen = art_attack_vragen()
