@@ -678,7 +678,8 @@ STEDEN = {
 }
 
 
-def rage(slug, s):
+def art_attack_vragen():
+    """FAQ voor de rage-room-, Action Painting- en Blacklight-pagina's (Robin, 4-5 dec 2026)."""
     # FAQ rage-roompagina's, tekst van Robin (4 dec 2026).
     prijzen = [("2 personen", "€60"), ("3 personen", "€58"), ("4 personen", "€55"), ("5 personen", "€53"),
                ("6 personen of meer", "€52")]
@@ -709,8 +710,26 @@ def rage(slug, s):
      ("Kunnen we daar parkeren?",
       "Er is gratis parking langs de kant van de baan."),
     ]
-    faq = "".join('<details><summary>%s</summary>%s</details>'
-                  % (v, a if a.startswith("<table") else "<p>%s</p>" % a) for v, a in vragen)
+    return vragen
+
+
+PRIJZEN_PP = [("2 personen", "€60"), ("3 personen", "€58"), ("4 personen", "€55"), ("5 personen", "€53"),
+              ("6 personen of meer", "€52")]
+
+
+def faq_html(vragen):
+    return "".join('<details><summary>%s</summary>%s</details>'
+                   % (v, a if a.startswith("<table") else "<p>%s</p>" % a) for v, a in vragen)
+
+
+def faq_tekst_(vragen):
+    return [(v, "Prijs per persoon: " + ", ".join("%s %s" % r for r in PRIJZEN_PP) + "."
+             if a.startswith("<table") else re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
+
+
+def rage(slug, s):
+    vragen = art_attack_vragen()
+    faq = faq_html(vragen)
     # Indeling Robin (3 dec 2026): vraag als titel, tekst met links het filmpje van
     # de homepagina, dan de kleurrijke strook en de veelgestelde vragen. Meer niet.
     import build_steden
@@ -735,8 +754,7 @@ def rage(slug, s):
     html += reviews.blok()
     html += sectie(f'<div class="e-tekst vragen">{faq}</div>', None, "geel",
                    "Veelgestelde vragen")
-    faq_tekst = [(v, "Prijs per persoon: " + ", ".join("%s %s" % r for r in prijzen) + "."
-                  if a.startswith("<table") else re.sub(r"<[^>]+>", "", a)) for v, a in vragen]
+    faq_tekst = faq_tekst_(vragen)
     return {"titel": "Rage room %s met verf | Art Attack Room" % s["naam"],
             "beschrijving": "Rage room %s met verf: action painting in een privéruimte. 90 min, "
                             "vanaf €52 p.p. Voor dates, vrijgezellen en teams." % s["naam"],

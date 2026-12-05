@@ -10,7 +10,8 @@ eigen inleiding per stad en per formule, de route vanuit die stad en links naar
 de andere steden. CONCEPT — door Robin na te lezen.
 """
 import re
-from build_extra import kop, sectie, lst, para, shot, STEDEN, WIDGET, ADRES
+from build_extra import (kop, sectie, lst, para, shot, STEDEN, WIDGET, ADRES,
+                         art_attack_vragen, faq_html, faq_tekst_)
 
 # Per stad: korte naam voor in de URL, en een zin over waar ze vandaan komen.
 PLAATS = {
@@ -160,9 +161,8 @@ def duo_pagina(titel, tekst, vragen):
             '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
             '</div></header><div class="bstrook"></div>')
     html += reviews.blok()
-    html += sectie('<div class="e-tekst vragen">' +
-                   "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen) +
-                   '</div>', None, "geel", "Veelgestelde vragen")
+    html += sectie('<div class="e-tekst vragen">' + faq_html(vragen) + '</div>',
+                   None, "geel", "Veelgestelde vragen")
     return html
 
 
@@ -172,6 +172,9 @@ def pagina(fslug, f, sslug, s):
     vul = lambda t: t.format(stad=stad, bij=bij(stad), waar=waar, vanuit=vanuit)
     intro = [vul(t) for t in f["intro"]] + ([EIGEN[sslug]] if sslug in EIGEN else [])
     vragen = f["vragen"] + ALGEMEEN + [("Hoe geraak ik er %s?" % vanuit, s["route"])]
+    if fslug in ("action-painting", "blacklight"):
+        # Zelfde FAQ als de rage-roompagina's (Robin, 5 dec 2026).
+        vragen = art_attack_vragen()
     feiten = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % x for x in f["feiten"])
     andere = "".join('<a href="/%s-%s">%s %s</a>' % (fslug, PLAATS[k][0], f["naam"], v["naam"])
                      for k, v in STEDEN.items() if k != sslug)
@@ -191,7 +194,7 @@ def pagina(fslug, f, sslug, s):
                                         "privéruimte in Erpe-Mere, vanaf €52 p.p. Geen ervaring nodig."
                                         % s["vraag"]),
                 "kort": "Action painting %s" % stad,
-                "faq": [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen],
+                "faq": faq_tekst_(vragen),
                 "html": duo_pagina(titel, tekst, vragen)}
     html = kop("%s · %s" % (f["naam"], stad), f["kleur"], titel, vul(f["lead"]),
                f'<a class="btn" href="{f["boek"]}">Reserveer →</a>'
@@ -205,8 +208,7 @@ def pagina(fslug, f, sslug, s):
                                      "Standaard in het Nederlands, Engels op aanvraag", s["route"]]) +
                    lst("Prijs", ["%s: %s" % p for p in f["prijzen"]]) + '</div>')
     html += op_locatie_blok()
-    html += sectie('<div class="e-tekst vragen">' +
-                   "".join('<details><summary>%s</summary><p>%s</p></details>' % v for v in vragen) +
+    html += sectie('<div class="e-tekst vragen">' + faq_html(vragen) +
                    f'</div><div class="pkop-knoppen" style="justify-content:center"><a class="btn knop-zacht" '
                    f'href="{f["faq"]}">Alle vragen over {f["naam"]} →</a></div>',
                    "Vragen", "geel", "Veelgestelde vragen")
@@ -220,7 +222,7 @@ def pagina(fslug, f, sslug, s):
             "beschrijving": kort_af("%s: Art Attack Room in Erpe-Mere. %s Geen ervaring nodig."
                                     % (titel, f["kern"])),
             "kort": titel,
-            "faq": [(v, re.sub(r"<[^>]+>", "", a)) for v, a in vragen],
+            "faq": faq_tekst_(vragen),
             "html": html}
 
 
