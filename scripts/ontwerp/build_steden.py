@@ -172,15 +172,17 @@ FLUID_VRAGEN = [
 ]
 
 
-def duo_pagina(titel, tekst, vragen):
+def duo_pagina(titel, tekst, vragen, knoppen=None):
     """Zelfde opbouw als de rage-roompagina's (Robin, 4 dec 2026): titel en tekst
     met rechts het filmpje van de homepagina, strook, reviews, kleurlijn, FAQ."""
     import reviews
     html = (f'<header class="pkop pkop-duo"><div class="pkop-bg"></div><div class="pkop-in">'
             f'<div class="pkop-tekst"><h1>{titel}</h1>'
             + "".join(f'<p class="hlead">{t}</p>' for t in tekst) +
-            f'<div class="pkop-knoppen"><a class="btn boeknu" href="{WIDGET}">Reserveer →</a>'
-            '<a class="btn boeknu" href="/contact/groepen">Met meer dan 7 →</a></div></div>'
+            '<div class="pkop-knoppen">' + "".join(
+                '<a class="btn boeknu" href="%s">%s</a>' % k
+                for k in (knoppen or [(WIDGET, "Reserveer →"), ("/contact/groepen", "Met meer dan 7 →")]))
+            + '</div></div>'
             '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
             '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
             '</div></header><div class="bstrook"></div>')
@@ -205,6 +207,32 @@ def pagina(fslug, f, sslug, s):
     andere = "".join('<a href="/%s-%s">%s %s</a>' % (fslug, PLAATS[k][0], f["naam"], v["naam"])
                      for k, v in STEDEN.items() if k != sslug)
     titel = vul(f["titel"])
+    tweede = s.get("tekst2") or ("Ons atelier ligt in Erpe-Mere, %s. Ideaal voor een date die eens iets "
+                                  "anders is, een vriendenuitje, een vrijgezellenfeest of een teambuilding "
+                                  "met collega's uit %s en omstreken." % (waar, stad))
+    if fslug in ("fluid-art", "blacklight"):
+        # Zelfde opbouw als de rage-roompagina's (Robin, 5 dec 2026).
+        if fslug == "fluid-art":
+            titel = "Fluid art workshop %s" % s["vraag"]
+            eerste = ("Bij fluid art giet je vloeibare verf op het doek en laat je de kleuren hun eigen weg "
+                      "zoeken. Zonder voorkennis of techniek krijg je toch een prachtig resultaat, en elk werk "
+                      "is uniek. De workshop gaat door op vaste dinsdagavonden om 19 uur, met een drankje naar "
+                      "keuze inbegrepen.")
+            knoppen = [("/formules/fluid-art", "Reserveer →"), ("/contact/groepen", "Met een groep vanaf 10 →")]
+            zoek = "Fluid art workshop %s" % stad
+        else:
+            titel = "Blacklight painting %s" % s["vraag"]
+            eerste = ("Bij blacklight painting schilder je met fluoverf onder blacklights. De kleuren lichten op, "
+                      "lijnen komen tot leven en je kunstwerk krijgt een magisch effect. Ook in daglicht is het "
+                      "mooi. Perfect als date of met een klein groepje, met een drankje inbegrepen.")
+            knoppen = [("/formules/blacklight-edition", "Reserveer →"), ("/contact/groepen", "Met meer dan 7 →")]
+            zoek = "Blacklight painting %s" % stad
+        return {"titel": "%s | Art Attack Room" % zoek,
+                "beschrijving": kort_af("%s: Art Attack Room in Erpe-Mere. %s Geen ervaring nodig."
+                                        % (titel, f["kern"])),
+                "kort": zoek,
+                "faq": faq_tekst_(vragen),
+                "html": duo_pagina(titel, [eerste, tweede], vragen, knoppen)}
     if fslug == "action-painting":
         titel = "Action painting&nbsp;/ splatter painting %s" % s["vraag"]
         tekst = [
