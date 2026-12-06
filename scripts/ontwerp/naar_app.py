@@ -285,7 +285,8 @@ def segmenten(html):
         tag = m.group(0)
         i = teller[0]
         teller[0] += 1
-        if i % 2 == 0 or 'class="team"' in tag:
+        # Omgedraaid (Robin, 6 dec 2026): eerste segment donkergrijs, formules zwart, enzovoort.
+        if i % 2 == 1 or 'class="team"' in tag:
             return tag
         if 'class="' in tag:
             return tag.replace('class="', 'class="seg-grijs ', 1)
