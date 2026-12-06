@@ -449,13 +449,6 @@ def main():
     h = h[:b] + formulekeuze.html() + "\n" + h[e:]
     h = h.replace("<p>Elke formule krijgt een eigen foto. Hieronder zie je waar die komt en welk formaat ze moet hebben.</p>",
                   "<p>Kies een formule en ontdek wat bij jullie past.</p>", 1)
-    # Bovenkant richting A (Robin, 6 dec 2026): filmpje over de hele breedte, titel
-    # en knop erover; de rij "Geschikt voor" verdwijnt.
-    h = h.replace('<header class="hero">', '<header class="hero hero-vol">', 1)
-    h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
-    h = h.replace('<p class="hlead">Laat je volledig gaan en beleef het plezier van onbezonnen creativiteit.</p>',
-                  '<p class="hlead">Laat je volledig gaan en beleef het plezier van onbezonnen creativiteit. '
-                  'Gooi, spat en druppel, en neem je kunstwerk mee naar huis.</p>', 1)
     paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
