@@ -449,6 +449,10 @@ def main():
     h = h[:b] + formulekeuze.html() + "\n" + h[e:]
     h = h.replace("<p>Elke formule krijgt een eigen foto. Hieronder zie je waar die komt en welk formaat ze moet hebben.</p>",
                   "<p>Kies een formule en ontdek wat bij jullie past.</p>", 1)
+    # Startscherm rustiger (Robin, 6 dec 2026): bovenregel en "Geschikt voor" weg.
+    h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
+                  '<h1>', 1)
+    h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
     paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
