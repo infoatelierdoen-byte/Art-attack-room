@@ -161,6 +161,7 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
   const [erboven, setErboven] = useState(false);
   const kiezer = useRef(null);
   const beeldRef = useRef(null);
+  const videoKiezer = useRef(null);
   const fx = uitsnede ? uitsnede.fx : fx0, fy = uitsnede ? uitsnede.fy : fy0, zoom = uitsnede ? uitsnede.zoom : z0;
 
   if (!bewerk) {
@@ -190,6 +191,43 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
     });
   }
 
+  // Filmpje rechtstreeks van de browser naar Vercel Blob (zie
+  // pages/api/admin/video-upload.js), daarna het adres bewaren. Terug toegevoegd
+  // naast Vimeo (Robin, 6 dec 2026) om te kunnen testen.
+  function nieuwFilmpje(bestand) {
+    if (!bestand) return;
+    doe("Filmpje opladen…", async () => {
+      if (!/^video\/(mp4|webm|quicktime)$/.test(bestand.type)) throw new Error("Kies een MP4-, WebM- of MOV-filmpje.");
+      if (bestand.size > 200 * 1024 * 1024) throw new Error("Dit filmpje is groter dan 200 MB. Exporteer het eerst kleiner (bv. 1080p).");
+      const maat = await new Promise(ok => {
+        const v = document.createElement("video");
+        v.preload = "metadata";
+        v.onloadedmetadata = () => { ok({ breedte: v.videoWidth, hoogte: v.videoHeight }); URL.revokeObjectURL(v.src); };
+        v.onerror = () => ok({ breedte: null, hoogte: null });
+        v.src = URL.createObjectURL(bestand);
+      });
+      const { upload, uploadPresigned } = await import("@vercel/blob/client");
+      const me = await fetch("/api/auth/me", { cache: "no-store" }).then(r => r.json()).catch(() => ({}));
+      const laadOp = me.filmopslag === "oidc" ? uploadPresigned : upload;
+      const naam = "video/" + (bestand.name || "filmpje.mp4").toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-+/, "").slice(-60);
+      let blob;
+      try {
+        blob = await laadOp(naam, bestand, {
+          access: "public",
+          handleUploadUrl: "/api/admin/video-upload",
+          multipart: bestand.size > 8 * 1024 * 1024,
+          onUploadProgress: p => setBezig(`Filmpje opladen… ${Math.round(p.percentage)}%`)
+        });
+      } catch (e) {
+        console.error("[filmpje]", e);
+        throw new Error(/nog geen opslag/i.test(e.message || "")
+          ? "Er is nog geen opslag voor filmpjes ingesteld in Vercel (Storage › Blob). Vraag het even na."
+          : `Opladen van het filmpje mislukt: ${e.message || e}`);
+      }
+      await actie({ actie: "video", plaats, url: blob.url, ...maat });
+    });
+  }
+
   // Filmpje via Vimeo (advies bureau, dec 2026): de link plakken volstaat.
   function vimeoLink() {
     const link = window.prompt("Plak de link van het filmpje op Vimeo (bv. https://vimeo.com/123456789):", "");
@@ -215,9 +253,10 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
     // Een filmpje dat op het vak bovenaan de homepagina gesleept wordt, gaat
     // naar de filmopslag (net als met de knop "Filmpje kiezen").
     if (bestand.type && bestand.type.startsWith("video/")) {
+      if (plaats === "home.hero" && eigen) return nieuwFilmpje(bestand);
       setFout(plaats === "home.hero"
-        ? "Zet het filmpje eerst op Vimeo en klik dan op \"Vimeo-link\" om de link te plakken."
-        : "Een filmpje kan enkel bovenaan de homepagina, via een Vimeo-link. Sleep hier een foto naartoe.");
+        ? "Zet eerst een foto in dit vak (die dient als voorbeeldbeeld), en sleep daarna het filmpje erop."
+        : "Een filmpje kan enkel bovenaan de homepagina. Sleep hier een foto naartoe.");
       return;
     }
     nieuwBestand(bestand);
@@ -305,6 +344,9 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
         )}
         <button type="button" onClick={() => doe("Terugzetten…", () => actie({ actie: "terug", plaats }))}>Vorige terugzetten</button>
         {plaats === "home.hero" && eigen && (
+          <button type="button" onClick={() => videoKiezer.current?.click()}>{eigen.video ? "Ander filmpje opladen" : "Filmpje opladen"}</button>
+        )}
+        {plaats === "home.hero" && eigen && (
           <button type="button" onClick={vimeoLink}>{eigen.video ? "Andere Vimeo-link" : "Vimeo-link"}</button>
         )}
         {plaats === "home.hero" && eigen && eigen.video && (
@@ -320,6 +362,10 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
         </div>
       )}
       <input ref={kiezer} type="file" accept="image/*" hidden onChange={e => { nieuwBestand(e.target.files[0]); e.target.value = ""; }} />
+      {plaats === "home.hero" && (
+        <input ref={videoKiezer} type="file" accept="video/mp4,video/webm,video/quicktime" hidden
+          onChange={e => { nieuwFilmpje(e.target.files[0]); e.target.value = ""; }} />
+      )}
 
     </div>
   );
