@@ -453,21 +453,6 @@ def main():
     h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
                   '<h1>', 1)
     h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
-    # Filmpje als doek op een schildersezel, met druppels en spatten (Robin, 8 dec 2026).
-    ezel_svg = ('<svg class="ezel-poten" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
-                '<line class="achter" x1="50" y1="1" x2="50" y2="99"/>'
-                '<line x1="50" y1="0" x2="9" y2="100"/><line x1="50" y1="0" x2="91" y2="100"/>'
-                '<line class="dwars" x1="22" y1="86" x2="78" y2="86"/></svg>')
-    spatten = ('<span class="ezel-druppels" aria-hidden="true"><i style="--k:var(--flamingo);left:14%;--h:42px"></i>'
-               '<i style="--k:var(--turkoois);left:31%;--h:24px"></i><i style="--k:var(--geel);left:58%;--h:34px"></i>'
-               '<i style="--k:var(--violet);left:79%;--h:20px"></i></span>')
-    dots = ('<span class="ezel-spat" aria-hidden="true"><i style="--k:var(--koraal);top:4%;left:2%;--s:14px"></i>'
-            '<i style="--k:var(--geel);top:-2%;right:10%;--s:10px"></i><i style="--k:var(--violet);top:38%;right:-2%;--s:8px"></i>'
-            '<i style="--k:var(--turkoois);bottom:20%;left:-1%;--s:9px"></i><i style="--k:var(--flamingo);bottom:6%;right:24%;--s:6px"></i></span>')
-    h = re.sub(r'(<div class="hero-art shot r32"[^>]*>.*?</div>)',
-               lambda m: ('<div class="ezel">' + ezel_svg + dots + '<span class="ezel-klem" aria-hidden="true"></span>'
-                          + m.group(1) + '<div class="ezel-plank" aria-hidden="true">' + spatten + '</div></div>'),
-               h, count=1, flags=re.S)
     paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
