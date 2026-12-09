@@ -484,6 +484,11 @@ def main():
         # Formulekaarten: "Op aanvraag" als linktekst wordt "Meer info" (Robin, dec 2026).
         p["html"] = re.sub(r'(<a class="st"[^>]*>)Op aanvraag(</a>)', r"\1Meer info\2", p["html"])
         p["html"] = contactlinks(p["html"])
+        # "Book now" heet voortaan "Reserveer", overal in dezelfde knopstijl (Robin, 9 dec 2026).
+        p["html"] = re.sub(r'<a class="btn( koraal)?" href="([^"]+)">Book now →</a>',
+                           lambda m: '<a class="btn%s boeknu" href="%s">Reserveer →</a>' % (m.group(1) or "", m.group(2)),
+                           p["html"])
+        p["html"] = p["html"].replace("Book now →", "Reserveer →")
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"

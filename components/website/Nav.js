@@ -43,7 +43,7 @@ export default function Nav({ huidig }) {
 
   return (
     <nav className="nav"><div className="nav-in">
-      <a className="brand" href={LINKS.home}><img src="/ontwerp/logo.png" alt="Art Attack Room" /></a>
+      <div className="nav-links">
       <a className="lnk" href={LINKS.formules} aria-current={huidig === "formules" ? "page" : undefined}>Formules</a>
       <a className="lnk" href={LINKS.contact} aria-current={huidig === "contact" ? "page" : undefined}>Contact</a>
       <a className="lnk" href={LINKS.cadeaubon} aria-current={huidig === "cadeaubon" ? "page" : undefined}>Cadeaubonnen</a>
@@ -73,7 +73,10 @@ export default function Nav({ huidig }) {
           ))}
         </div>
       </div>
-      <a className="cta" href={LINKS.boeken} aria-current={huidig === "boeken" ? "page" : undefined}>Book now →</a>
+      </div>
+      {/* Logo in het midden, menu links, Reserveer rechts (Robin, 9 dec 2026). */}
+      <a className="brand" href={LINKS.home}><img src="/ontwerp/logo.png" alt="Art Attack Room" /></a>
+      <a className="cta" href={LINKS.boeken} aria-current={huidig === "boeken" ? "page" : undefined}>Reserveer →</a>
     </div></nav>
   );
 }
