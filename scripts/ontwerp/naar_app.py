@@ -463,6 +463,19 @@ def main():
     h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
                   '<h1>', 1)
     h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
+    # Segment "Waar staan we voor?" tussen het filmpje en de formules, voorstel B:
+    # foto tot tegen de linkerrand, tekst rechts (Robin, 9 dec 2026).
+    waarvoor = ('<section class="seg-grijs waarvoor" id="waar-staan-we-voor"><div class="wv-in">'
+                '<div class="shot wv-foto" data-foto="home.waarvoor" data-label="Waar staan we voor · liggend of staand '
+                '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room">'
+                '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
+                '<div class="wv-tekst"><div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+                '<h2>Waar staan we voor?</h2>'
+                '<p>Bij Art Attack Room is het belangrijk dat we onze creativiteit kunnen overdragen aan onze '
+                'bezoekers. We willen een toeverlaat bieden om je kunstzinnigheid te ontdekken en verder uit te '
+                'bouwen. We proberen dit op een zo breed mogelijke manier waar er plaats is voor iedereen.</p>'
+                '</div></div></section>\n\n')
+    h = h.replace('<section id="formules"', waarvoor + '<section id="formules"', 1)
     # Geen kleine bovenregels ("02 — Het aanbod" enz.) boven de segmenten (Robin, 9 dec 2026).
     h = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>(?:<i class="drip"></i>)?(?:<span class="sno">[^<]*</span>)?[^<]*</span>',
                "", h)
