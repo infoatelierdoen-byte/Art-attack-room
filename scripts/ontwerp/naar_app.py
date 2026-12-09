@@ -463,6 +463,10 @@ def main():
     h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
                   '<h1>', 1)
     h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
+    # Geen kleine bovenregels ("02 — Het aanbod" enz.) boven de segmenten (Robin, 9 dec 2026).
+    h = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>(?:<i class="drip"></i>)?(?:<span class="sno">[^<]*</span>)?[^<]*</span>',
+               "", h)
+    h = h.replace('<h2 style="margin-top:10px">', "<h2>")
     paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
