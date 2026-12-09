@@ -27,8 +27,9 @@ KLEDING = ("Wat trek ik best aan?",
 TAAL = ("In welke taal is de workshop?",
         "Standaard in het Nederlands. Op aanvraag geven we de workshop in het Engels.")
 ANNULEREN = ("Kan ik annuleren of verzetten?",
-             "Een online boeking kan je kosteloos annuleren tot 72 uur vooraf. Daarna kan ze nog ingewisseld "
-             f"worden voor een cadeaubon tot de dag vóór je reservatie. Alles staat in de {VOORWAARDEN}.")
+             "Annuleren kan kosteloos tot 72 uur voor aanvang van de activiteit. Van 72 tot 24 uur op voorhand "
+             "kan je de boeking omzetten naar een cadeaubon. Minder dan 24 uur voor de activiteit is er geen "
+             "restitutie mogelijk.")
 MEENEMEN = ("Mag ik mijn schilderij meenemen?",
             "Ja, je neemt je kunstwerk mee naar huis in een doos. Koos je voor een groot canvas? Dan kan je "
             "het later ophalen (leg een deken in de koffer), of we leveren het aan huis tegen een meerprijs.")
@@ -269,3 +270,48 @@ def paginas():
     for slug, f in FAQ.items():
         uit["faq-" + slug] = formule_faq(slug, f)
     return uit
+
+
+# Veelgestelde vragen onderaan de homepagina, in de plaats van "Alles op een
+# rijtje" (Robin, 9 dec 2026). Zelfde gegevens als dat blok, met Robins eigen
+# antwoorden waar hij die gaf (rage-roompagina's, 4 dec 2026).
+def home_vragen():
+    from build_extra import art_attack_vragen
+    robin = dict(art_attack_vragen())
+    return [
+     ("Waar is Art Attack Room?",
+      'Oudenaardsesteenweg 701, 9420 Erpe-Mere, op 15 minuten van Gent. '
+      '<a href="https://www.google.com/maps/search/?api=1&amp;query=Art+Attack+Room+Oudenaardsesteenweg+701+9420+Erpe-Mere" '
+      'target="_blank" rel="noopener">Open in Google Maps</a>.'),
+     ("Kunnen we daar parkeren?", robin["Kunnen we daar parkeren?"]),
+     ("Wanneer zijn jullie open?",
+      "Enkel op reservatie. Meestal zijn we open op woensdag van 14:00 tot 20:30, donderdag van 13:30 tot "
+      "20:00, vrijdag van 14:00 tot 18:00 en zaterdag en zondag van 11:00 tot 18:00."),
+     ("Met hoeveel personen kunnen we komen?",
+      f'Van 2 tot 50 personen. Een private Art Attack Room boek je <a href="{BOEKEN}">online</a>. Met een '
+      f"grotere groep, voor een teambuilding of een workshop op locatie vraag je een voorstel aan via het "
+      f"contactformulier."),
+     ("Hoeveel kost een private Art Attack Room?", robin["Hoeveel kost een private Art Attack Room?"]),
+     ("Hoe lang duurt een workshop?", "90 minuten quality time, uitleg inbegrepen."),
+     ("Wat is inbegrepen?",
+      "Een privéruimte voor jullie alleen, 22 kleuren en een brede waaier aan leuke tools om mee te "
+      "experimenteren, beschermende kledij en schoenbeschermers, uitleg en begeleiding, en een doos om je "
+      "schilderij mee naar huis te nemen. De opkuis is voor ons!"),
+     ("Moet ik kunnen schilderen?", robin["Moet ik kunnen schilderen?"]),
+     ("Wat moet ik aandoen?", robin["Wat moet ik aandoen?"]),
+     ("Vanaf welke leeftijd?", "Er is geen minimumleeftijd, maar we raden 5 jaar aan."),
+     BAR,
+     ("Kan ik annuleren?", robin["Kan ik annuleren?"]),
+     ("Kan ik een workshop cadeau geven?", CADEAU[1]),
+    ]
+
+
+def home_blok():
+    from build_extra import faq_html
+    return ('<section id="veelgestelde-vragen"><div class="wrap"><div class="shead mid"><div>'
+            '<h2>Veelgestelde vragen</h2></div></div>'
+            '<div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+            f'<div class="e-tekst vragen">{faq_html(home_vragen())}</div>'
+            '<div style="display:flex;justify-content:center;margin-top:40px">'
+            '<a class="btn boeknu" href="/faq">Alle vragen →</a></div>'
+            '</div></section>\n')

@@ -286,7 +286,8 @@ def segmenten(html):
         i = teller[0]
         teller[0] += 1
         # Omgedraaid (Robin, 6 dec 2026): eerste segment donkergrijs, formules zwart, enzovoort.
-        if i % 2 == 1 or 'class="team"' in tag:
+        # Zonder "Alles op een rijtje" (9 dec 2026) begint het met de formules in het zwart.
+        if i % 2 == 0 or 'class="team"' in tag:
             return tag
         if 'class="' in tag:
             return tag.replace('class="', 'class="seg-grijs ', 1)
@@ -342,6 +343,13 @@ def home():
     body = body.replace('<section id="contact" class="nastrook"><div class="wrap">',
                         '<section id="contact" class="nastrook"><div class="wrap">'
                         '<h2 class="sr-only">Contact</h2>', 1)
+    # "Alles op een rijtje" wordt een FAQ onderaan de pagina (Robin, 9 dec 2026).
+    a = body.index('<section class="seg-grijs" id="praktisch">') if '<section class="seg-grijs" id="praktisch">' in body \
+        else body.index('<section id="praktisch"')
+    body = body[:a] + body[body.index("</section>", a) + len("</section>"):]
+    c = body.index('<section id="contact"')
+    c = body.rfind('<div class="bstrook', 0, c) if body.rfind('<div class="bstrook', 0, c) > body.rfind("</section>", 0, c) else c
+    body = body[:c] + bq.home_blok() + body[c:]
     body, n = fotovakken(body, plaats)
     assert n == 13, "verwacht 13 fotovakken op de homepagina, gevonden: %d" % n
     return {
@@ -349,7 +357,9 @@ def home():
         "beschrijving": "Gooi, spat en druppel verf in een privéruimte bij Gent: action painting, "
                         "blacklight en fluid art voor duo's, groepen, vrijgezellen en teambuilding.",
         "html": body.strip(),
-        "css": "",
+        # Opmaak van de vragenlijst (dezelfde als op /faq en de rage-roompagina's).
+        "css": "\n".join(r.strip() + "}" for r in be.EXTRA.split("}")
+                          if r.strip().startswith((".vragen", ".e-tekst")) and "{" in r),
     }
 
 
@@ -439,7 +449,7 @@ def main():
     }
 
     # Adres, gestructureerde gegevens en de controle op lengtes.
-    paginas["home"].update(pad="/", jsonld=[BEDRIJF])
+    paginas["home"].update(pad="/", jsonld=[BEDRIJF, faq_gegevens(be.faq_tekst_(bq.home_vragen()))])
     paginas["home"]["html"] = segmenten(paginas["home"]["html"])
     # Formule-overzicht: vijf hoofdformules die op de homepagina openklappen (5 dec 2026).
     h = paginas["home"]["html"]
