@@ -44,9 +44,9 @@ export default function Nav({ huidig }) {
   return (
     <nav className="nav"><div className="nav-in">
       <div className="nav-links">
-      <a className="lnk" href={LINKS.formules} aria-current={huidig === "formules" ? "page" : undefined}>Formules</a>
-      <a className="lnk" href={LINKS.contact} aria-current={huidig === "contact" ? "page" : undefined}>Contact</a>
-      <a className="lnk" href={LINKS.cadeaubon} aria-current={huidig === "cadeaubon" ? "page" : undefined}>Cadeaubonnen</a>
+      <a className="lnk" style={{ "--kl": "var(--koraal)" }} href={LINKS.formules} aria-current={huidig === "formules" ? "page" : undefined}>Formules</a>
+      <a className="lnk" style={{ "--kl": "var(--turkoois)" }} href={LINKS.contact} aria-current={huidig === "contact" ? "page" : undefined}>Contact</a>
+      <a className="lnk" style={{ "--kl": "var(--geel)" }} href={LINKS.cadeaubon} aria-current={huidig === "cadeaubon" ? "page" : undefined}>Cadeaubonnen</a>
       <div
         className={`meer${open ? " open" : ""}`}
         ref={meerRef}
@@ -55,7 +55,7 @@ export default function Nav({ huidig }) {
         onFocus={() => { clearTimeout(sluitTimer.current); if (!open) geopendOp.current = Date.now(); setOpen(true); }}
         onBlur={e => { if (!meerRef.current.contains(e.relatedTarget)) setOpen(false); }}
       >
-        <button className="lnk mbtn" ref={knopRef} aria-expanded={open} aria-controls="meermenu"
+        <button className="lnk mbtn" style={{ "--kl": "var(--violet)" }} ref={knopRef} aria-expanded={open} aria-controls="meermenu"
           onClick={e => {
             e.preventDefault();
             // Op gsm komt een tik binnen als "muis erop" + klik: het menu is dan net
