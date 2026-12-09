@@ -463,12 +463,6 @@ def main():
     h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
                   '<h1>', 1)
     h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
-    # De flamingo staat vooraan in de rechteronderhoek van het filmpje (Robin, 9 dec 2026).
-    perch = re.search(r'\s*<img class="perch" src="[^"]+" alt="">', h[:h.index('class="hero-in"')])
-    h = h[:perch.start()] + h[perch.end():]
-    h = re.sub(r'(<div class="hero-art shot[^"]*"[^>]*>.*?<span class="sh">.*?</span></div>)',
-               lambda m: '<div class="hero-art-vak">' + m.group(1) + perch.group(0).strip() + '</div>',
-               h, count=1, flags=re.S)
     # Geen kleine bovenregels ("02 — Het aanbod" enz.) boven de segmenten (Robin, 9 dec 2026).
     h = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>(?:<i class="drip"></i>)?(?:<span class="sno">[^<]*</span>)?[^<]*</span>',
                "", h)
