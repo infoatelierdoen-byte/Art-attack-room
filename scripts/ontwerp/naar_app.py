@@ -286,8 +286,9 @@ def segmenten(html):
         i = teller[0]
         teller[0] += 1
         # Omgedraaid (Robin, 6 dec 2026): eerste segment donkergrijs, formules zwart, enzovoort.
-        # Zonder "Alles op een rijtje" (9 dec 2026) begint het met de formules in het zwart.
-        if i % 2 == 0 or 'class="team"' in tag:
+        # Sinds 10 dec 2026: formules donkergrijs (het zwarte startscherm loopt erin over),
+        # "Waar staan we voor?" zwart, enzovoort.
+        if i % 2 == 1 or 'class="team"' in tag:
             return tag
         if 'class="' in tag:
             return tag.replace('class="', 'class="seg-grijs ', 1)
@@ -450,6 +451,27 @@ def main():
 
     # Adres, gestructureerde gegevens en de controle op lengtes.
     paginas["home"].update(pad="/", jsonld=[BEDRIJF, faq_gegevens(be.faq_tekst_(bq.home_vragen()))])
+    # Segment "Waar staan we voor?" na de formules, voorstel B: foto tot tegen de
+    # linkerrand, tekst rechts (Robin, 9 en 10 dec 2026).
+    waarvoor = ('<section class="waarvoor" id="waar-staan-we-voor"><div class="wv-in">'
+                '<div class="shot wv-foto" data-foto="home.waarvoor" data-label="Waar staan we voor · liggend of staand '
+                '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room">'
+                '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
+                '<div class="wv-tekst"><div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+                '<h2>Waar staan we voor?</h2>'
+                "<p>We zijn op een missie om creativiteit te verspreiden waar we maar kunnen, en we starten in Art Attack "
+                "Room. Wij geloven dat iedereen een creatieve uitlaatklep nodig heeft.</p>"
+                "<p>Dit is een plek waar vrienden, families en collega's elkaar op een andere manier leren kennen. Elk "
+                "bezoek is een nieuwe manier om niet alleen je eigen creatieve kant te ontdekken, maar ook om je te laten "
+                "inspireren door de mensen met wie je komt. Geen goed of fout, gewoon de vrijheid en de moed om iets te "
+                "proberen.</p>"
+                "<p>Je gaat niet alleen naar huis met iets wat je zelf gemaakt hebt, maar ook met een nieuwe ervaring. "
+                "En wie weet, het begin van een artistiek avontuur.</p>"
+                '</div></div></section>\n\n')
+    h = paginas["home"]["html"]
+    e = h.rfind("</section>", 0, h.index('<section id="ervaringen"')) + len("</section>")
+    paginas["home"]["html"] = h[:e] + "\n\n" + waarvoor + h[e:]
+
     paginas["home"]["html"] = segmenten(paginas["home"]["html"])
     # Formule-overzicht: vijf hoofdformules die op de homepagina openklappen (5 dec 2026).
     h = paginas["home"]["html"]
@@ -463,19 +485,6 @@ def main():
     h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
                   '<h1>', 1)
     h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
-    # Segment "Waar staan we voor?" tussen het filmpje en de formules, voorstel B:
-    # foto tot tegen de linkerrand, tekst rechts (Robin, 9 dec 2026).
-    waarvoor = ('<section class="seg-grijs waarvoor" id="waar-staan-we-voor"><div class="wv-in">'
-                '<div class="shot wv-foto" data-foto="home.waarvoor" data-label="Waar staan we voor · liggend of staand '
-                '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room">'
-                '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
-                '<div class="wv-tekst"><div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
-                '<h2>Waar staan we voor?</h2>'
-                '<p>Bij Art Attack Room is het belangrijk dat we onze creativiteit kunnen overdragen aan onze '
-                'bezoekers. We willen een toeverlaat bieden om je kunstzinnigheid te ontdekken en verder uit te '
-                'bouwen. We proberen dit op een zo breed mogelijke manier waar er plaats is voor iedereen.</p>'
-                '</div></div></section>\n\n')
-    h = h.replace('<section id="formules"', waarvoor + '<section id="formules"', 1)
     # Geen kleine bovenregels ("02 — Het aanbod" enz.) boven de segmenten (Robin, 9 dec 2026).
     h = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>(?:<i class="drip"></i>)?(?:<span class="sno">[^<]*</span>)?[^<]*</span>',
                "", h)
