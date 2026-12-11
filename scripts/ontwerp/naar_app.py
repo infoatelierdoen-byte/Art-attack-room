@@ -457,7 +457,7 @@ def main():
                 '<div class="shot wv-foto" data-foto="home.waarvoor" data-label="Waar staan we voor · liggend of staand '
                 '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room">'
                 '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
-                '<div class="wv-tekst"><div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+                '<div class="wv-tekst">'
                 '<h2>Waar staan we voor?</h2>'
                 "<p>We zijn op een missie om creativiteit te verspreiden waar we maar kunnen, en we starten in Art Attack "
                 "Room. Wij geloven dat iedereen een creatieve uitlaatklep nodig heeft.</p>"
