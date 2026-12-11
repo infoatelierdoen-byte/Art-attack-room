@@ -130,6 +130,18 @@ function metTeksten(html, teksten) {
     });
 }
 
+// Verschoven foto's (dec 2026): elementen met data-verplaats="sleutel" krijgen
+// hun verschuiving als --dx/--dy mee (in verhouding tot de blokbreedte), al in
+// de html, zodat er niets verspringt. De CSS (VERPLAATS_CSS) doet de rest.
+function metPlaatsing(html, plaatsingen) {
+  if (!plaatsingen || !Object.keys(plaatsingen).length) return html;
+  return html.replace(/(<[a-z]+\b[^>]*?\sdata-verplaats="([^"]+)")([^>]*>)/g, (geheel, open, sleutel, rest) => {
+    const v = plaatsingen[sleutel];
+    if (!v || (!v.dx && !v.dy) || /\sstyle="/.test(open + rest)) return geheel;
+    return `${open} style="--dx:${Number(v.dx) || 0};--dy:${Number(v.dy) || 0}"${rest}`;
+  });
+}
+
 // Het vak bovenaan de homepagina neemt het formaat van de foto (of het
 // filmpje) over, binnen redelijke grenzen.
 function heroVerhouding(f) {
@@ -139,7 +151,7 @@ function heroVerhouding(f) {
   return Math.min(2.2, Math.max(0.8, v.breedte / v.hoogte));
 }
 
-export default function OntwerpPagina({ pagina, huidig, fotos = null, galerijen = null, teksten = null }) {
+export default function OntwerpPagina({ pagina, huidig, fotos = null, galerijen = null, teksten = null, plaatsingen = null }) {
   const url = SITE + (pagina.pad && pagina.pad !== "/" ? pagina.pad : "/");
   const plaatsen = fotos ? Object.keys(fotos) : [];
   const eerste = plaatsen.find(k => k === "home.hero") || plaatsen.find(k => k.endsWith(".sfeer")) || plaatsen[0];
@@ -163,24 +175,26 @@ export default function OntwerpPagina({ pagina, huidig, fotos = null, galerijen 
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(j).replace(/</g, "\\u003c") }} />
         ))}
       </Head>
-      <style dangerouslySetInnerHTML={{ __html: LETTERTYPEN_CSS + ONTWERP_CSS + AANVULLING_CSS + FOTOVAK_CSS + TEKST_BEWERK_CSS + (pagina.css || "") }} />
+      <style dangerouslySetInnerHTML={{ __html: LETTERTYPEN_CSS + ONTWERP_CSS + AANVULLING_CSS + FOTOVAK_CSS + TEKST_BEWERK_CSS + VERPLAATS_CSS + (pagina.css || "") }} />
       <Nav huidig={huidig} />
       <FotoProvider bewerkbaar begin={fotos} beginGalerijen={galerijen}>
-        <Inhoud html={pagina.html} fotos={fotos} galerijen={galerijen} teksten={teksten} pagina={pagina} />
+        <Inhoud html={pagina.html} fotos={fotos} galerijen={galerijen} teksten={teksten} plaatsingen={plaatsingen} pagina={pagina} />
       </FotoProvider>
       <Voet />
     </>
   );
 }
 
-function Inhoud({ html, fotos, galerijen, teksten, pagina }) {
+function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
   const ref = useRef(null);
   const [vakken, setVakken] = useState([]);
   const [reeksen, setReeksen] = useState([]);
   const [eigenTeksten, setEigenTeksten] = useState(teksten || {});
+  const [eigenPlaatsingen, setEigenPlaatsingen] = useState(plaatsingen || {});
   const { plaatsen, bewerk } = useFotos();
-  const volledig = useMemo(() => metHero(metFotos(metGalerijen(metTeksten(html, eigenTeksten), fotos, galerijen, pagina), fotos, pagina), fotos),
-    [html, fotos, galerijen, pagina, eigenTeksten]);
+  const volledig = useMemo(() => metHero(metFotos(metGalerijen(metPlaatsing(metTeksten(html, eigenTeksten), eigenPlaatsingen),
+    fotos, galerijen, pagina), fotos, pagina), fotos),
+    [html, fotos, galerijen, pagina, eigenTeksten, eigenPlaatsingen]);
 
   // Vóór het scherm tekent: de vaste foto's uit de html weghalen en meteen de
   // bewerkbare foto's ervoor in de plaats zetten (FotoProvider kent ze al via
@@ -301,11 +315,13 @@ function Inhoud({ html, fotos, galerijen, teksten, pagina }) {
   }, [hero]);
 
   const actief = useTekstBewerking(ref, volledig, bewerk, setEigenTeksten);
+  const verplaatsen = useVerplaatsen(ref, volledig, bewerk, setEigenPlaatsingen);
 
   return (
     <>
       <main className="site" ref={ref} dangerouslySetInnerHTML={{ __html: volledig }} />
       {actief}
+      {verplaatsen}
       {vakken.map(v => createPortal(
         <BewerkbareFoto plaats={v.plaats} label={v.label} standaard={{ alt: v.alt }} className="vak-foto" />,
         v.el, v.plaats
@@ -517,4 +533,190 @@ const TEKST_BEWERK_CSS = `
   .bw-tekstbalk button.bw-tb-hoofd { background: #0b0b0d; color: #fff; border-color: #0b0b0d; }
   .bw-tekstbalk button:disabled { opacity: .6; cursor: default; }
   .bw-tekstbalk .bw-tb-uitleg { padding: 0 6px; font-weight: 400; font-size: 12px; }
+`;
+
+// Foto's vrij verschuiven in de bewerkmodus (Robin, dec 2026). Bij een element
+// met data-verplaats staat in de bewerkmodus de knop "Verplaatsen"; daarna sleep
+// je de foto waar je wil. Hulplijnen tonen wanneer de foto gelijk staat met de
+// titel, de tekst, het midden of haar standaardplek, en de foto klikt er even
+// vast. Bewaard in verhouding tot de breedte van het blok (zie metPlaatsing).
+// Enkel op een computerscherm: op een gsm blijft alles op de standaardplek.
+const GSM_GRENS = 820;
+const KLIK = 8; // px: zo dicht bij een hulplijn klikt de foto vast
+
+function useVerplaatsen(ref, volledig, bewerk, setEigenPlaatsingen) {
+  const [els, setEls] = useState([]);
+  const [breed, setBreed] = useState(true);
+  const [bezig, setBezig] = useState(null); // { el, sleutel, dx0, dy0, dx, dy, lijnen, bewaren, fout }
+  const sleep = useRef(null);
+
+  useEffect(() => {
+    const kijk = () => setBreed(window.innerWidth > GSM_GRENS);
+    kijk();
+    window.addEventListener("resize", kijk);
+    return () => window.removeEventListener("resize", kijk);
+  }, []);
+
+  useEffect(() => {
+    const root = ref.current;
+    setEls(root && bewerk ? [...root.querySelectorAll("[data-verplaats]")] : []);
+    if (!bewerk) setBezig(null);
+  }, [ref, volledig, bewerk]);
+
+  const waarde = (el, v) => Number(getComputedStyle(el).getPropertyValue(v)) || 0;
+  const zet = (el, dx, dy) => { el.style.setProperty("--dx", String(dx)); el.style.setProperty("--dy", String(dy)); };
+
+  function start(el) {
+    setBezig({ el, sleutel: el.dataset.verplaats, dx0: waarde(el, "--dx"), dy0: waarde(el, "--dy"),
+      dx: waarde(el, "--dx"), dy: waarde(el, "--dy"), lijnen: [], bewaren: false, fout: "" });
+  }
+
+  function omlaag(e) {
+    if (!bezig) return;
+    e.preventDefault();
+    const el = bezig.el;
+    const blok = el.parentElement;
+    const sectie = el.closest("section") || blok;
+    // 100cqw in de CSS = de binnenbreedte van het blok (zonder zijmarges).
+    const cs = getComputedStyle(blok);
+    const b = (blok.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || 1;
+    const r = el.getBoundingClientRect();
+    // De foto zoals ze zonder verschuiving zou staan (in px, op de pagina).
+    const basis = { left: r.left - bezig.dx * b, top: r.top - bezig.dy * b, w: r.width, h: r.height };
+    // Waar de foto mee kan uitlijnen: de andere delen van het blok (tekst), de
+    // titel daarin, het blok zelf, en de standaardplek.
+    const andere = [...blok.children].filter(c => c !== el).map(c => c.getBoundingClientRect());
+    const kop = blok.querySelector("h1, h2, h3");
+    const kb = blok.getBoundingClientRect();
+    const sr = sectie.getBoundingClientRect();
+    const ys = [basis.top, basis.top + basis.h / 2, basis.top + basis.h, kb.top + kb.height / 2];
+    andere.forEach(a => ys.push(a.top, a.top + a.height / 2, a.bottom));
+    if (kop) ys.push(kop.getBoundingClientRect().top);
+    const xs = [basis.left, basis.left + basis.w, basis.left + basis.w / 2, kb.left, kb.left + kb.width / 2, kb.right];
+    andere.forEach(a => xs.push(a.left));
+    sleep.current = { x0: e.clientX, y0: e.clientY, dx0: bezig.dx, dy0: bezig.dy, b, basis, ys, xs, sr, kb };
+    e.currentTarget.setPointerCapture && e.currentTarget.setPointerCapture(e.pointerId);
+  }
+
+  function beweeg(e) {
+    const s = sleep.current;
+    if (!s || !bezig) return;
+    let dxPx = s.dx0 * s.b + (e.clientX - s.x0);
+    let dyPx = s.dy0 * s.b + (e.clientY - s.y0);
+    // Binnen het segment blijven (met wat marge) en niet buiten het scherm.
+    const marge = 16;
+    dxPx = Math.min(window.innerWidth - marge - s.basis.left - s.basis.w, Math.max(marge - s.basis.left, dxPx));
+    dyPx = Math.min(s.sr.bottom - marge - s.basis.top - s.basis.h, Math.max(s.sr.top + marge - s.basis.top, dyPx));
+    // Vastklikken op de dichtste hulplijn, horizontaal en verticaal apart.
+    const lijnen = [];
+    let besteY = null;
+    for (const rand of [0, s.basis.h / 2, s.basis.h]) {
+      for (const y of s.ys) {
+        const d = y - (s.basis.top + dyPx + rand);
+        if (Math.abs(d) <= KLIK && (!besteY || Math.abs(d) < Math.abs(besteY.d))) besteY = { d, y };
+      }
+    }
+    if (besteY) { dyPx += besteY.d; lijnen.push({ soort: "h", pos: besteY.y, van: s.sr.left, lengte: s.sr.width }); }
+    let besteX = null;
+    for (const rand of [0, s.basis.w / 2, s.basis.w]) {
+      for (const x of s.xs) {
+        const d = x - (s.basis.left + dxPx + rand);
+        if (Math.abs(d) <= KLIK && (!besteX || Math.abs(d) < Math.abs(besteX.d))) besteX = { d, x };
+      }
+    }
+    if (besteX) { dxPx += besteX.d; lijnen.push({ soort: "v", pos: besteX.x, van: s.sr.top, lengte: s.sr.height }); }
+    const dx = Math.round((dxPx / s.b) * 10000) / 10000;
+    const dy = Math.round((dyPx / s.b) * 10000) / 10000;
+    zet(bezig.el, dx, dy);
+    setBezig(v => (v ? { ...v, dx, dy, lijnen, fout: "" } : v));
+  }
+
+  function los() {
+    sleep.current = null;
+    setBezig(v => (v ? { ...v, lijnen: [] } : v));
+  }
+
+  async function stuur(body) {
+    const res = await fetch("/api/admin/plaatsing", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) throw new Error("Je bent niet (meer) aangemeld als Admin. Meld je opnieuw aan via /backend.");
+      throw new Error(data.error || "Bewaren lukte niet. Probeer opnieuw.");
+    }
+    return data.plaatsingen || {};
+  }
+
+  async function bewaar(standaard) {
+    if (!bezig) return;
+    setBezig(v => ({ ...v, bewaren: true, fout: "" }));
+    try {
+      const nieuw = await stuur(standaard ? { actie: "wis", sleutel: bezig.sleutel }
+        : { actie: "zet", sleutel: bezig.sleutel, dx: bezig.dx, dy: bezig.dy });
+      if (standaard) zet(bezig.el, 0, 0);
+      setBezig(null);
+      setEigenPlaatsingen(nieuw);
+    } catch (e) {
+      setBezig(v => (v ? { ...v, bewaren: false, fout: e.message } : v));
+    }
+  }
+
+  function annuleer() {
+    if (!bezig) return;
+    zet(bezig.el, bezig.dx0, bezig.dy0);
+    setBezig(null);
+  }
+
+  if (!bewerk || !breed || typeof document === "undefined") return null;
+  return (
+    <>
+      {els.map(el => (bezig && bezig.el === el ? createPortal(
+        <div className="bw-verplaats-laag" onPointerDown={omlaag} onPointerMove={beweeg} onPointerUp={los} onPointerCancel={los}>
+          <span>Sleep de foto · hulplijnen helpen uitlijnen</span>
+        </div>, el, "laag-" + el.dataset.verplaats
+      ) : !bezig ? createPortal(
+        <button type="button" className="bw-verplaats-knop" onClick={() => start(el)}>✥ Verplaatsen</button>,
+        el, "knop-" + el.dataset.verplaats
+      ) : null))}
+      {bezig && createPortal(
+        <>
+          {bezig.lijnen.map((l, i) => (
+            <div key={i} className={`bw-hulplijn bw-hulplijn-${l.soort}`}
+              style={l.soort === "h"
+                ? { top: l.pos + window.scrollY, left: l.van + window.scrollX, width: l.lengte }
+                : { left: l.pos + window.scrollX, top: l.van + window.scrollY, height: l.lengte }} />
+          ))}
+          <div className="bw-tekstbalk bw-verplaats-balk" role="toolbar" aria-label="Foto verplaatsen"
+            style={{ top: bezig.el.getBoundingClientRect().bottom + window.scrollY + 12, left: bezig.el.getBoundingClientRect().left + window.scrollX }}>
+            <button type="button" className="bw-tb-hoofd" onClick={() => bewaar(false)} disabled={bezig.bewaren}>
+              {bezig.bewaren ? "Bezig…" : "Bewaren"}
+            </button>
+            <button type="button" onClick={annuleer} disabled={bezig.bewaren}>Annuleren</button>
+            <button type="button" onClick={() => bewaar(true)} disabled={bezig.bewaren}>Standaardplek</button>
+            <span className="bw-tb-uitleg">{bezig.fout || "Enkel op computer; op gsm blijft de foto op haar plek"}</span>
+          </div>
+        </>,
+        document.body
+      )}
+    </>
+  );
+}
+
+const VERPLAATS_CSS = `
+  .site .waarvoor .wv-in { container-type: inline-size; }
+  @media (min-width: ${GSM_GRENS + 1}px) {
+    .site [data-verplaats] { transform: translate(calc(var(--dx, 0) * 100cqw), calc(var(--dy, 0) * 100cqw)); }
+  }
+  .site [data-verplaats] .bw-verplaats-knop { position: absolute; right: 10px; bottom: 10px; z-index: 30;
+    font: 600 12px/1 Inter, system-ui, sans-serif; letter-spacing: .04em; text-transform: uppercase;
+    background: #FFC93C; color: #0b0b0d; border: 0; padding: 8px 11px; border-radius: 3px; cursor: pointer; }
+  .site [data-verplaats] .bw-verplaats-laag { position: absolute; inset: 0; z-index: 30; cursor: move; touch-action: none;
+    outline: 3px solid #FFC93C; outline-offset: -3px; background: rgba(255, 201, 60, .12);
+    display: flex; align-items: flex-start; justify-content: center; }
+  .site [data-verplaats] .bw-verplaats-laag span { margin-top: 10px; background: #FFC93C; color: #0b0b0d;
+    font: 600 12px/1.2 Inter, system-ui, sans-serif; padding: 6px 10px; border-radius: 3px; pointer-events: none; }
+  .bw-hulplijn { position: absolute; z-index: 999; pointer-events: none; background: #FF3D8B; }
+  .bw-hulplijn-h { height: 1px; box-shadow: 0 0 0 .5px rgba(255, 61, 139, .5); }
+  .bw-hulplijn-v { width: 1px; box-shadow: 0 0 0 .5px rgba(255, 61, 139, .5); }
 `;

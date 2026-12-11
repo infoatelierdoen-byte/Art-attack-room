@@ -455,7 +455,7 @@ def main():
     # linkerrand, tekst rechts (Robin, 9 en 10 dec 2026).
     waarvoor = ('<section class="waarvoor" id="waar-staan-we-voor"><div class="wv-in">'
                 '<div class="shot wv-foto" data-foto="home.waarvoor" data-label="Waar staan we voor · liggend of staand '
-                '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room">'
+                '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room" data-verplaats="home.waarvoor.foto">'
                 '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
                 '<div class="wv-tekst">'
                 '<h2 data-tekst="home.waarvoor.titel">Waar staan we voor?</h2>'

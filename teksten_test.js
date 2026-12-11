@@ -57,11 +57,32 @@ async function main() {
         !("home.waarvoor.titel" in (await t.lijstTeksten())));
     log("Niets meer om terug te zetten", (await t.zetTerug({ sleutel: "home.waarvoor.titel" })) === false);
 
+    // Verschoven foto's (lib/plaatsingen.js, migratie 018).
+    const pl = require(path.join(PROJECT, "lib/plaatsingen.js"));
+    log("Zonder tabel: niets verschoven (geen fout)", Object.keys(await pl.lijstPlaatsingen()).length === 0);
+    await pl.zetPlaatsing({ sleutel: "home.waarvoor.foto", dx: 0.12345678, dy: -3 });
+    let pls = await pl.lijstPlaatsingen();
+    log("Verschuiving bewaard, afgerond en begrensd tot -1…1", pls["home.waarvoor.foto"].dx === 0.1235 && pls["home.waarvoor.foto"].dy === -1, JSON.stringify(pls));
+    const m018 = fs.readFileSync(path.join(PROJECT, "db/migrations/018_site_plaatsingen.sql"), "utf8");
+    let ok18 = true;
+    try { await pool.query(m018); await pool.query(m018); } catch (e) { ok18 = false; console.log("   " + e.message); }
+    log("018 draait na de app en is idempotent", ok18);
+    log("Ongeldige waarde geweigerd", await verwachtFout(() => pl.zetPlaatsing({ sleutel: "home.x", dx: "abc", dy: 0 }), /Ongeldige/));
+    await pl.zetPlaatsing({ sleutel: "home.waarvoor.foto", dx: 0, dy: 0 });
+    log("Verschuiving 0,0 = standaardplek (rij weg)", !("home.waarvoor.foto" in (await pl.lijstPlaatsingen())));
+    await pl.zetPlaatsing({ sleutel: "home.waarvoor.foto", dx: 0.1, dy: 0.05 });
+    await pl.wisPlaatsing({ sleutel: "home.waarvoor.foto" });
+    log("Standaardplek terugzetten", !("home.waarvoor.foto" in (await pl.lijstPlaatsingen())));
+
     // De pagina zet een eigen tekst in de html, altijd als gewone tekst (geen html).
     const bron = fs.readFileSync(path.join(PROJECT, "components/website/OntwerpPagina.js"), "utf8");
     const stuk = bron.slice(bron.indexOf("function esc("), bron.indexOf("}", bron.indexOf("function esc(")) + 1) + "\n" +
       bron.slice(bron.indexOf("function tekstHtml("), bron.indexOf("// Het vak bovenaan de homepagina"));
-    const { metTeksten } = new Function(stuk + "\nreturn { metTeksten };")();
+    const { metTeksten, metPlaatsing } = new Function(stuk + "\nreturn { metTeksten, metPlaatsing };")();
+    const vak = '<div class="shot wv-foto" data-foto="home.waarvoor" data-label="x" data-verplaats="home.waarvoor.foto"><span>x</span></div>';
+    log("Verschuiving al in de html (--dx/--dy)", metPlaatsing(vak, { "home.waarvoor.foto": { dx: 0.1, dy: -0.05 } })
+      .startsWith('<div class="shot wv-foto" data-foto="home.waarvoor" data-label="x" data-verplaats="home.waarvoor.foto" style="--dx:0.1;--dy:-0.05">'));
+    log("Zonder verschuiving blijft de html gelijk", metPlaatsing(vak, {}) === vak);
     const html = '<h2 data-tekst="a.titel">Oud</h2><div class="x" data-tekst="a.tekst" data-soort="alinea"><p>Oud 1</p><p>Oud 2</p></div>';
     const uit = metTeksten(html, { "a.titel": "Nieuw <script>x</script>", "a.tekst": "Een\n\nTwee & drie" });
     log("Eigen titel in de html, ontsnapt", uit.includes('<h2 data-tekst="a.titel">Nieuw &lt;script&gt;x&lt;/script&gt;</h2>'), uit);
