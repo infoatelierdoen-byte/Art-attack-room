@@ -4,8 +4,8 @@ import { paginaProps } from "../lib/website/paginaProps";
 
 // De homepagina van de nieuwe website, uit het ontwerp (nov 2026).
 // De back-end blijft op /backend, de boekingen op /boeken.
-export default function Home({ pagina, fotos, galerijen }) {
-  return <OntwerpPagina pagina={pagina} fotos={fotos} galerijen={galerijen} huidig="home" />;
+export default function Home({ pagina, fotos, galerijen, teksten }) {
+  return <OntwerpPagina pagina={pagina} fotos={fotos} galerijen={galerijen} teksten={teksten} huidig="home" />;
 }
 
 // De inhoud wordt bij het bouwen ingevuld, zodat de paginabundel niet alle

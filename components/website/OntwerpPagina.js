@@ -112,6 +112,24 @@ function metGalerijen(html, fotos, galerijen, pagina) {
   return uit + html.slice(pos);
 }
 
+// Aanpasbare teksten (dec 2026): elementen met data-tekst="sleutel" krijgen de
+// eigen tekst uit de bewerkmodus, als die er is. Een eigen tekst is gewone tekst
+// (geen html); bij data-soort="alinea" wordt elke alinea een <p>.
+function tekstHtml(tekst, alinea) {
+  if (alinea) return tekst.split(/\n\s*\n/).map(a => `<p>${esc(a).replace(/\n/g, "<br>")}</p>`).join("");
+  return esc(tekst.replace(/\s*\n\s*/g, " "));
+}
+
+function metTeksten(html, teksten) {
+  if (!teksten || !Object.keys(teksten).length) return html;
+  return html.replace(/(<(h[1-6]|p|div|span)\b[^>]*?\sdata-tekst="([^"]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g,
+    (geheel, open, tag, sleutel, binnen, sluit) => {
+      const t = teksten[sleutel];
+      if (typeof t !== "string" || !t) return geheel;
+      return open + tekstHtml(t, /data-soort="alinea"/.test(open)) + sluit;
+    });
+}
+
 // Het vak bovenaan de homepagina neemt het formaat van de foto (of het
 // filmpje) over, binnen redelijke grenzen.
 function heroVerhouding(f) {
@@ -121,7 +139,7 @@ function heroVerhouding(f) {
   return Math.min(2.2, Math.max(0.8, v.breedte / v.hoogte));
 }
 
-export default function OntwerpPagina({ pagina, huidig, fotos = null, galerijen = null }) {
+export default function OntwerpPagina({ pagina, huidig, fotos = null, galerijen = null, teksten = null }) {
   const url = SITE + (pagina.pad && pagina.pad !== "/" ? pagina.pad : "/");
   const plaatsen = fotos ? Object.keys(fotos) : [];
   const eerste = plaatsen.find(k => k === "home.hero") || plaatsen.find(k => k.endsWith(".sfeer")) || plaatsen[0];
@@ -145,23 +163,24 @@ export default function OntwerpPagina({ pagina, huidig, fotos = null, galerijen 
           <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(j).replace(/</g, "\\u003c") }} />
         ))}
       </Head>
-      <style dangerouslySetInnerHTML={{ __html: LETTERTYPEN_CSS + ONTWERP_CSS + AANVULLING_CSS + FOTOVAK_CSS + (pagina.css || "") }} />
+      <style dangerouslySetInnerHTML={{ __html: LETTERTYPEN_CSS + ONTWERP_CSS + AANVULLING_CSS + FOTOVAK_CSS + TEKST_BEWERK_CSS + (pagina.css || "") }} />
       <Nav huidig={huidig} />
       <FotoProvider bewerkbaar begin={fotos} beginGalerijen={galerijen}>
-        <Inhoud html={pagina.html} fotos={fotos} galerijen={galerijen} pagina={pagina} />
+        <Inhoud html={pagina.html} fotos={fotos} galerijen={galerijen} teksten={teksten} pagina={pagina} />
       </FotoProvider>
       <Voet />
     </>
   );
 }
 
-function Inhoud({ html, fotos, galerijen, pagina }) {
+function Inhoud({ html, fotos, galerijen, teksten, pagina }) {
   const ref = useRef(null);
   const [vakken, setVakken] = useState([]);
   const [reeksen, setReeksen] = useState([]);
-  const { plaatsen } = useFotos();
-  const volledig = useMemo(() => metHero(metFotos(metGalerijen(html, fotos, galerijen, pagina), fotos, pagina), fotos),
-    [html, fotos, galerijen, pagina]);
+  const [eigenTeksten, setEigenTeksten] = useState(teksten || {});
+  const { plaatsen, bewerk } = useFotos();
+  const volledig = useMemo(() => metHero(metFotos(metGalerijen(metTeksten(html, eigenTeksten), fotos, galerijen, pagina), fotos, pagina), fotos),
+    [html, fotos, galerijen, pagina, eigenTeksten]);
 
   // Vóór het scherm tekent: de vaste foto's uit de html weghalen en meteen de
   // bewerkbare foto's ervoor in de plaats zetten (FotoProvider kent ze al via
@@ -281,9 +300,12 @@ function Inhoud({ html, fotos, galerijen, pagina }) {
     if (el && r) el.style.aspectRatio = r.toFixed(4);
   }, [hero]);
 
+  const actief = useTekstBewerking(ref, volledig, bewerk, setEigenTeksten);
+
   return (
     <>
       <main className="site" ref={ref} dangerouslySetInnerHTML={{ __html: volledig }} />
+      {actief}
       {vakken.map(v => createPortal(
         <BewerkbareFoto plaats={v.plaats} label={v.label} standaard={{ alt: v.alt }} className="vak-foto" />,
         v.el, v.plaats
@@ -319,4 +341,180 @@ const FOTOVAK_CSS = `
   .site section:has(.galerij-vak:empty) { display: none; }
   .site .shot .bw-leeg { min-height: 0; height: 100%; }
   .site .shot .bw-kader .bw-label { text-transform: none; letter-spacing: .02em; }
+`;
+
+// De tekst zoals ze getypt is. Niet innerText: dat geeft de tekst zoals ze
+// getoond wordt, dus een titel in HOOFDLETTERS (text-transform) zou zo bewaard
+// worden. Elke alinea (p, div) en elke <br> wordt een nieuwe regel.
+function platteTekst(el) {
+  let uit = "";
+  const blok = /^(P|DIV|LI|H[1-6]|BLOCKQUOTE)$/;
+  (function loop(n) {
+    n.childNodes.forEach(c => {
+      if (c.nodeType === 3) uit += c.nodeValue;
+      else if (c.nodeName === "BR") uit += "\n";
+      else if (c.nodeType === 1) {
+        const b = blok.test(c.nodeName);
+        if (b) uit += "\n";
+        loop(c);
+        if (b) uit += "\n";
+      }
+    });
+  })(el);
+  return uit.replace(/\u00A0/g, " ");
+}
+
+// Teksten aanpassen in de bewerkmodus (Robin, dec 2026). In de bewerkmodus
+// krijgen alle elementen met data-tekst een gele stippellijn; erin klikken en
+// typen, dan "Bewaren". Bewaard wordt gewone tekst (geen opmaak); bij een
+// tekst met alinea's wordt elke nieuwe regel een nieuwe alinea.
+function useTekstBewerking(ref, volledig, bewerk, setEigenTeksten) {
+  const [actief, setActief] = useState(null); // { el, sleutel, alinea, origineel, gewijzigd, bezig, fout, top, left }
+
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const els = [...root.querySelectorAll("[data-tekst]")];
+    if (!bewerk) {
+      els.forEach(el => { el.removeAttribute("contenteditable"); el.classList.remove("bw-tekst"); });
+      setActief(null);
+      return;
+    }
+    const plaats = el => {
+      const r = el.getBoundingClientRect();
+      return { top: r.bottom + window.scrollY + 12, left: r.left + window.scrollX };
+    };
+    const opruimen = [];
+    els.forEach(el => {
+      el.setAttribute("contenteditable", "true");
+      el.setAttribute("spellcheck", "true");
+      el.classList.add("bw-tekst");
+      const alinea = el.dataset.soort === "alinea";
+      const focus = () => setActief(a => (a && a.el === el ? a : {
+        el, sleutel: el.dataset.tekst, alinea, origineel: el.innerHTML, gewijzigd: false, bezig: false, fout: "", ...plaats(el),
+      }));
+      const invoer = () => setActief(a => (a && a.el === el ? { ...a, gewijzigd: true, fout: "", ...plaats(el) } : a));
+      const blur = () => setActief(a => (a && a.el === el && !a.gewijzigd ? null : a));
+      const toets = e => {
+        if (e.key === "Escape") { e.preventDefault(); el.dispatchEvent(new CustomEvent("bw-annuleer")); }
+        else if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) { e.preventDefault(); el.dispatchEvent(new CustomEvent("bw-bewaar")); }
+        else if (e.key === "Enter" && !alinea) e.preventDefault(); // een titel blijft één regel
+      };
+      // Plakken altijd als gewone tekst, zonder opmaak van elders.
+      const plak = e => {
+        e.preventDefault();
+        const t = (e.clipboardData || window.clipboardData).getData("text/plain");
+        document.execCommand("insertText", false, alinea ? t : t.replace(/\s*\n\s*/g, " "));
+      };
+      el.addEventListener("focus", focus);
+      el.addEventListener("input", invoer);
+      el.addEventListener("blur", blur);
+      el.addEventListener("keydown", toets);
+      el.addEventListener("paste", plak);
+      opruimen.push(() => {
+        el.removeEventListener("focus", focus);
+        el.removeEventListener("input", invoer);
+        el.removeEventListener("blur", blur);
+        el.removeEventListener("keydown", toets);
+        el.removeEventListener("paste", plak);
+      });
+    });
+    return () => opruimen.forEach(f => f());
+  }, [ref, volledig, bewerk]);
+
+  async function stuur(body) {
+    const res = await fetch("/api/admin/teksten", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) throw new Error("Je bent niet (meer) aangemeld als Admin. Meld je opnieuw aan via /backend.");
+      throw new Error(data.error || "Bewaren lukte niet. Probeer opnieuw.");
+    }
+    return data.teksten || {};
+  }
+
+  async function bewaar() {
+    if (!actief) return;
+    const { el, sleutel, alinea } = actief;
+    const ruw = platteTekst(el);
+    const tekst = alinea
+      ? ruw.split(/\n+/).map(r => r.trim()).filter(Boolean).join("\n\n")
+      : ruw.replace(/\s+/g, " ").trim();
+    setActief(a => ({ ...a, bezig: true, fout: "" }));
+    try {
+      const nieuw = await stuur({ actie: "zet", sleutel, tekst });
+      setEigenTeksten(nieuw);
+      el.blur();
+      setActief(null);
+    } catch (e) {
+      setActief(a => (a ? { ...a, bezig: false, fout: e.message } : a));
+    }
+  }
+
+  function annuleer() {
+    if (!actief) return;
+    actief.el.innerHTML = actief.origineel;
+    actief.el.blur();
+    setActief(null);
+  }
+
+  async function vorige() {
+    if (!actief) return;
+    setActief(a => ({ ...a, bezig: true, fout: "" }));
+    try {
+      const nieuw = await stuur({ actie: "terug", sleutel: actief.sleutel });
+      actief.el.blur();
+      setActief(null);
+      setEigenTeksten(nieuw);
+    } catch (e) {
+      setActief(a => (a ? { ...a, bezig: false, fout: e.message } : a));
+    }
+  }
+
+  // Sneltoetsen in de tekst zelf (Esc en Ctrl/Cmd+Enter).
+  const bewaarRef = useRef(bewaar);
+  const annuleerRef = useRef(annuleer);
+  bewaarRef.current = bewaar;
+  annuleerRef.current = annuleer;
+  useEffect(() => {
+    if (!actief) return;
+    const el = actief.el;
+    const b = () => bewaarRef.current();
+    const a = () => annuleerRef.current();
+    el.addEventListener("bw-bewaar", b);
+    el.addEventListener("bw-annuleer", a);
+    return () => { el.removeEventListener("bw-bewaar", b); el.removeEventListener("bw-annuleer", a); };
+  }, [actief && actief.el]);
+
+  if (!actief || typeof document === "undefined") return null;
+  // Knoppen houden de tekst in focus (anders verdwijnt de balk bij het klikken).
+  const houd = e => e.preventDefault();
+  return createPortal(
+    <div className="bw-tekstbalk" style={{ top: actief.top, left: actief.left }} role="toolbar" aria-label="Tekst bewerken">
+      <button type="button" onMouseDown={houd} onClick={bewaar} disabled={actief.bezig} className="bw-tb-hoofd">
+        {actief.bezig ? "Bezig…" : "Bewaren"}
+      </button>
+      <button type="button" onMouseDown={houd} onClick={annuleer} disabled={actief.bezig}>Annuleren</button>
+      <button type="button" onMouseDown={houd} onClick={vorige} disabled={actief.bezig}>Vorige versie</button>
+      <span className="bw-tb-uitleg">
+        {actief.fout || (actief.alinea ? "Enter = nieuwe alinea · Esc = annuleren" : "Esc = annuleren")}
+      </span>
+    </div>,
+    document.body
+  );
+}
+
+const TEKST_BEWERK_CSS = `
+  .site .bw-tekst { outline: 2px dashed #FFC93C; outline-offset: 8px; cursor: text; border-radius: 2px; }
+  .site .bw-tekst:hover { outline-color: #ffe08a; }
+  .site .bw-tekst:focus { outline-style: solid; background: rgba(255, 201, 60, .06); }
+  .bw-tekstbalk { position: absolute; z-index: 1000; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    max-width: min(560px, calc(100vw - 24px)); background: #FFC93C; color: #0b0b0d; padding: 6px; border-radius: 6px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .5); font: 500 13px/1.2 Inter, system-ui, sans-serif; }
+  .bw-tekstbalk button { font: inherit; border: 1px solid rgba(11, 11, 13, .35); background: #fff3cc; color: #0b0b0d;
+    padding: 7px 12px; border-radius: 4px; cursor: pointer; }
+  .bw-tekstbalk button.bw-tb-hoofd { background: #0b0b0d; color: #fff; border-color: #0b0b0d; }
+  .bw-tekstbalk button:disabled { opacity: .6; cursor: default; }
+  .bw-tekstbalk .bw-tb-uitleg { padding: 0 6px; font-weight: 400; font-size: 12px; }
 `;

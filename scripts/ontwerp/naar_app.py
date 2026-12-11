@@ -458,7 +458,8 @@ def main():
                 '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room">'
                 '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
                 '<div class="wv-tekst">'
-                '<h2>Waar staan we voor?</h2>'
+                '<h2 data-tekst="home.waarvoor.titel">Waar staan we voor?</h2>'
+                '<div class="wv-alineas" data-tekst="home.waarvoor.tekst" data-soort="alinea">'
                 "<p>We zijn op een missie om creativiteit te verspreiden waar we maar kunnen, en we starten in Art Attack "
                 "Room. Wij geloven dat iedereen een creatieve uitlaatklep nodig heeft.</p>"
                 "<p>Dit is een plek waar vrienden, families en collega's elkaar op een andere manier leren kennen. Elk "
@@ -466,7 +467,7 @@ def main():
                 "inspireren door de mensen met wie je komt. Geen goed of fout, gewoon de vrijheid en de moed om iets te "
                 "proberen.</p>"
                 "<p>Je gaat niet alleen naar huis met iets wat je zelf gemaakt hebt, maar ook met een nieuwe ervaring. "
-                "En wie weet, het begin van een artistiek avontuur.</p>"
+                "En wie weet, het begin van een artistiek avontuur.</p></div>"
                 '</div></div></section>\n\n')
     h = paginas["home"]["html"]
     e = h.rfind("</section>", 0, h.index('<section id="ervaringen"')) + len("</section>")
