@@ -458,7 +458,7 @@ def main():
                 '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room" data-verplaats="home.waarvoor.foto">'
                 '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
                 '<div class="wv-tekst">'
-                '<h2 data-tekst="home.waarvoor.titel">Waar staan we voor?</h2>'
+                '<h2 data-tekst="home.waarvoor.titel" data-soort="regel">Waar staan we voor?</h2>'
                 '<div class="wv-alineas" data-tekst="home.waarvoor.tekst" data-soort="alinea">'
                 "<p>We zijn op een missie om creativiteit te verspreiden waar we maar kunnen, en we starten in Art Attack "
                 "Room. Wij geloven dat iedereen een creatieve uitlaatklep nodig heeft.</p>"
@@ -526,6 +526,17 @@ def main():
                            lambda m: '<a class="btn%s boeknu" href="%s">Reserveer →</a>' % (m.group(1) or "", m.group(2)),
                            p["html"])
         p["html"] = p["html"].replace("Book now →", "Reserveer →")
+    # Alle teksten aanpasbaar in de bewerkmodus (Robin, 13 dec 2026): elk tekst-
+    # element krijgt een vaste sleutel. Het voorvoegsel bepaalt welke pagina na
+    # een aanpassing vernieuwd wordt (lib/website/herbouw.js, padVoor).
+    import tekstplaatsen
+    voorvoegsels = {"/": "home", "/formules": "formules", "/teambuilding": "teambuilding"}
+    voorvoegsels.update({p["pad"]: "formule." + slug for slug, p in paginas["formule"].items()})
+    voorvoegsels.update({p["pad"]: slug for slug, p in paginas["extra"].items()})
+    aantal = 0
+    for pad, p in alle:
+        p["html"], n = tekstplaatsen.markeer(p["html"], voorvoegsels[pad])
+        aantal += n
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"
@@ -534,7 +545,7 @@ def main():
         "export const PAGINAS = %s;\n" % json.dumps(paginas, ensure_ascii=False, indent=1),
         encoding="utf-8")
     plaatsen = sorted(set(re.findall(r'data-foto="([^"]+)"', doel.read_text(encoding="utf-8"))))
-    print("geschreven:", doel.relative_to(REPO), "—", len(plaatsen), "fotoplaatsen")
+    print("geschreven:", doel.relative_to(REPO), "—", len(plaatsen), "fotoplaatsen,", aantal, "tekstplaatsen")
 
 
 if __name__ == "__main__":

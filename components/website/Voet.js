@@ -1,6 +1,8 @@
 import { LINKS } from "../../lib/website/links";
 import { openInstellingen } from "../../lib/website/toestemming";
 import CookieBanner from "./CookieBanner";
+import { BT } from "./Teksten";
+import { esc } from "../../lib/website/tekstHtml";
 
 // Voettekst van de website — bewust kort (advies bureau, dec 2026): adres (met
 // een link naar Google Maps), btw-nummer, Formules en Contact. Alle andere
@@ -34,29 +36,29 @@ export default function Voet() {
           <a className="brand" href={LINKS.home}><img src="/ontwerp/logo.png" alt="Art Attack Room" /></a>
         </div>
         <div>
-          <p className="fkop">Adres</p>
+          <p className="fkop"><BT k="voet.adres-kop">Adres</BT></p>
           <a className="fadres" href={MAPS} target="_blank" rel="noopener noreferrer">
             <span className="fpin" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path fill="#EA4335" d="M12 1.5a7.5 7.5 0 0 0-7.5 7.5c0 5.6 7.5 13.5 7.5 13.5S19.5 14.6 19.5 9A7.5 7.5 0 0 0 12 1.5z"/><circle cx="12" cy="9" r="2.8" fill="#7A1A12"/></svg></span>
-            <span>{ADRES.straat}<br />{ADRES.gemeente}</span>
+            <BT k="voet.adres" html={`${esc(ADRES.straat)}<br>${esc(ADRES.gemeente)}`} />
           </a>
         </div>
         <div>
-          <p className="fkop fkop-link"><a href={LINKS.formules}>Formules</a></p>
+          <p className="fkop fkop-link"><a href={LINKS.formules}><BT k="voet.formules">Formules</BT></a></p>
           <ul>
-            <li><a href={REVIEWS} target="_blank" rel="noopener noreferrer">Reviews</a></li>
-            <li><a href="/faq">FAQ</a></li>
+            <li><a href={REVIEWS} target="_blank" rel="noopener noreferrer"><BT k="voet.reviews">Reviews</BT></a></li>
+            <li><a href="/faq"><BT k="voet.faq">FAQ</BT></a></li>
           </ul>
         </div>
         <div>
-          <p className="fkop">Contact</p>
+          <p className="fkop"><BT k="voet.contact-kop">Contact</BT></p>
           <ul className="fcontact">
-            <li><a href={LINKS.contact}><span className="fic" aria-hidden="true">✎</span><span className="ftx">Contactformulier</span></a></li>
+            <li><a href={LINKS.contact}><span className="fic" aria-hidden="true">✎</span><BT className="ftx" k="voet.contactformulier">Contactformulier</BT></a></li>
             <li><a href="tel:+32469409761"><span className="fic" aria-hidden="true">☎</span><span className="ftx">+32 469 40 97 61</span></a></li>
             <li><a href="mailto:artattackroom@gmail.com"><span className="fic" aria-hidden="true">✉</span><span className="ftx">artattackroom@gmail.com</span></a></li>
           </ul>
         </div>
         <div>
-          <p className="fkop">Volg ons</p>
+          <p className="fkop"><BT k="voet.volg-ons">Volg ons</BT></p>
           <div className="fsociaal">
             {SOCIAAL.map(([naam, url, pad]) => (
               <a key={naam} href={url} target="_blank" rel="noopener noreferrer" aria-label={naam} title={naam}>
@@ -67,16 +69,16 @@ export default function Voet() {
         </div>
       </div>
       <div className="fbot">
-        <span>© 2026 Art Attack Room · BTW {BTW}</span>
+        <BT k="voet.copyright">{`© 2026 Art Attack Room · BTW ${BTW}`}</BT>
         <div className="drips">
           <i className="drip" style={{ color: "var(--blauw)" }} /><i className="drip" style={{ color: "var(--violet)" }} />
           <i className="drip" style={{ color: "var(--turkoois)" }} /><i className="drip" style={{ color: "var(--geel)" }} />
           <i className="drip" style={{ color: "var(--flamingo)" }} />
         </div>
         <span>
-          <a className="flnk" href="/sitemap">Sitemap</a> · <a className="flnk" href={LINKS.privacy}>Privacybeleid</a> ·{" "}
-          <a className="flnk" href={LINKS.voorwaarden}>Algemene voorwaarden</a> ·{" "}
-          <button type="button" className="flnk ck-voetlink" onClick={openInstellingen}>Cookie-instellingen</button>
+          <a className="flnk" href="/sitemap"><BT k="voet.sitemap">Sitemap</BT></a> · <a className="flnk" href={LINKS.privacy}><BT k="voet.privacy">Privacybeleid</BT></a> ·{" "}
+          <a className="flnk" href={LINKS.voorwaarden}><BT k="voet.voorwaarden">Algemene voorwaarden</BT></a> ·{" "}
+          <button type="button" className="flnk ck-voetlink" onClick={openInstellingen}><BT k="voet.cookies">Cookie-instellingen</BT></button>
         </span>
       </div>
     </div>
