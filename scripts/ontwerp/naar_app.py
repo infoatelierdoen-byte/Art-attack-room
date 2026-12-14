@@ -482,10 +482,10 @@ def main():
     h = h[:b] + formulekeuze.html() + "\n" + h[e:]
     h = h.replace("<p>Elke formule krijgt een eigen foto. Hieronder zie je waar die komt en welk formaat ze moet hebben.</p>",
                   "<p>Kies een formule en ontdek wat bij jullie past.</p>", 1)
-    # Startscherm rustiger (Robin, 6 dec 2026): bovenregel en "Geschikt voor" weg.
+    # Startscherm rustiger (Robin, 6 dec 2026): bovenregel weg. De "Geschikt
+    # voor"-knoppen stonden er even niet, maar zijn terug (Robin, 14 dec 2026).
     h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
                   '<h1>', 1)
-    h = re.sub(r'\s*<div class="wie">.*?</div>\s*</div>', "", h, count=1, flags=re.S)
     # Geen kleine bovenregels ("02 — Het aanbod" enz.) boven de segmenten (Robin, 9 dec 2026).
     h = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>(?:<i class="drip"></i>)?(?:<span class="sno">[^<]*</span>)?[^<]*</span>',
                "", h)
