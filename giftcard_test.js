@@ -369,6 +369,84 @@ async function main() {
     log("Handmatige bon boven €500 geweigerd", capRejected);
     log("Cadeauboncode is 10 tekens lang (was 8)", /^AAR-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{10}$/.test(dsCard.code), dsCard.code);
 
+    // ---- Factuur bij een gekochte cadeaubon (nov 2026) ----
+    // Billit wordt hier vervangen door een stub: zo zien we precies wat er
+    // naar Billit zou gaan, zonder echte facturen.
+    {
+      const billit = require(path.join(PROJECT, "lib/billit.js"));
+      const echt = { isConfigured: billit.isConfigured, createSalesInvoice: billit.createSalesInvoice };
+      const verstuurd = [];
+      let laatFalen = false;
+      billit.isConfigured = () => true;
+      billit.createSalesInvoice = async (args) => {
+        if (laatFalen) throw new Error("Billit tijdelijk onbereikbaar (test)");
+        verstuurd.push(args);
+        return { orderId: 900000 + verstuurd.length };
+      };
+
+      let geweigerd = false;
+      try {
+        await store.createGiftCardPurchase({
+          amount: 50, purchaser: { name: "Bedrijf Zonder BTW", email: "a@b.be" },
+          invoiceRequested: true, invoiceDetails: { vatNumber: "  " }
+        });
+      } catch (e) { geweigerd = /BTW-nummer/.test(e.message); }
+      log("Cadeaubon met factuur zonder BTW-nummer wordt geweigerd", geweigerd);
+
+      const { payment: fp } = await store.createGiftCardPurchase({
+        amount: 80, purchaser: { name: "Jan Peeters", email: "jan@acme.be" },
+        invoiceRequested: true, invoiceDetails: { vatNumber: "BE0123456789", companyName: "Acme NV" }
+      });
+      const fStatus = await mollie.getPaymentStatus(fp.id);
+      const m = fStatus.metadata || {};
+      log("Factuurgegevens reizen mee met de Mollie-betaling",
+          m.invoiceRequested === true && m.invoiceVatNumber === "BE0123456789" && m.invoiceCompanyName === "Acme NV", JSON.stringify(m));
+
+      const fCard = await store.fulfillGiftCardPurchase({
+        amount: m.amount, purchaserName: m.purchaserName, purchaserEmail: m.purchaserEmail,
+        recipientNote: m.recipientNote, molliePaymentId: fStatus.id,
+        invoiceRequested: m.invoiceRequested, invoiceVatNumber: m.invoiceVatNumber, invoiceCompanyName: m.invoiceCompanyName
+      });
+      const { rows: fRow } = await pool.query("SELECT * FROM gift_cards WHERE id = $1", [fCard.id]);
+      log("Factuur aangemaakt in Billit na betaling", verstuurd.length === 1, `${verstuurd.length} factuur/facturen`);
+      const f = verstuurd[0] || {};
+      log("Factuur: juist bedrag, bedrijf en BTW-nummer",
+          f.amountIncl === 80 && f.invoiceVatNumber === "BE0123456789" && f.invoiceCompanyName === "Acme NV", JSON.stringify(f));
+      log("Factuur: eigen ordernummer AAR-BON-…", /^AAR-BON-/.test(f.orderNumber || ""), f.orderNumber);
+      log("Billit-ID bewaard bij de cadeaubon", fRow[0].billit_invoice_id === "900001" && fRow[0].invoice_requested === true, fRow[0].billit_invoice_id);
+
+      await store.fulfillGiftCardPurchase({ amount: m.amount, purchaserName: m.purchaserName, purchaserEmail: m.purchaserEmail,
+        molliePaymentId: fStatus.id, invoiceRequested: true, invoiceVatNumber: m.invoiceVatNumber });
+      log("Herhaalde webhook maakt geen tweede factuur", verstuurd.length === 1, `${verstuurd.length}`);
+
+      // Billit faalt bij de eerste poging: de bon bestaat wel, de factuur volgt bij de volgende webhook.
+      const { payment: fp2 } = await store.createGiftCardPurchase({
+        amount: 30, purchaser: { name: "Lien", email: "lien@firma.be" },
+        invoiceRequested: true, invoiceDetails: { vatNumber: "BE0999999999" }
+      });
+      const s2 = await mollie.getPaymentStatus(fp2.id);
+      const args2 = { amount: s2.metadata.amount, purchaserName: s2.metadata.purchaserName, purchaserEmail: s2.metadata.purchaserEmail,
+        molliePaymentId: s2.id, invoiceRequested: true, invoiceVatNumber: s2.metadata.invoiceVatNumber };
+      laatFalen = true;
+      const c2 = await store.fulfillGiftCardPurchase(args2);
+      const { rows: r2 } = await pool.query("SELECT billit_invoice_id FROM gift_cards WHERE id = $1", [c2.id]);
+      log("Mislukte factuur houdt de cadeaubon niet tegen", !!c2.code && r2[0].billit_invoice_id === null);
+      laatFalen = false;
+      await store.fulfillGiftCardPurchase(args2);
+      const { rows: r3 } = await pool.query("SELECT billit_invoice_id FROM gift_cards WHERE id = $1", [c2.id]);
+      log("Volgende webhook maakt de ontbrekende factuur alsnog", !!r3[0].billit_invoice_id, r3[0].billit_invoice_id);
+
+      const voor = verstuurd.length;
+      const { payment: fp3 } = await store.createGiftCardPurchase({ amount: 25, purchaser: { name: "Zonder Factuur", email: "z@f.be" } });
+      const s3 = await mollie.getPaymentStatus(fp3.id);
+      await store.fulfillGiftCardPurchase({ amount: s3.metadata.amount, purchaserName: s3.metadata.purchaserName,
+        purchaserEmail: s3.metadata.purchaserEmail, molliePaymentId: s3.id, invoiceRequested: s3.metadata.invoiceRequested === true });
+      log("Zonder factuurvraag gaat er niets naar Billit", verstuurd.length === voor);
+
+      billit.isConfigured = echt.isConfigured;
+      billit.createSalesInvoice = echt.createSalesInvoice;
+    }
+
     // Bij het afsluiten sluit embedded-postgres de server terwijl `pg` soms nog
     // een inactieve verbinding openhoudt. Die gooit dan een niet-afgevangen
     // 'error'-event ('terminating connection due to administrator command'),

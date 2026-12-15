@@ -1,11 +1,15 @@
-// De startpagina van art-attack-room.vercel.app opent meteen de back-end
-// (Robin, 30 nov 2026). De klantwidget (/widget) en de cadeaubon
-// (/widget/cadeaubon) blijven gewoon bestaan: de Wix-site gebruikt ze nog.
-// Na de verhuis wordt deze startpagina de nieuwe website.
-export function getServerSideProps() {
-  return { redirect: { destination: "/backend", permanent: false } };
+import OntwerpPagina from "../components/website/OntwerpPagina";
+import { PAGINAS } from "../lib/website/paginas";
+import { paginaProps } from "../lib/website/paginaProps";
+
+// De homepagina van de nieuwe website, uit het ontwerp (nov 2026).
+// De back-end blijft op /backend, de boekingen op /boeken.
+export default function Home({ pagina, fotos, galerijen, teksten, plaatsingen }) {
+  return <OntwerpPagina pagina={pagina} fotos={fotos} galerijen={galerijen} teksten={teksten} plaatsingen={plaatsingen} huidig="home" />;
 }
 
-export default function Home() {
-  return null;
+// De inhoud wordt bij het bouwen ingevuld, zodat de paginabundel niet alle
+// pagina's van de site meestuurt.
+export function getStaticProps() {
+  return paginaProps(PAGINAS.home);
 }

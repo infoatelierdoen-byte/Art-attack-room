@@ -1,0 +1,552 @@
+#!/usr/bin/env python3
+"""Zet de ontwerppagina's om naar inhoud voor de app (lib/website/paginas.js).
+
+Gebruik (vanuit de repository):
+    ONTWERP_HOME=/pad/naar/index.html python3 scripts/ontwerp/naar_app.py
+
+Wat er gebeurt:
+  - de homepagina (alles tussen navigatie en voettekst) en de pagina's uit
+    build_formulepaginas.py en build_sub.py worden opgehaald;
+  - links naar ontwerpbestanden worden interne adressen (/formules/<slug>,
+    /teambuilding, /boeken, de juiste /contact-pagina);
+  - ingebedde afbeeldingen (data:) worden bestanden in public/ontwerp/;
+  - elk fotovak (class "shot") krijgt data-foto="<plaats>" en een label, zodat
+    de app er in de bewerkmodus een foto op kan laten slepen.
+Navigatie en voettekst komen in de app uit components/website (Nav, Voet).
+"""
+import base64
+import hashlib
+import json
+import os
+import pathlib
+import re
+import sys
+
+HIER = pathlib.Path(__file__).resolve().parent
+REPO = HIER.parent.parent
+sys.path.insert(0, str(HIER))
+
+import basis  # noqa: E402
+import build_formulepaginas as bf  # noqa: E402
+import build_sub as bs  # noqa: E402
+import build_extra as be  # noqa: E402
+import build_faq as bq  # noqa: E402
+import build_steden as bst  # noqa: E402
+import formulekeuze  # noqa: E402
+import unicodedata  # noqa: E402
+from formules_data import FORMULES  # noqa: E402
+
+PUBLIEK = REPO / "public" / "ontwerp"
+EXT = {"image/gif": "gif", "image/webp": "webp", "image/png": "png",
+       "image/jpeg": "jpg", "image/svg+xml": "svg"}
+
+# Waar "contactformulier" naartoe gaat, per formule (Robin, nov 2026: aparte
+# formulieren voor teambuilding en groepen, om campagnes te kunnen volgen).
+CONTACT_PER_FORMULE = {
+    "teambuilding-formule": "/contact/teambuilding",
+    "action-painting": "/contact/groepen",
+    "fluid-art": "/contact/groepen",
+    "blacklight-edition": "/contact/groepen",
+    "groepen-vrijgezellen": "/contact/groepen",
+}
+
+TITEL_NAAR_SLUG = {
+    "Action Painting": "action-painting",
+    "Action Painting — Teambuilding": "teambuilding-formule",
+    "Art Attack Room — Groepen / vrijgezellen": "groepen-vrijgezellen",
+    "Fluid Art": "fluid-art",
+    "Abstracte schilderworkshop op locatie": "op-locatie",
+    "Keramiek of houtbrand workshops": "keramiek-houtbrand",
+    "Special Rooms": "spin-art",
+    "Art Attack Room BLACKLIGHT edition": "blacklight-edition",
+}
+
+FORMULE_FOTOS = ["sfeer", "detail", "ruimte", "actie", "resultaat"]
+
+# Paginatitels voor Google: zoekwoord vooraan, hoogstens 60 tekens.
+FORMULE_TITELS = {
+    "action-painting": "Action painting in een privéruimte | Art Attack Room",
+    "fluid-art": "Fluid art workshop bij Gent | Art Attack Room",
+    "blacklight-edition": "Blacklight schilderen met fluoverf | Art Attack Room",
+    "groepen-vrijgezellen": "Vrijgezellen en groepen: verf gooien | Art Attack Room",
+    "op-locatie": "Schilderworkshop op locatie | Art Attack Room",
+    "keramiek-houtbrand": "Keramiek en houtbrand workshops | Art Attack Room",
+    "spin-art": "Spin art (begin 2027) | Art Attack Room",
+    "teambuilding-formule": "Teambuilding met action painting | Art Attack Room",
+}
+
+SITE = "https://www.artattackroom.be"
+
+# Gestructureerde gegevens over het bedrijf (schema.org), op de homepagina.
+BEDRIJF = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "@id": SITE + "/#bedrijf",
+    "name": "Art Attack Room",
+    "description": "Splatter studio in Erpe-Mere bij Gent: action painting, blacklight en fluid art "
+                   "in een privéruimte, voor duo's, groepen, vrijgezellen en teambuilding.",
+    "url": SITE + "/",
+    "telephone": "+32 469 40 97 61",
+    "vatID": "BE1036174883",
+    "email": "artattackroom@gmail.com",
+    "image": SITE + "/ontwerp/logo.png",
+    "logo": SITE + "/ontwerp/logo.png",
+    "priceRange": "€€",
+    "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Oudenaardsesteenweg 701",
+        "postalCode": "9420",
+        "addressLocality": "Erpe-Mere",
+        "addressCountry": "BE",
+    },
+    "areaServed": ["Gent", "Aalst", "Brussel", "Oost-Vlaanderen", "West-Vlaanderen"],
+    # Geen vaste openingsuren, enkel op reservatie; dit zijn de momenten waarop
+    # er meestal workshops zijn (Robin, 30 nov 2026).
+    "openingHoursSpecification": [
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Wednesday", "opens": "14:00", "closes": "20:30"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Thursday", "opens": "13:30", "closes": "20:00"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": "Friday", "opens": "14:00", "closes": "18:00"},
+        {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "11:00", "closes": "18:00"},
+    ],
+    "sameAs": [
+        "https://www.instagram.com/artattackroom/",
+        "https://www.facebook.com/profile.php?id=61568256254347",
+        "https://www.linkedin.com/company/105666137/",
+        "https://www.tiktok.com/@atelierdoenartattackroom",
+    ],
+}
+
+
+def kruimelpad(*stappen):
+    """stappen: (naam, pad) van de homepagina naar de pagina zelf."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": i + 1, "name": naam, "item": SITE + pad}
+            for i, (naam, pad) in enumerate([("Home", "/")] + list(stappen))
+        ],
+    }
+
+
+def faq_gegevens(vragen):
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": v, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for v, a in vragen
+        ],
+    }
+
+
+FORMULE_NAAM = {f["slug"]: re.sub(r"<[^>]+>", "", f["titel"]).replace("&amp;", "&") for f in FORMULES}
+DETAIL = {"sfeer": "sfeerbeeld", "detail": "handen, verf en materiaal", "ruimte": "de ruimte",
+          "actie": "mensen in actie", "resultaat": "het resultaat"}
+
+
+def alt_voor(plaats, label, kort):
+    """Standaardbeschrijving (alt-tekst) van een fotovak, voor Google en
+    schermlezers. In de bewerkmodus per foto aan te passen."""
+    d = plaats.split(".")
+    if plaats == "home.hero":
+        return "Action painting bij Art Attack Room: verf spatten op een groot doek"
+    if plaats == "home.teambuilding":
+        return "Teambuilding met verf bij Art Attack Room"
+    if plaats == "home.overons":
+        return "Annelies en Robin, oprichters van Art Attack Room"
+    if plaats == "home.goededoel.dierenasiel":
+        return "Steun van Art Attack Room aan het Dierenasiel van Gent"
+    if plaats == "home.goededoel.warriors":
+        return "Steun van Art Attack Room aan Warriors Against Cancer"
+    if d[0] == "formule" and len(d) == 3:
+        naam = FORMULE_NAAM.get(d[1], "Workshop")
+        return "%s bij Art Attack Room" % naam if d[2] == "kaart" else "%s — %s" % (naam, DETAIL.get(d[2], d[2]))
+    if d[0] == "team":
+        if "annelies" in d[1]:
+            return "Annelies en Robin, oprichters van Art Attack Room"
+        if "team" in d[1]:
+            return "Het team van Art Attack Room"
+        return "%s, lesgever bij Art Attack Room" % d[1].replace("-", " ").title().replace("Chimene", "Chimène")
+    if d[0].startswith("rage_room_"):
+        stad = kort.replace("Rage room ", "")
+        nr = re.search(r"(\d+)$", d[1])
+        return "Rage room met verf voor %s: action painting bij Art Attack Room%s" % (stad, " (%s)" % nr.group(1) if nr else "")
+    hint = label.split(" — ")[-1].strip()
+    return "%s — %s" % (hint, kort) if hint else kort
+
+
+def met_alt(html, kort):
+    def zet(m):
+        return '%s data-alt="%s"' % (m.group(0), alt_voor(m.group(1), m.group(2).replace("&quot;", '"'), kort).replace('"', "&quot;"))
+    return re.sub(r'data-foto="([^"]+)" data-label="([^"]*)"', zet, html)
+
+
+def controleer_lengtes(paginas):
+    """Waarschuwt bij te lange titels (> 60) en omschrijvingen (> 155 tekens)."""
+    fout = []
+    for pad, p in paginas:
+        if len(p["titel"]) > 60:
+            fout.append("titel %d tekens: %s — %s" % (len(p["titel"]), pad, p["titel"]))
+        if len(p.get("beschrijving", "")) > 155:
+            fout.append("omschrijving %d tekens: %s" % (len(p["beschrijving"]), pad))
+    for f in fout:
+        print("LET OP:", f)
+    return not fout
+
+
+def data_naar_bestand(html):
+    def vervang(m):
+        mime, b64 = m.group(1), m.group(2)
+        ruw = base64.b64decode(b64)
+        naam = "%s.%s" % (hashlib.sha1(ruw).hexdigest()[:10], EXT.get(mime, "bin"))
+        PUBLIEK.mkdir(parents=True, exist_ok=True)
+        doel = PUBLIEK / naam
+        if not doel.exists():
+            doel.write_bytes(ruw)
+        return "/ontwerp/" + naam
+    return re.sub(r"data:([\w/+.-]+);base64,([A-Za-z0-9+/=]+)", vervang, html)
+
+
+def links(html, contact="/contact"):
+    html = html.replace("https://art-attack-room.vercel.app/widget/cadeaubon", "/cadeaubon")
+    html = html.replace("https://art-attack-room.vercel.app/widget", "/boeken")
+    html = re.sub(r'href="formule-([a-z0-9-]+)\.html"', r'href="/formules/\1"', html)
+    html = html.replace('href="teambuilding.html"', 'href="/teambuilding"')
+    html = html.replace('href="formules.html"', 'href="/formules"')
+    html = html.replace('href="index.html#contact"', 'href="%s"' % contact)
+    html = re.sub(r'href="index\.html#([a-z]+)"', r'href="/#\1"', html)
+    html = html.replace('href="index.html"', 'href="/"')
+    return html
+
+
+def fotovakken(html, plaatsen):
+    """Geeft elk fotovak een plaats. `plaatsen(i, rest)` kiest de naam voor het
+    i-de vak; `rest` is de html vanaf dat vak (om bv. de titel te lezen)."""
+    uit, i, pos = [], 0, 0
+    patroon = re.compile(r'<div class="([^"]*\bshot\b[^"]*)"([^>]*)>(.*?)</div>', re.S)
+    for m in patroon.finditer(html):
+        binnen = m.group(3)
+        sl = re.search(r'<span class="sl">(.*?)</span>', binnen, re.S)
+        sh = re.search(r'<span class="sh">(.*?)</span>', binnen, re.S)
+        label = " — ".join(re.sub(r"\s+", " ", x.group(1)).strip() for x in (sl, sh) if x)
+        plaats = plaatsen(i, html[m.end():])
+        uit.append(html[pos:m.start()])
+        uit.append('<div class="%s"%s data-foto="%s" data-label="%s">%s</div>'
+                   % (m.group(1), m.group(2), plaats, label.replace('"', "&quot;"), binnen))
+        pos = m.end()
+        i += 1
+    uit.append(html[pos:])
+    return "".join(uit), i
+
+
+def galerijen(html):
+    """Fotoreeksen waarvan Robin zelf het aantal, de volgorde en het formaat kiest
+    (dec 2026): de blokken "Zo ziet het eruit" op de formulepagina's
+    (class "fotos") en de galerijen op de rage-room-, foto- en collectiepagina
+    (class "galerij"). De container krijgt data-galerij (de naam van de reeks)
+    en data-vakken (de oude vaste vakken, in volgorde: hun foto's vormen de
+    startinhoud tot de reeks voor het eerst bewerkt wordt)."""
+    uit, pos = [], 0
+    for m in re.finditer(r'<div class="(fotos|galerij(?: [^"]*)?)">', html):
+        if m.start() < pos:
+            continue
+        diepte, i = 1, m.end()
+        for t in re.finditer(r'<(/?)div\b[^>]*>', html[m.end():]):
+            diepte += -1 if t.group(1) else 1
+            if diepte == 0:
+                i = m.end() + t.end()
+                break
+        blok = html[m.start():i]
+        vakken = re.findall(r'data-foto="([^"]+)"', blok)
+        if not vakken:
+            continue
+        sleutel = os.path.commonprefix(vakken)
+        sleutel = sleutel.rsplit(".", 1)[0] if "." in sleutel else sleutel
+        sleutel = sleutel.rstrip(".-")
+        if vakken[0].startswith("collectie.werk"):
+            sleutel = "collectie.werk"
+        uit.append(html[pos:m.start()])
+        uit.append('<div class="%s" data-galerij="%s" data-vakken="%s">' % (m.group(1), sleutel, ",".join(vakken)))
+        uit.append(html[m.end():i])
+        pos = i
+    uit.append(html[pos:])
+    # Ontwerpzin die niet meer klopt zodra er foto's staan.
+    return "".join(uit).replace("<p>Foto's van deze workshop — nog toe te voegen.</p>", "")
+
+
+def segmenten(html):
+    """Homepagina (advies bureau, dec 2026): de segmenten wisselen af van
+    achtergrond, zwart en donkergrijs. Elk tweede segment krijgt de klasse
+    seg-grijs (het teambuildingblok telt mee maar houdt zijn eigen achtergrond)."""
+    teller = [0]
+
+    def zet(m):
+        tag = m.group(0)
+        i = teller[0]
+        teller[0] += 1
+        # Omgedraaid (Robin, 6 dec 2026): eerste segment donkergrijs, formules zwart, enzovoort.
+        # Sinds 10 dec 2026: formules donkergrijs (het zwarte startscherm loopt erin over),
+        # "Waar staan we voor?" zwart, enzovoort.
+        if i % 2 == 1 or 'class="team"' in tag:
+            return tag
+        if 'class="' in tag:
+            return tag.replace('class="', 'class="seg-grijs ', 1)
+        return tag.replace("<section", '<section class="seg-grijs"', 1)
+
+    return re.sub(r"<section\b[^>]*>", zet, html)
+
+
+def koppen(html, lijsten_als_h2=False):
+    """Koppen in de juiste volgorde voor Google en schermlezers (nov 2026):
+    de kleine kopjes van de infokaartjes worden h3 in plaats van h4, en op
+    pagina's waar de lijstjes direct onder de h1 staan worden hun titels h2.
+    Het uitzicht blijft gelijk (zie lib/website/aanvulling.js)."""
+    html = re.sub(r"<h4>(.*?)</h4>", r'<h3 class="ic-kop">\1</h3>', html, flags=re.S)
+    if lijsten_als_h2:
+        html = re.sub(r'<div class="lst"><h3>(.*?)</h3>', r'<div class="lst"><h2 class="lst-kop">\1</h2>',
+                      html, flags=re.S)
+    return html
+
+
+def kaart_slug(rest):
+    t = re.search(r"<h3>(.*?)</h3>", rest, re.S).group(1).strip()
+    return TITEL_NAAR_SLUG[t]
+
+
+def home():
+    h = pathlib.Path(basis.HOME).read_text(encoding="utf-8")
+    body = h[h.find("</nav>") + 6:h.find("<footer>")]
+    vast = {0: "home.hero", 9: "home.teambuilding", 10: "home.goededoel.dierenasiel",
+            11: "home.goededoel.warriors", 12: "home.overons"}
+
+    def plaats(i, rest):
+        if i in vast:
+            return vast[i]
+        return "formule.%s.kaart" % kaart_slug(rest)
+
+    body = links(data_naar_bestand(body))
+    # De formulekaarten wijzen in het ontwerp naar de boekingswidget; nu elke
+    # formule een eigen pagina heeft, gaan ze daarheen (zoals op /formules).
+    def kaartlink(m):
+        slug = TITEL_NAAR_SLUG[re.search(r"<h3>(.*?)</h3>", m.group(0), re.S).group(1).strip()]
+        return re.sub(r'(<a class="st"[^>]*href=")[^"]*"', r'\g<1>/formules/%s"' % slug, m.group(0))
+    body = re.sub(r'<article class="f[ "].*?</article>', kaartlink, body, flags=re.S)
+    body = body.replace('href="#contact">Vraag een offerte', 'href="/contact/teambuilding">Vraag een offerte')
+    # Openingsuren (Robin, 30 nov 2026): geen vaste uren, enkel op reservatie;
+    # dit zijn de momenten waarop er meestal workshops zijn.
+    body = body.replace(
+        '<span class="todo">In te vullen — of enkel tijdens geboekte sessies?</span>',
+        'Enkel op reservatie. Meestal open:<br>wo 14:00–20:30 · do 13:30–20:00<br>'
+        'vr 14:00–18:00 · za en zo 11:00–18:00')
+    body = koppen(body)
+    # De contactgegevens onderaan hebben geen zichtbare sectiekop.
+    body = body.replace('<section id="contact" class="nastrook"><div class="wrap">',
+                        '<section id="contact" class="nastrook"><div class="wrap">'
+                        '<h2 class="sr-only">Contact</h2>', 1)
+    # "Alles op een rijtje" wordt een FAQ onderaan de pagina (Robin, 9 dec 2026).
+    a = body.index('<section class="seg-grijs" id="praktisch">') if '<section class="seg-grijs" id="praktisch">' in body \
+        else body.index('<section id="praktisch"')
+    body = body[:a] + body[body.index("</section>", a) + len("</section>"):]
+    c = body.index('<section id="contact"')
+    c = body.rfind('<div class="bstrook', 0, c) if body.rfind('<div class="bstrook', 0, c) > body.rfind("</section>", 0, c) else c
+    body = body[:c] + bq.home_blok() + body[c:]
+    body, n = fotovakken(body, plaats)
+    assert n == 13, "verwacht 13 fotovakken op de homepagina, gevonden: %d" % n
+    return {
+        "titel": "Art Attack Room | Action painting & splatter studio bij Gent",
+        "beschrijving": "Gooi, spat en druppel verf in een privéruimte bij Gent: action painting, "
+                        "blacklight en fluid art voor duo's, groepen, vrijgezellen en teambuilding.",
+        "html": body.strip(),
+        # Opmaak van de vragenlijst (dezelfde als op /faq en de rage-roompagina's).
+        "css": "\n".join(r.strip() + "}" for r in be.EXTRA.split("}")
+                          if r.strip().startswith((".vragen", ".e-tekst")) and "{" in r),
+    }
+
+
+def formules_overzicht():
+    html, n = fotovakken(links(bs.FORM), lambda i, rest: "formule.%s.kaart" % kaart_slug(rest))
+    # Op /formules staan de kaarten direct onder de h1: hun titels worden h2.
+    html = re.sub(r"(<article class=\"f[^>]*>.*?)<h3>(.*?)</h3>", r'\1<h2 class="f-kop">\2</h2>', html, flags=re.S)
+    assert n == 8
+    return {"titel": "Workshops en prijzen | Art Attack Room bij Gent", "kort": "Formules",
+            "beschrijving": "Action painting vanaf €53 p.p., blacklight, fluid art, teambuilding, "
+                            "vrijgezellen en workshops op locatie. Alle formules en prijzen op een rij.",
+            "_oud": "Alle workshops van Art Attack Room op een rij: action painting, "
+                            "fluid art, blacklight, groepen, teambuilding en op locatie.",
+            "html": html.strip(), "css": bs.EXTRA}
+
+
+def teambuilding():
+    html, n = fotovakken(links(bs.TEAM, "/contact/teambuilding"), lambda i, rest: "teambuilding.%d" % i)
+    return {"titel": "Creatieve teambuilding met verf bij Gent | Art Attack Room", "kort": "Teambuilding",
+            "beschrijving": "Teambuilding met verf in Erpe-Mere of op jullie locatie: "
+                            "privéruimte, alle materiaal en begeleiding inbegrepen.",
+            "html": html.strip(), "css": bs.EXTRA_T}
+
+
+def formule(f):
+    contact = CONTACT_PER_FORMULE.get(f["slug"], "/contact")
+    html, n = fotovakken(koppen(links(bf.bouw(f), contact), lijsten_als_h2=True),
+                         lambda i, rest: "formule.%s.%s" % (f["slug"], FORMULE_FOTOS[i]))
+    assert n == len(FORMULE_FOTOS)
+    tekst = re.sub(r"<[^>]+>", "", f["intro"][0]).replace("&amp;", "&")
+    if len(tekst) > 155:
+        tekst = tekst[:152].rsplit(" ", 1)[0] + "…"
+    return {"titel": FORMULE_TITELS[f["slug"]], "naam": f["titel"], "kort": f["titel"],
+            "kleur": f["kleur"], "beschrijving": tekst, "html": html.strip()}
+
+
+def slugify(t):
+    t = unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", t.lower()).strip("-")[:40]
+
+
+def extra(pad, p):
+    """Overige pagina's (team, foto's, rage room, ...): elk fotovak krijgt een
+    plaats op basis van zijn omschrijving, bv. team.isabelle."""
+    html = koppen(links(p["html"]), lijsten_als_h2=(pad == "vacatures"))
+    namen = []
+    for sh in re.findall(r'<div class="[^"]*\bshot\b[^"]*"[^>]*>.*?<span class="sh">(.*?)</span>', html, re.S):
+        naam = "%s.%s" % (pad.replace("-", "_"), slugify(sh.replace("&amp;", "en")))
+        assert naam not in namen, "dubbele fotoplaats " + naam
+        namen.append(naam)
+    html, n = fotovakken(html, lambda i, rest: namen[i])
+    assert n == len(namen)
+    # Een vak met class "hero-kopie" toont dezelfde foto of hetzelfde filmpje als
+    # bovenaan de homepagina (rage-roompagina's, Robin 3 dec 2026).
+    html = re.sub(r'(<div class="[^"]*\bhero-kopie\b[^"]*") data-foto="[^"]+"', r'\1 data-foto="home.hero"', html)
+    return dict(p, html=html.strip())
+
+
+def contactlinks(html):
+    """Elk woord "contactformulier" in de lopende tekst wordt een link naar
+    /contact (Robin, 3 dec 2026). Tekst die al in een link of knop staat, en
+    attributen, blijven ongemoeid."""
+    uit, in_a = [], 0
+    for stuk in re.split(r"(<[^>]+>)", html):
+        if stuk.startswith("<"):
+            if re.match(r"<a[\s>]", stuk, re.I):
+                in_a += 1
+            elif re.match(r"</a>", stuk, re.I):
+                in_a = max(0, in_a - 1)
+            uit.append(stuk)
+        elif in_a:
+            uit.append(stuk)
+        else:
+            uit.append(re.sub(r"\b([Cc]ontactformulier)\b", r'<a href="/contact">\1</a>', stuk))
+    return "".join(uit)
+
+
+def main():
+    paginas = {
+        "home": home(),
+        "formules": formules_overzicht(),
+        "teambuilding": teambuilding(),
+        "formuleCss": bf.EXTRA,
+        "formule": {f["slug"]: formule(f) for f in FORMULES},
+        "extraCss": be.EXTRA,
+        "extra": {pad: extra(pad, p) for pad, p in {**be.paginas(), **bq.paginas(), **bst.paginas()}.items()},
+    }
+
+    # Adres, gestructureerde gegevens en de controle op lengtes.
+    paginas["home"].update(pad="/", jsonld=[BEDRIJF, faq_gegevens(be.faq_tekst_(bq.home_vragen()))])
+    # Segment "Waar staan we voor?" na de formules, voorstel B: foto tot tegen de
+    # linkerrand, tekst rechts (Robin, 9 en 10 dec 2026).
+    waarvoor = ('<section class="waarvoor" id="waar-staan-we-voor"><div class="wv-in">'
+                '<div class="shot wv-foto" data-foto="home.waarvoor" data-label="Waar staan we voor · liggend of staand '
+                '— Sfeerbeeld: bezoekers aan het schilderen" data-alt="Bezoekers aan het schilderen bij Art Attack Room" data-verplaats="home.waarvoor.foto">'
+                '<span class="sl">Foto</span><span class="sh">Sfeerbeeld: bezoekers aan het schilderen</span></div>'
+                '<div class="wv-tekst">'
+                '<h2 data-tekst="home.waarvoor.titel" data-soort="regel">Waar staan we voor?</h2>'
+                '<div class="wv-alineas" data-tekst="home.waarvoor.tekst" data-soort="alinea">'
+                "<p>We zijn op een missie om creativiteit te verspreiden waar we maar kunnen, en we starten in Art Attack "
+                "Room. Wij geloven dat iedereen een creatieve uitlaatklep nodig heeft.</p>"
+                "<p>Dit is een plek waar vrienden, families en collega's elkaar op een andere manier leren kennen. Elk "
+                "bezoek is een nieuwe manier om niet alleen je eigen creatieve kant te ontdekken, maar ook om je te laten "
+                "inspireren door de mensen met wie je komt. Geen goed of fout, gewoon de vrijheid en de moed om iets te "
+                "proberen.</p>"
+                "<p>Je gaat niet alleen naar huis met iets wat je zelf gemaakt hebt, maar ook met een nieuwe ervaring. "
+                "En wie weet, het begin van een artistiek avontuur.</p></div>"
+                '</div></div></section>\n\n')
+    h = paginas["home"]["html"]
+    e = h.rfind("</section>", 0, h.index('<section id="ervaringen"')) + len("</section>")
+    paginas["home"]["html"] = h[:e] + "\n\n" + waarvoor + h[e:]
+
+    paginas["home"]["html"] = segmenten(paginas["home"]["html"])
+    # Formule-overzicht: vijf hoofdformules die op de homepagina openklappen (5 dec 2026).
+    h = paginas["home"]["html"]
+    a = h.index('id="formules"')
+    b = h.index('<div class="grid mid">', a)
+    e = h.index("</div></section>", b)
+    h = h[:b] + formulekeuze.html() + "\n" + h[e:]
+    h = h.replace("<p>Elke formule krijgt een eigen foto. Hieronder zie je waar die komt en welk formaat ze moet hebben.</p>",
+                  "<p>Kies een formule en ontdek wat bij jullie past.</p>", 1)
+    # Startscherm rustiger (Robin, 6 dec 2026): bovenregel weg. De "Geschikt
+    # voor"-knoppen stonden er even niet, maar zijn terug (Robin, 14 dec 2026).
+    h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
+                  '<h1>', 1)
+    # Geen kleine bovenregels ("02 — Het aanbod" enz.) boven de segmenten (Robin, 9 dec 2026).
+    h = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>(?:<i class="drip"></i>)?(?:<span class="sno">[^<]*</span>)?[^<]*</span>',
+               "", h)
+    h = h.replace('<h2 style="margin-top:10px">', "<h2>")
+    paginas["home"]["html"] = h
+    paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
+    paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
+    for slug, p in paginas["formule"].items():
+        # Elke formule krijgt een eigen FAQ-pagina (advies bureau, dec 2026).
+        if slug in bq.FAQ:
+            p["html"] += ('<section style="padding-top:0"><div class="wrap"><div class="pkop-knoppen" '
+                          'style="justify-content:center;margin-top:0"><a class="btn knop-zacht" '
+                          'href="/faq-%s">Veelgestelde vragen over %s →</a></div></div></section>'
+                          % (slug, bq.FAQ[slug]["naam"]))
+        p.update(pad="/formules/" + slug,
+                 jsonld=[kruimelpad(("Formules", "/formules"), (p["kort"], "/formules/" + slug))])
+    for slug, p in paginas["extra"].items():
+        p["pad"] = "/" + slug
+        p["jsonld"] = [kruimelpad((p.get("kort", p["titel"]), "/" + slug))]
+        if p.get("faq"):
+            p["jsonld"].append(faq_gegevens(p.pop("faq")))
+    paginas["formules"].pop("_oud", None)
+    alle = [("/", paginas["home"]), ("/formules", paginas["formules"]), ("/teambuilding", paginas["teambuilding"])]
+    alle += [(p["pad"], p) for p in paginas["formule"].values()] + [(p["pad"], p) for p in paginas["extra"].values()]
+    controleer_lengtes(alle)
+    for pad, p in alle:
+        p["html"] = galerijen(met_alt(p["html"], p.get("kort") or "Art Attack Room"))
+        # Cadeaubonknop in dezelfde stijl als "Book now" (advies bureau, dec 2026).
+        p["html"] = re.sub(r'<a class="bladknop" href="([^"]+)">\s*<span class="bk-bg"></span><span class="bk-tx">([^<]+)</span></a>',
+                           r'<a class="btn boeknu" href="\1">\2</a>', p["html"])
+        # Juist btw-nummer (Robin, 2 dec 2026).
+        p["html"] = re.sub(r"BE ?0672[ .]?920[ .]?474", "BE 1036.174.883", p["html"])
+        # Formulekaarten: "Op aanvraag" als linktekst wordt "Meer info" (Robin, dec 2026).
+        p["html"] = re.sub(r'(<a class="st"[^>]*>)Op aanvraag(</a>)', r"\1Meer info\2", p["html"])
+        p["html"] = contactlinks(p["html"])
+        # "Book now" heet voortaan "Reserveer", overal in dezelfde knopstijl (Robin, 9 dec 2026).
+        p["html"] = re.sub(r'<a class="btn( koraal)?" href="([^"]+)">Book now →</a>',
+                           lambda m: '<a class="btn%s boeknu" href="%s">Reserveer →</a>' % (m.group(1) or "", m.group(2)),
+                           p["html"])
+        p["html"] = p["html"].replace("Book now →", "Reserveer →")
+    # Alle teksten aanpasbaar in de bewerkmodus (Robin, 13 dec 2026): elk tekst-
+    # element krijgt een vaste sleutel. Het voorvoegsel bepaalt welke pagina na
+    # een aanpassing vernieuwd wordt (lib/website/herbouw.js, padVoor).
+    import tekstplaatsen
+    voorvoegsels = {"/": "home", "/formules": "formules", "/teambuilding": "teambuilding"}
+    voorvoegsels.update({p["pad"]: "formule." + slug for slug, p in paginas["formule"].items()})
+    voorvoegsels.update({p["pad"]: slug for slug, p in paginas["extra"].items()})
+    aantal = 0
+    for pad, p in alle:
+        p["html"], n = tekstplaatsen.markeer(p["html"], voorvoegsels[pad])
+        aantal += n
+    doel = REPO / "lib" / "website" / "paginas.js"
+    doel.write_text(
+        "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"
+        "// Inhoud van de websitepagina's uit het ontwerp (teksten en prijzen staan\n"
+        "// voorlopig vast; foto's worden per fotovak in de bewerkmodus gezet).\n"
+        "export const PAGINAS = %s;\n" % json.dumps(paginas, ensure_ascii=False, indent=1),
+        encoding="utf-8")
+    plaatsen = sorted(set(re.findall(r'data-foto="([^"]+)"', doel.read_text(encoding="utf-8"))))
+    print("geschreven:", doel.relative_to(REPO), "—", len(plaatsen), "fotoplaatsen,", aantal, "tekstplaatsen")
+
+
+if __name__ == "__main__":
+    main()

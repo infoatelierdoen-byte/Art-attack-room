@@ -211,7 +211,14 @@ CREATE TABLE gift_cards (
     mollie_payment_id   TEXT,               -- enkel bij source = 'purchased'
     expires_at          DATE,               -- NULL = verloopt niet (bv. geïmporteerde bonnen met eigen regels)
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    disabled_at         TIMESTAMPTZ
+    disabled_at         TIMESTAMPTZ,
+    invoice_requested    BOOLEAN NOT NULL DEFAULT FALSE, -- koper vroeg een factuur (migratie 011)
+    invoice_vat_number   TEXT,
+    invoice_company_name TEXT,
+    billit_invoice_id    TEXT,               -- NULL = (nog) geen factuur in Billit
+    herkomst             JSONB,              -- waar de koper vandaan kwam (migratie 013)
+    meta_verstuurd_op    TIMESTAMPTZ,        -- aankoop gemeld aan Meta (migratie 013)
+    bevestig_ref         TEXT                -- referentie in de terugkeer-URL na betaling (migratie 013)
 );
 
 CREATE INDEX idx_gift_cards_code ON gift_cards(code);
@@ -255,6 +262,10 @@ CREATE TABLE bookings (
     refunded_amount         NUMERIC(8,2) NOT NULL DEFAULT 0, -- bij annuleren: wat effectief terugbetaald is (kan minder zijn dan amount_due bij een gedeeltelijke terugbetaling/annuleringskost)
     refund_reason           TEXT,                            -- vrije notitie, bv. "annulering 2 dagen op voorhand, 20 EUR kost ingehouden"
     refunded_at             TIMESTAMPTZ,
+    herkomst                JSONB,                           -- waar de klant vandaan kwam, zie lib/herkomst.js (migratie 013)
+    doelgroep               TEXT,                            -- duo, kleine_groep, blacklight, fluid_art, ... (migratie 013)
+    nieuwe_klant            BOOLEAN,                         -- eerste betaalde boeking van dit e-mailadres (migratie 013)
+    meta_verstuurd_op       TIMESTAMPTZ,                     -- betaling gemeld aan Meta (migratie 013)
     created_at              TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -433,6 +444,90 @@ ORDER BY bookings_count DESC;
 --   zaterdag  11:00, 13:30, 16:00   (interval_weeks=1, end_date=NULL)
 --   zondag    11:00, 13:30, 16:00   (interval_weeks=1, end_date=NULL)
 -- Fluid Art: dinsdag 19:00, interval_weeks=2
+
+-- ---------------------------------------------------------------------------
+-- Foto's van de website (bewerkmodus) — zie migratie 012
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS site_foto_bestanden (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    mime        TEXT NOT NULL,
+    inhoud      BYTEA NOT NULL,
+    breedte     INT,
+    hoogte      INT,
+    grootte     INT NOT NULL,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS site_foto_plaatsen (
+    plaats      TEXT PRIMARY KEY,              -- bv. 'boeking.action_painting'
+    bestand_id  UUID NOT NULL REFERENCES site_foto_bestanden(id),
+    focus_x     NUMERIC(4,3) NOT NULL DEFAULT 0.5 CHECK (focus_x BETWEEN 0 AND 1),
+    focus_y     NUMERIC(4,3) NOT NULL DEFAULT 0.5 CHECK (focus_y BETWEEN 0 AND 1),
+    alt         TEXT,
+    zoom        NUMERIC(4,2) NOT NULL DEFAULT 1, -- inzoomen (1 = vak gevuld) — migratie 016
+    video_url   TEXT,                          -- filmpje (Vercel Blob), enkel bij home.hero — migratie 016
+    video_breedte INT,
+    video_hoogte  INT,
+    updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS site_foto_historiek (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    plaats      TEXT NOT NULL,
+    bestand_id  UUID REFERENCES site_foto_bestanden(id),  -- NULL = er stond de standaardfoto
+    focus_x     NUMERIC(4,3),
+    focus_y     NUMERIC(4,3),
+    alt         TEXT,
+    zoom        NUMERIC(4,2),
+    vervangen_op TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_site_foto_historiek_plaats ON site_foto_historiek(plaats, vervangen_op DESC);
+
+-- Vrije fotoreeksen (migratie 016)
+CREATE TABLE IF NOT EXISTS site_galerijen (
+    galerij     TEXT PRIMARY KEY,
+    bewerkt_op  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS site_galerij_items (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    galerij     TEXT NOT NULL,
+    positie     INT NOT NULL,
+    bestand_id  UUID NOT NULL REFERENCES site_foto_bestanden(id),
+    alt         TEXT,
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS idx_site_galerij_items ON site_galerij_items (galerij, positie);
+
+-- Contactaanvragen met opvolging en herkomst — zie migratie 013
+CREATE TABLE IF NOT EXISTS aanvragen (
+    id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    soort             TEXT NOT NULL,                  -- algemeen, teambuilding, groepen
+    doelgroep         TEXT NOT NULL,
+    naam              TEXT,
+    email             TEXT,
+    telefoon          TEXT,
+    gegevens          JSONB NOT NULL DEFAULT '{}',    -- alle ingevulde velden
+    herkomst          JSONB,
+    status            TEXT NOT NULL DEFAULT 'nieuw'
+                      CHECK (status IN ('nieuw', 'offerte', 'geboekt', 'geen')),
+    bedrag            NUMERIC(8,2),                   -- bij 'geboekt': de omzet (excl. niets, zoals gefactureerd)
+    notitie           TEXT,
+    geboekt_op        TIMESTAMPTZ,
+    meta_verstuurd_op TIMESTAMPTZ,
+    is_lead           BOOLEAN NOT NULL DEFAULT FALSE,  -- staat op de pagina Leads (migratie 014)
+    invoer            TEXT NOT NULL DEFAULT 'formulier', -- 'formulier' of 'manueel'
+    personen          INT,
+    klanttype         TEXT,                            -- 'zakelijk' of 'particulier'
+    bedrijf           TEXT,
+    workshops         TEXT[] NOT NULL DEFAULT '{}',
+    hoe_bij_ons       TEXT,
+    gewenste_datum    TEXT,
+    created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_aanvragen_created ON aanvragen(created_at);
+CREATE INDEX IF NOT EXISTS idx_bookings_created ON bookings(created_at);
 
 -- Gedeelde rem op inloggen, boeken en formulieren (migratie 015).
 CREATE TABLE IF NOT EXISTS rem_pogingen (

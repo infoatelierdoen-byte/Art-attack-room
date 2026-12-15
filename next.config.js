@@ -1,3 +1,5 @@
+const doorverwijzingen = require("./doorverwijzingen");
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -6,9 +8,24 @@ const nextConfig = {
   // effectief op Vercel draait. Zonder dat is "het werkt niet" niet te
   // onderscheiden van "de nieuwe versie staat er nog niet op" (aug 2026).
   // BIJ ELKE NIEUWE VERSIE HIER OPHOGEN.
-  env: { APP_VERSIE: "64.3" },
+  env: { APP_VERSIE: "167" },
   // De widget wordt via een Wix HTML-embed (iframe) getoond — X-Frame-Options
   // moet dus NIET op DENY/SAMEORIGIN staan voor de /widget route.
+  // Oude Wix-adressen → nieuwe pagina's, zie doorverwijzingen.js.
+  async redirects() {
+    return [
+      // Tot de verhuis van Wix opent art-attack-room.vercel.app meteen de
+      // back-end, zoals sinds versie 64.2 (Robin, 30 nov 2026). Enkel op dat
+      // adres: op artattackroom.be en op de testversie is "/" de homepagina.
+      {
+        source: "/",
+        has: [{ type: "host", value: "art-attack-room.vercel.app" }],
+        destination: "/backend",
+        permanent: false
+      },
+      ...doorverwijzingen
+    ];
+  },
   async headers() {
     return [
       {
@@ -21,8 +38,9 @@ const nextConfig = {
         ]
       },
       {
-        // De back-end mag niet in een kader op een andere site (clickjacking).
-        // De widget en de cadeaubon wél: die staan ingesloten op Wix.
+        // De back-end en de inlog mogen niet in een kader op een andere site
+        // getoond worden (clickjacking). De widget en de cadeaubon wél: die
+        // staan ingesloten op Wix, dus daar blijft dit weg.
         source: "/backend/:pad*",
         headers: [{ key: "X-Frame-Options", value: "SAMEORIGIN" }, { key: "Content-Security-Policy", value: "frame-ancestors 'self'" }]
       },

@@ -18,5 +18,9 @@ export default async function handler(req, res) {
   // Voor Admin: staat Mollie op een live-sleutel? (enkel het soort, nooit de sleutel)
   const k = String(process.env.MOLLIE_API_KEY || "");
   const mollie = session.role === "admin" ? (k.startsWith("live_") ? "live" : k.startsWith("test_") ? "test" : "geen") : undefined;
-  res.status(200).json({ role: session.role, mollie });
+  // Voor Admin: is de opslag voor filmpjes (Vercel Blob) gekoppeld? Enkel ja/nee.
+  const filmopslag = session.role === "admin"
+    ? (process.env.BLOB_READ_WRITE_TOKEN ? "sleutel" : process.env.BLOB_STORE_ID ? "oidc" : "geen")
+    : undefined;
+  res.status(200).json({ role: session.role, mollie, filmopslag });
 }

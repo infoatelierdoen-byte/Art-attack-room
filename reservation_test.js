@@ -736,8 +736,11 @@ async function main() {
       const iso = naarISO0(d);
       if (iso === groepDag) continue;
       const av = await store.getAvailability("action_painting", iso, 2);
-      const heelVrij = av.find(sl => sl.roomsLeft === 4);
-      if (heelVrij) { xlDag = iso; xlStart = heelVrij.start; }
+      // Minstens twee volledig vrije tijdstippen nodig: het ene voor de groep
+      // van 22, het andere voor de 15-personentest verderop. Anders faalt die
+      // test op dagen waar er maar één vrij tijdstip is (bv. op een zaterdag).
+      const heelVrij = av.filter(sl => sl.roomsLeft === 4);
+      if (heelVrij.length >= 2) { xlDag = iso; xlStart = heelVrij[0].start; }
     }
     const { booking: xl } = await store.createManualBooking({
       serviceCode: "action_painting", dateISO: xlDag, start: xlStart, partySize: 22,
@@ -1020,6 +1023,42 @@ async function main() {
         Object.keys(heringelezen[0] || {}).join("|") === KOLOMMEN.join("|"));
     log("Klantnaam staat in de juiste kolom na herinlezen",
         heringelezen.some(r => r["Boeking Contactnaam"] === "Terugbetaal Klant" && r["Status"] === "Geboekt"));
+
+    // ---- Gezamenlijke agenda (nov 2026) ----
+    // Alle workshops samen in één maandoverzicht, met per tijdstip vrij/volzet.
+    {
+      const d = new Date(); d.setDate(d.getDate() + 45);
+      const jaar = d.getFullYear(), maand = d.getMonth();
+      const ag = await store.getAgendaMonth(jaar, maand);
+      const codes = ag.services.map(s => s.code);
+      log("Agenda kent Action Painting én Fluid Art",
+          codes.includes("action_painting") && codes.includes("fluid_art"), codes.join(","));
+
+      const alle = Object.entries(ag.days).flatMap(([iso, l]) => l.map(s => ({ iso, ...s })));
+      log("Agenda bevat tijdstippen van beide workshops in dezelfde maand",
+          alle.some(s => s.service === "action_painting") && alle.some(s => s.service === "fluid_art"),
+          `${alle.length} tijdstippen`);
+      log("Agenda geeft geen roomdetails mee",
+          alle.every(s => !("roomsLeft" in s) && !("room" in s) && !("rooms" in s)));
+      const dagenGesorteerd = Object.keys(ag.days).every(iso => iso.startsWith(`${jaar}-${String(maand + 1).padStart(2, "0")}-`));
+      log("Agenda bevat enkel dagen uit de gevraagde maand", dagenGesorteerd);
+
+      // Een tijdstip waar alle rooms dicht zijn, moet als volzet verschijnen.
+      const doel = alle.find(s => s.service === "action_painting" && s.vrij);
+      await store.closeRoom({ dateISO: doel.iso, start: doel.start, allRooms: true, reason: "test agenda" });
+      const ag2 = await store.getAgendaMonth(jaar, maand);
+      const naSluiten = (ag2.days[doel.iso] || []).find(s => s.service === "action_painting" && s.start === doel.start);
+      log("Tijdstip met alle rooms dicht staat als volzet in de agenda", naSluiten && naSluiten.vrij === false,
+          JSON.stringify(naSluiten));
+      const andere = (ag2.days[doel.iso] || []).filter(s => !(s.service === "action_painting" && s.start === doel.start));
+      const andereVoordien = (ag.days[doel.iso] || []).filter(s => !(s.service === "action_painting" && s.start === doel.start));
+      log("Andere tijdstippen van die dag blijven ongewijzigd",
+          JSON.stringify(andere) === JSON.stringify(andereVoordien));
+
+      // Tijdstippen die al begonnen zijn, worden niet getoond.
+      const verleden = await store.getAgendaMonth(jaar, maand, new Date(jaar, maand + 1, 2));
+      log("Voorbije tijdstippen verdwijnen uit de agenda", Object.keys(verleden.days).length === 0);
+    }
 
     // --- Onbetaalde online boekingen geven hun plaats vrij (dec 2026) ---
     {

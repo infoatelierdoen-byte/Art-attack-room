@@ -1,3 +1,4 @@
+import Head from "next/head";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 const HOUR_START = 9;
@@ -239,6 +240,23 @@ const EMPTY_GIFT_CARD_FORM = { amount: "", purchaserName: "", purchaserEmail: ""
 
 const EMPTY_STAFF_FORM = { id: null, dateISO: "", staffName: "", start: "", end: "", note: "" };
 
+// Zodat de back-end als app op het beginscherm van gsm of computer kan staan
+// (Robin, dec 2026): eigen naam, icoon en geen adresbalk.
+function BeheerKop() {
+  return (
+    <Head>
+      <title>Back-end — Art Attack Room</title>
+      <meta name="robots" content="noindex, nofollow" />
+      <link rel="manifest" href="/beheer.webmanifest" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <meta name="apple-mobile-web-app-capable" content="yes" />
+      <meta name="mobile-web-app-capable" content="yes" />
+      <meta name="apple-mobile-web-app-title" content="AAR beheer" />
+      <meta name="theme-color" content="#0b0b0d" />
+    </Head>
+  );
+}
+
 export default function Backend() {
   // authRole: null = nog aan het checken, "none" = niet ingelogd,
   // "admin"/"guest" = ingelogd. Komt nu van de server (sessie-cookie na
@@ -247,8 +265,8 @@ export default function Backend() {
   const [authRole, setAuthRole] = useState(null);
   const [mollieStand, setMollieStand] = useState(null);
   // Admin mag alles; de gastlogin mag de agenda bekijken en wijzigen en
-  // cadeaubonnen beheren, maar niet annuleren, terugbetalen, betalingen
-  // bevestigen of exporteren (Robin, dec 2026). De server dwingt hetzelfde af.
+  // cadeaubonnen beheren, maar niet annuleren, terugbetalen of exporteren
+  // (Robin, dec 2026). De server dwingt hetzelfde af in /api/admin/*.
   const isAdmin = authRole === "admin";
   const magAgenda = authRole === "admin" || authRole === "guest";
   const [loginPassword, setLoginPassword] = useState("");
@@ -1342,6 +1360,7 @@ export default function Backend() {
   if (authRole === null) {
     return (
       <div data-theme={darkMode ? "dark" : "light"} style={{ minHeight: "100vh", background: "var(--admin-bg)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <BeheerKop />
         <style>{css}</style>
         <p style={{ color: "var(--admin-text-muted)" }}>Laden…</p>
       </div>
@@ -1351,12 +1370,17 @@ export default function Backend() {
   if (authRole === "none") {
     return (
       <div data-theme={darkMode ? "dark" : "light"} style={{ minHeight: "100vh", background: "var(--admin-bg)", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "inherit" }}>
+        <BeheerKop />
         <style>{css}</style>
         <form className="modal" style={{ width: 320 }} onSubmit={submitLogin}>
           <h3>Inloggen</h3>
           <p style={{ fontSize: 13, color: "var(--admin-text-muted)" }}>Toegang tot de backoffice-agenda.</p>
+          {/* Verborgen gebruikersnaam: zo bieden browsers en wachtwoordbeheerders
+              aan om het wachtwoord te onthouden en later zelf in te vullen. */}
+          <input type="text" name="username" autoComplete="username" value="Art Attack Room back-end"
+            readOnly hidden aria-hidden="true" />
           <input
-            required autoFocus type="password" placeholder="Wachtwoord"
+            required autoFocus type="password" name="password" autoComplete="current-password" placeholder="Wachtwoord"
             value={loginPassword} onChange={e => setLoginPassword(e.target.value)}
           />
           {loginError && <p className="error-text">{loginError}</p>}
@@ -1370,6 +1394,7 @@ export default function Backend() {
 
   return (
     <div data-theme={darkMode ? "dark" : "light"} style={{ minHeight: "100vh", background: "var(--admin-bg)", color: "var(--admin-text)", fontFamily: "inherit" }}>
+      <BeheerKop />
       <style>{css}</style>
       <header style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px", borderBottom: "1px solid var(--admin-line)" }}>
         <h1 style={{ fontSize: 20, margin: 0, color: "var(--admin-accent)" }}>
@@ -1393,6 +1418,13 @@ export default function Backend() {
               border: "1px solid var(--admin-line)", color: mollieStand === "live" ? "var(--admin-text-muted)" : "#B33A2E", fontWeight: 700 }}>
               Mollie: {mollieStand === "live" ? "live ✓" : mollieStand === "test" ? "TEST-sleutel" : "geen sleutel"}
             </span>
+          )}
+          {authRole === "admin" && (
+            <>
+              <a className="nav-btn" href="/backend/aanvragen" style={{ textDecoration: "none" }}>Aanvragen</a>
+              <a className="nav-btn" href="/backend/leads" style={{ textDecoration: "none" }}>Leads</a>
+              <a className="nav-btn" href="/?bewerk=1" style={{ textDecoration: "none" }}>Website bewerken</a>
+            </>
           )}
           <button className="nav-btn" onClick={logout}>Uitloggen</button>
         </div>

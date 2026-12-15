@@ -41,7 +41,12 @@ export default async function handler(req, res) {
         purchaserName: meta.purchaserName,
         purchaserEmail: meta.purchaserEmail,
         recipientNote: meta.recipientNote,
-        molliePaymentId: payment.id
+        molliePaymentId: payment.id,
+        invoiceRequested: meta.invoiceRequested === true,
+        invoiceVatNumber: meta.invoiceVatNumber,
+        invoiceCompanyName: meta.invoiceCompanyName,
+        herkomst: meta.herkomst,
+        ref: meta.ref
       });
     } else if (payment.status === "paid" && meta.bookingId) {
       // Al vrijgegeven omdat het betalen te lang duurde? Dan geen gewone
@@ -69,8 +74,10 @@ export default async function handler(req, res) {
       return res.status(200).json({ received: true });
     }
     // Elke andere fout (bv. de database even onbereikbaar): een 500, zodat
-    // Mollie de melding later opnieuw stuurt. Bevestigingsmail, factuur en
+    // Mollie de melding later opnieuw stuurt (tot 10 keer, gespreid over een
+    // dag). De verwerking is daarop voorzien: bevestigingsmail, factuur en
     // cadeaubon gebeuren elk maar één keer (externe audit, dec 2026).
+    // Nooit de interne foutmelding teruggeven.
     res.status(500).json({ received: false });
   }
 }
