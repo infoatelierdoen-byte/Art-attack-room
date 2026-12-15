@@ -28,12 +28,12 @@ export default function Nav({ huidig }) {
 
   // Enkel de titels worden getoond (Robin, dec 2026: de uitleg per item maakte
   // het menu te druk); `sub` blijft hier als beschrijving voor later.
-  // Op gsm zijn Formules, Contact en Cadeaubonnen uit de balk verdwenen; ze
+  // Op gsm zijn Formules, Contact en Cadeaubon uit de balk verdwenen; ze
   // staan dan bovenaan in dit menu (klasse "gsm").
   const meer = [
     { href: LINKS.formules, kl: "koraal", titel: "Formules", sleutel: "formules", sub: "Alle workshops op een rij", gsm: true },
     { href: LINKS.contact, kl: "blauw", titel: "Contact", sleutel: "contact", sub: "Stel je vraag of vraag een offerte", gsm: true },
-    { href: LINKS.cadeaubon, kl: "geel", titel: "Cadeaubonnen", sleutel: "cadeaubonnen", sub: "Geef een workshop cadeau", gsm: true },
+    { href: LINKS.cadeaubon, kl: "geel", titel: "Cadeaubon", sleutel: "cadeaubonnen", sub: "Geef een workshop cadeau", gsm: true },
     { href: "/faq", kl: "violet", titel: "Veelgestelde vragen", sleutel: "faq", sub: "Alles wat je wil weten voor je komt" },
     { href: LINKS.team, kl: "turkoois", titel: "Team", sleutel: "team", sub: "Wie je voor je krijgt" },
     { href: LINKS.fotos, kl: "flamingo", titel: "Foto's", sleutel: "fotos", sub: "Sfeerbeelden uit het atelier" },
@@ -47,7 +47,7 @@ export default function Nav({ huidig }) {
       <div className="nav-links">
       <a className="lnk" style={{ "--kl": "var(--koraal)" }} href={LINKS.formules} aria-current={huidig === "formules" ? "page" : undefined}><BT k="nav.formules">Formules</BT></a>
       <a className="lnk" style={{ "--kl": "var(--turkoois)" }} href={LINKS.contact} aria-current={huidig === "contact" ? "page" : undefined}><BT k="nav.contact">Contact</BT></a>
-      <a className="lnk" style={{ "--kl": "var(--geel)" }} href={LINKS.cadeaubon} aria-current={huidig === "cadeaubon" ? "page" : undefined}><BT k="nav.cadeaubonnen">Cadeaubonnen</BT></a>
+      <a className="lnk" style={{ "--kl": "var(--geel)" }} href={LINKS.cadeaubon} aria-current={huidig === "cadeaubon" ? "page" : undefined}><BT k="nav.cadeaubonnen">Cadeaubon</BT></a>
       <div
         className={`meer${open ? " open" : ""}`}
         ref={meerRef}

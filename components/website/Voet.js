@@ -100,7 +100,7 @@ footer .fkop-link a:hover{color:var(--koraal)}
 footer .fcontact a{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
 /* Links duidelijk klikbaar (Robin, 3 dec 2026): lichter, met een fijne onderlijn. */
 footer .fgrid-kort ul a, footer .fcontact a span.ftx, footer .fadres > span:last-child{color:#E7E3DB;text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-underline-offset:4px;text-decoration-thickness:1px}
-footer .fgrid-kort ul a:hover, footer .fcontact a:hover span.ftx, footer .fadres:hover > span:last-child{color:#fff;text-decoration-color:var(--koraal)}
+footer .fgrid-kort ul a:hover, footer .fcontact a:hover span.ftx, footer .fadres:hover > span:last-child{color:var(--paper);text-decoration-color:var(--koraal)}
 footer .fcontact a:hover{color:var(--paper)}
 footer .fic{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18);font-size:12px;color:var(--koraal);flex:none}
 footer .fsociaal{display:flex;gap:10px;flex-wrap:wrap}

@@ -82,8 +82,8 @@ const PAGINA_CSS = `
   .cb-wrap { display: grid; grid-template-columns: minmax(0, 480px) minmax(0, 1fr); gap: 48px; align-items: start; max-width: 1080px; margin: 0 auto; }
   .cb-paneel { width: 100%; max-width: 480px; }
   .cb-info { padding-top: 8px; color: #ddd9d1; }
-  .cb-info h2 { font-family: 'Archivo Black', Impact, sans-serif; text-transform: uppercase; font-size: clamp(24px, 3vw, 34px); line-height: 1; letter-spacing: -.02em; color: #fff; margin: 0 0 16px; }
-  .cb-info h3 { font-family: 'Archivo Black', Impact, sans-serif; text-transform: uppercase; font-size: 17px; letter-spacing: -.01em; color: #fff; margin: 26px 0 12px; }
+  .cb-info h2 { font-family: 'Archivo Black', Impact, sans-serif; text-transform: uppercase; font-size: clamp(24px, 3vw, 34px); line-height: 1; letter-spacing: -.02em; color: var(--paper); margin: 0 0 16px; }
+  .cb-info h3 { font-family: 'Archivo Black', Impact, sans-serif; text-transform: uppercase; font-size: 17px; letter-spacing: -.01em; color: var(--paper); margin: 26px 0 12px; }
   .cb-info p { font-size: 16px; line-height: 1.65; margin: 0; }
   .cb-info ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
   .cb-info li { position: relative; padding-left: 26px; font-size: 15.5px; line-height: 1.55; }
