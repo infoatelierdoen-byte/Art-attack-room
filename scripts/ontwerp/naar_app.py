@@ -471,8 +471,15 @@ def main():
                 "En wie weet, het begin van een artistiek avontuur.</p></div>"
                 '</div></div></section>\n\n')
     h = paginas["home"]["html"]
+    # Omgewisseld (Robin, 15 dec 2026): de cadeaubon komt na de formules en
+    # "Waar staan we voor?" neemt de oude plaats van de cadeaubon in. De
+    # achtergronden blijven op hun plek, want die volgen de volgorde.
+    b0 = h.index('<section id="cadeaubon"')
+    b1 = h.index("</section>", b0) + len("</section>")
+    cadeau = h[b0:b1]
+    h = h[:b0] + waarvoor.rstrip() + h[b1:]
     e = h.rfind("</section>", 0, h.index('<section id="ervaringen"')) + len("</section>")
-    paginas["home"]["html"] = h[:e] + "\n\n" + waarvoor + h[e:]
+    paginas["home"]["html"] = h[:e] + "\n\n" + cadeau + "\n\n" + h[e:]
 
     paginas["home"]["html"] = segmenten(paginas["home"]["html"])
     # Formule-overzicht: vijf hoofdformules die op de homepagina openklappen (5 dec 2026).
