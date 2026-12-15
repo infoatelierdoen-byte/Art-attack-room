@@ -481,8 +481,9 @@ def main():
     b = h.index('<div class="grid mid">', a)
     e = h.index("</div></section>", b)
     h = h[:b] + formulekeuze.html() + "\n" + h[e:]
-    h = h.replace("<p>Elke formule krijgt een eigen foto. Hieronder zie je waar die komt en welk formaat ze moet hebben.</p>",
-                  "<p>Kies een formule en ontdek wat bij jullie past.</p>", 1)
+    # Onder "Formules" geen extra zin meer (Robin, 15 dec 2026).
+    h = h.replace("\n    <p>Elke formule krijgt een eigen foto. Hieronder zie je waar die komt en welk formaat ze moet hebben.</p>",
+                  "", 1)
     # Startscherm rustiger (Robin, 6 dec 2026): bovenregel en "Geschikt voor" weg
     # (die waren even terug op 14 dec, en weer weg op 15 dec).
     h = h.replace('<span class="eyebrow" style="color:var(--flamingo)">Erpe-Mere · op 15 minuten van Gent</span>\n      <h1 style="margin-top:14px">',
