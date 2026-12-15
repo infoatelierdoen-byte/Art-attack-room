@@ -82,7 +82,7 @@ export default function Nav({ huidig }) {
       </div>
       {/* Logo in het midden, menu links, Reserveer rechts (Robin, 9 dec 2026). */}
       <a className="brand" href={LINKS.home}><img src="/ontwerp/logo.png" alt="Art Attack Room" /></a>
-      <a className="cta" href={LINKS.boeken} aria-current={huidig === "boeken" ? "page" : undefined}><BT k="nav.reserveer">Reserveer →</BT></a>
+      <a className="cta" href={LINKS.boeken} aria-current={huidig === "boeken" ? "page" : undefined}><BT k="nav.reserveer">Reserveer</BT></a>
     </div></nav>
   );
 }

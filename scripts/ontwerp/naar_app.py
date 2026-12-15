@@ -546,6 +546,8 @@ def main():
                            lambda m: '<a class="btn%s boeknu" href="%s">Reserveer →</a>' % (m.group(1) or "", m.group(2)),
                            p["html"])
         p["html"] = p["html"].replace("Book now →", "Reserveer →")
+        # Geen pijltje meer achter "Reserveer" (Robin, 15 dec 2026).
+        p["html"] = p["html"].replace("Reserveer →", "Reserveer")
     # Alle teksten aanpasbaar in de bewerkmodus (Robin, 13 dec 2026): elk tekst-
     # element krijgt een vaste sleutel. Het voorvoegsel bepaalt welke pagina na
     # een aanpassing vernieuwd wordt (lib/website/herbouw.js, padVoor).

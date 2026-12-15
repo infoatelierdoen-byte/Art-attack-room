@@ -66,7 +66,8 @@ def html():
         for titel, tekst, info, actie in varianten:
             knoppen = f'<a class="fk-knop fk-zacht" href="{info}">Meer info</a>'
             if actie:
-                knoppen += f'<a class="fk-knop" href="{actie[1]}">{actie[0]} →</a>'
+                pijl = "" if actie[0] == "Reserveer" else " →"
+                knoppen += f'<a class="fk-knop" href="{actie[1]}">{actie[0]}{pijl}</a>'
             kaarten.append(f'<div class="fk-variant"><h3>{titel}</h3><p>{tekst}</p>'
                            f'<div class="fk-knoppen">{knoppen}</div></div>')
         panelen.append(
