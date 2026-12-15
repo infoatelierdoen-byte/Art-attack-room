@@ -140,6 +140,38 @@ async function main() {
     log("Prijs in een tabelcel", uit.includes('<td data-tekst="a.t.2">€62</td>'), uit);
     log("Zonder eigen tekst blijft de standaardtekst", metTeksten(html, {}) === html);
 
+    // Google-score (lib/googleScore.js): hoogstens één keer per dag ophalen.
+    const gs = require(path.join(PROJECT, "lib/googleScore.js"));
+    delete process.env.GOOGLE_PLACES_KEY;
+    log("Zonder sleutel: geen koppeling (null)", (await gs.googleScore()) === null);
+    let vragen = [];
+    const echteFetch = global.fetch;
+    global.fetch = async (url, o) => {
+      vragen.push(url);
+      if (url.includes("searchText")) return { ok: true, json: async () => ({ places: [{ id: "PLAATS1" }] }) };
+      return { ok: true, json: async () => ({ rating: 4.94, userRatingCount: 1234 }) };
+    };
+    process.env.GOOGLE_PLACES_KEY = "test-sleutel";
+    const nu = Date.parse("2026-12-15T10:00:00Z");
+    let sc = await gs.googleScore({ nu });
+    log("Score opgehaald bij Google (zoeken + score)", sc && sc.rating === 4.9 && sc.aantal === 1234 && vragen.length === 2, JSON.stringify(sc) + " " + vragen.length);
+    vragen = [];
+    sc = await gs.googleScore({ nu: nu + 3600e3 });
+    log("Binnen de dag: niet opnieuw bij Google", vragen.length === 0 && sc.aantal === 1234);
+    global.fetch = async url => { vragen.push(url); return { ok: false, status: 500, json: async () => ({}) }; };
+    sc = await gs.googleScore({ nu: nu + 25 * 3600e3 });
+    log("Na een dag opnieuw; bij een fout blijft de vorige score", vragen.length === 1 && sc.aantal === 1234 && !vragen[0].includes("searchText"), vragen.join(","));
+    vragen = [];
+    sc = await gs.googleScore({ nu: nu + 26 * 3600e3 });
+    log("Na een fout niet meteen opnieuw", vragen.length === 0);
+    global.fetch = echteFetch;
+    delete process.env.GOOGLE_PLACES_KEY;
+    const { metGoogleScore } = require(path.join(PROJECT, "lib/website/tekstHtml.js"));
+    const sh = '<span class="hr-score" data-google="score" data-tekst="x">5,0 op 5</span> <span class="hr-aantal" data-google="aantal" data-tekst="y">op basis van 865 Google reviews</span>';
+    const su = metGoogleScore(sh, { rating: 4.9, aantal: 1234 });
+    log("Cijfers in de tekst vervangen, tekst eromheen blijft", su.includes(">4,9 op 5<") && su.includes(">op basis van 1.234 Google reviews<"), su);
+    log("Zonder score blijft de tekst", metGoogleScore(sh, null) === sh);
+
     // Elke tekstplaats in de gegenereerde pagina's: geen geneste elementen met
     // dezelfde tag (anders klopt de vervanging niet), en geen sleutel dubbel
     // op twee verschillende standaardteksten.

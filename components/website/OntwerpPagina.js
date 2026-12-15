@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { BewerkbareFoto, FotoProvider, VrijeGalerij, galerijItems, useFotos, verhouding } from "../Foto";
 import { useTeksten } from "./Teksten";
-import { metTeksten } from "../../lib/website/tekstHtml";
+import { metTeksten, metGoogleScore } from "../../lib/website/tekstHtml";
 import Nav from "./Nav";
 import Voet from "./Voet";
 import { ONTWERP_CSS } from "../../lib/website/ontwerpCss";
@@ -177,7 +177,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
   const { teksten: eigenTeksten, setTeksten: setEigenTeksten } = useTeksten();
   const [eigenPlaatsingen, setEigenPlaatsingen] = useState(plaatsingen || {});
   const { plaatsen, bewerk } = useFotos();
-  const volledig = useMemo(() => metHero(metFotos(metGalerijen(metPlaatsing(metTeksten(html, eigenTeksten), eigenPlaatsingen),
+  const volledig = useMemo(() => metHero(metFotos(metGalerijen(metPlaatsing(metGoogleScore(metTeksten(html, eigenTeksten), pagina.google), eigenPlaatsingen),
     fotos, galerijen, pagina), fotos, pagina), fotos),
     [html, fotos, galerijen, pagina, eigenTeksten, eigenPlaatsingen]);
 
