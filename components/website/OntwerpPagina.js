@@ -302,6 +302,44 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       inp.addEventListener("input", zet);
       zet();
       opruimen.push(() => inp.removeEventListener("input", zet));
+      // De flamingo zelf vastpakken en slepen (Robin, 16 dec 2026). Waar je hem
+      // vastneemt blijft onder je vinger, zodat hij niet verspringt.
+      const fl = bs.querySelector(".bs-flamingo");
+      if (fl && lijn) {
+        let greep = 0;
+        const plek = () => {
+          const r = lijn.getBoundingClientRect();
+          const p = bedragen.length > 1 ? Number(inp.value) / (bedragen.length - 1) : 0;
+          return { r, x: r.left + 14 + p * (r.width - 28) };
+        };
+        const naar = clientX => {
+          const { r } = plek();
+          const p = Math.min(Math.max((clientX - greep - r.left - 14) / Math.max(r.width - 28, 1), 0), 1);
+          const nieuw = String(Math.round(p * (bedragen.length - 1)));
+          if (nieuw !== inp.value) { inp.value = nieuw; zet(); }
+        };
+        const neer = e => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          greep = e.clientX - plek().x;
+          try { fl.setPointerCapture(e.pointerId); } catch (_) { /* oude browser */ }
+          lijn.classList.add("sleept");
+          inp.focus({ preventScroll: true });
+        };
+        const beweeg = e => { if (lijn.classList.contains("sleept")) naar(e.clientX); };
+        const los = e => {
+          lijn.classList.remove("sleept");
+          try { fl.releasePointerCapture(e.pointerId); } catch (_) { /* al los */ }
+        };
+        fl.addEventListener("pointerdown", neer);
+        fl.addEventListener("pointermove", beweeg);
+        fl.addEventListener("pointerup", los);
+        fl.addEventListener("pointercancel", los);
+        opruimen.push(() => {
+          fl.removeEventListener("pointerdown", neer); fl.removeEventListener("pointermove", beweeg);
+          fl.removeEventListener("pointerup", los); fl.removeEventListener("pointercancel", los);
+        });
+      }
     });
     return () => opruimen.forEach(f => f());
   }, [volledig]);

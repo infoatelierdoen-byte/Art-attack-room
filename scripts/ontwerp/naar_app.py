@@ -485,7 +485,7 @@ def main():
     schuif = ('<div class="bon-schuif" data-bedragen="%s">'
               '<div class="bs-bedrag" aria-hidden="true"><span class="bs-euro">€</span><output class="bs-getal">60</output></div>'
               '<div class="bs-lijn rechts"><span class="bs-gloed"></span><span class="bs-licht"></span>'
-              '<img class="bs-flamingo" src="/ontwerp/b562000eb5.png" alt="" aria-hidden="true">'
+              '<img class="bs-flamingo" src="/ontwerp/b562000eb5.png" alt="" aria-hidden="true" draggable="false">'
               '<input type="range" min="0" max="%d" step="1" value="%d" aria-label="Bedrag van de cadeaubon" aria-valuetext="€60"></div>'
               '<div class="bs-schaal" aria-hidden="true"><output>€25</output><output>€500</output></div>'
               '<a class="btn boeknu bs-knop" href="/cadeaubon?bedrag=60">'
