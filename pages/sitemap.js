@@ -1,4 +1,7 @@
 import Head from "next/head";
+import { FotoProvider } from "../components/Foto";
+import { BT } from "../components/website/Teksten";
+import BewerkTeksten from "../components/website/BewerkTeksten";
 import Nav from "../components/website/Nav";
 import Voet from "../components/website/Voet";
 import { LETTERTYPEN_CSS } from "../lib/huisstijl";
@@ -83,11 +86,13 @@ export default function Sitemap() {
       </Head>
       <style dangerouslySetInnerHTML={{ __html: LETTERTYPEN_CSS + ONTWERP_CSS + AANVULLING_CSS + CSS }} />
       <Nav />
+      <FotoProvider bewerkbaar>
+        <BewerkTeksten />
         <main className="site">
           <header className="pkop"><div className="pkop-bg" /><div className="pkop-in">
-            <span className="eyebrow" style={{ color: "var(--turkoois)" }}>Overzicht</span>
-            <h1>Sitemap</h1>
-            <p className="hlead">Alle pagina's van Art Attack Room op een rij.</p>
+            <span className="eyebrow" style={{ color: "var(--turkoois)" }}><BT k="sitemap.eyebrow">Overzicht</BT></span>
+            <h1><BT k="sitemap.titel">Sitemap</BT></h1>
+            <p className="hlead"><BT k="sitemap.intro">Alle pagina's van Art Attack Room op een rij.</BT></p>
           </div></header>
           <div className="bstrook" />
           <section className="nastrook"><div className="wrap">
@@ -107,6 +112,7 @@ export default function Sitemap() {
             </div>
           </div></section>
         </main>
+      </FotoProvider>
         <Voet />
     </>
   );

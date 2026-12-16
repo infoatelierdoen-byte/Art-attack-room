@@ -1,6 +1,7 @@
 import Head from "next/head";
 import Boeking, { BOEKING_CSS } from "../components/Boeking";
 import { FotoProvider } from "../components/Foto";
+import BewerkTeksten from "../components/website/BewerkTeksten";
 import Nav from "../components/website/Nav";
 import Voet from "../components/website/Voet";
 import { HUISSTIJL_CSS } from "../lib/huisstijl";
@@ -27,6 +28,7 @@ export default function Boeken() {
       <main className="aar paneel-main boeken-main">
         <div className="aar-wrap">
           <FotoProvider bewerkbaar>
+            <BewerkTeksten />
             <Boeking weergave="naast" />
           </FotoProvider>
         </div>

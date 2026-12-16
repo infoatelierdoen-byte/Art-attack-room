@@ -6,6 +6,9 @@ import Voet from "./Voet";
 import { HUISSTIJL_CSS, Regenboog } from "../../lib/huisstijl";
 import { ONTWERP_CSS } from "../../lib/website/ontwerpCss";
 import { AANVULLING_CSS } from "../../lib/website/aanvulling";
+import { FotoProvider } from "../Foto";
+import { BT } from "./Teksten";
+import BewerkTeksten from "./BewerkTeksten";
 import { SOORTEN } from "../../lib/contact";
 import { haalBron, haalHerkomst } from "../../lib/website/bron";
 import { aanvraag } from "../../lib/website/meting";
@@ -90,21 +93,21 @@ export default function ContactFormulier({ soort = "algemeen" }) {
   return (
     <PaneelPagina titel={`${def.titel} | Art Attack Room`} beschrijving={def.intro} pad={def.pad}>
       <p className="aar-eyebrow">Art Attack Room</p>
-      <h1 className="ct-titel">{def.titel}</h1>
-      <p className="ct-intro">{def.intro}</p>
+      <h1 className="ct-titel"><BT k={`contact.${soort}.titel`}>{def.titel}</BT></h1>
+      <p className="ct-intro"><BT k={`contact.${soort}.intro`}>{def.intro}</BT></p>
 
       {soort === "algemeen" ? (
         <div className="ct-keuze">
           <a href={SOORTEN.teambuilding.pad} className="ct-keuzeknop" style={{ "--kl": "var(--blauw)" }}>
-            <b>Teambuilding</b><span>Voor bedrijven en teams →</span>
+            <b><BT k="contact.keuze.teambuilding">Teambuilding</BT></b><span><BT k="contact.keuze.teambuilding.sub">Voor bedrijven en teams →</BT></span>
           </a>
           <a href={SOORTEN.groepen.pad} className="ct-keuzeknop" style={{ "--kl": "var(--flamingo)" }}>
-            <b>Groep of vrijgezellen</b><span>Grotere groepen →</span>
+            <b><BT k="contact.keuze.groepen">Groep of vrijgezellen</BT></b><span><BT k="contact.keuze.groepen.sub">Grotere groepen →</BT></span>
           </a>
         </div>
       ) : (
         <p className="ct-klein" style={{ marginTop: 10 }}>
-          Liever bellen? <a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a>
+          <BT k="contact.bellen">Liever bellen?</BT> <a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a>
         </p>
       )}
 
@@ -124,15 +127,15 @@ export default function ContactFormulier({ soort = "algemeen" }) {
             {bezig ? "Bezig…" : soort === "algemeen" ? "Verstuur bericht →" : "Verstuur aanvraag →"}
           </button>
           <p className="ct-klein" style={{ marginTop: 12 }}>
-            We gebruiken je gegevens enkel om je vraag te beantwoorden.
+            <BT k="contact.privacy">We gebruiken je gegevens enkel om je vraag te beantwoorden.</BT>
           </p>
         </div>
       </form>
 
       {soort === "algemeen" && (
         <div className="ct-info">
-          <div><p className="aar-eyebrow">Bel ons</p><p><a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a></p></div>
-          <div><p className="aar-eyebrow">Adres</p><p>Oudenaardsesteenweg 701<br />9420 Erpe-Mere</p></div>
+          <div><p className="aar-eyebrow"><BT k="contact.info.bel">Bel ons</BT></p><p><a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a></p></div>
+          <div><p className="aar-eyebrow"><BT k="contact.info.adres">Adres</BT></p><p>Oudenaardsesteenweg 701<br />9420 Erpe-Mere</p></div>
         </div>
       )}
     </PaneelPagina>
@@ -154,12 +157,12 @@ export function ContactBedankt({ soort = "algemeen" }) {
   return (
     <PaneelPagina titel={`Bedankt — Art Attack Room`} beschrijving={def.intro} geenIndex>
       <p className="aar-eyebrow">{def.mailLabel}</p>
-      <h1 className="ct-titel">Bedankt</h1>
+      <h1 className="ct-titel"><BT k="contact.bedankt.titel">Bedankt</BT></h1>
       <p className="ct-intro">
-        {soort === "algemeen" ? "Je bericht is goed aangekomen." : "Je aanvraag is goed aangekomen."} We antwoorden zo snel mogelijk.
+        <BT k={`contact.${soort}.bedankt`}>{(soort === "algemeen" ? "Je bericht is goed aangekomen." : "Je aanvraag is goed aangekomen.") + " We antwoorden zo snel mogelijk."}</BT>
       </p>
       <p className="ct-klein" style={{ marginTop: 18 }}>
-        Ondertussen al eens in de <a href="/boeken" className="aar-link">agenda</a> kijken?
+        <BT k="contact.bedankt.agenda" html={'Ondertussen al eens in de <a href="/boeken" class="aar-link">agenda</a> kijken?'} />
       </p>
     </PaneelPagina>
   );
@@ -176,14 +179,17 @@ function PaneelPagina({ titel, beschrijving, geenIndex, pad, children }) {
       </Head>
       <style dangerouslySetInnerHTML={{ __html: ONTWERP_CSS + HUISSTIJL_CSS + AANVULLING_CSS + CONTACT_CSS }} />
       <Nav huidig="contact" />
-      <main className="aar paneel-main">
-        <div className="aar-wrap">
-          <div className="aar-paneel">
-            <Regenboog />
-            <div className="aar-paneel-in">{children}</div>
+      <FotoProvider bewerkbaar>
+        <BewerkTeksten />
+        <main className="aar paneel-main">
+          <div className="aar-wrap">
+            <div className="aar-paneel">
+              <Regenboog />
+              <div className="aar-paneel-in">{children}</div>
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </FotoProvider>
       <Voet />
     </>
   );

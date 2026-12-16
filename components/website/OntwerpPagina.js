@@ -455,7 +455,7 @@ function platteTekst(el) {
 // Links en uitklapvragen reageren in de bewerkmodus niet op een klik in de
 // tekst (anders kom je op een andere pagina of klapt de vraag dicht); alle
 // vragen staan dan open, zodat ook de antwoorden aan te passen zijn.
-function useTekstBewerking(ref, volledig, bewerk, setEigenTeksten) {
+export function useTekstBewerking(ref, volledig, bewerk, setEigenTeksten) {
   const [actief, setActief] = useState(null); // { el, sleutel, soort, origineel, gewijzigd, bezig, fout, top, left }
 
   useEffect(() => {
@@ -618,7 +618,7 @@ function useTekstBewerking(ref, volledig, bewerk, setEigenTeksten) {
   );
 }
 
-const TEKST_BEWERK_CSS = `
+export const TEKST_BEWERK_CSS = `
   .bw-tekst { outline: 2px dashed #FFC93C; outline-offset: 6px; cursor: text; border-radius: 2px; }
   .bw-tekst:hover { outline-color: #ffe08a; }
   .bw-tekst:focus { outline-style: solid; background: rgba(255, 201, 60, .06); }
