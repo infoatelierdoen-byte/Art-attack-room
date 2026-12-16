@@ -282,7 +282,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       const bedragen = (bs.dataset.bedragen || "").split(",").map(Number).filter(Boolean);
       if (!inp || !bedragen.length) return;
       const getal = bs.querySelector(".bs-getal"), uitleg = bs.querySelector(".bs-uitleg");
-      const knop = bs.querySelector(".bs-knop"), knopTekst = bs.querySelector(".bs-knop .bk-tx");
+      const knop = bs.querySelector(".bs-knop"), knopTekst = bs.querySelector(".bs-knop .bs-knoptekst");
       const zet = () => {
         const i = Math.round(Number(inp.value));
         const v = bedragen[i] || bedragen[0];

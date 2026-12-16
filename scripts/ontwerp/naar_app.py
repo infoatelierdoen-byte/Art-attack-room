@@ -488,8 +488,8 @@ def main():
               '<input type="range" min="0" max="%d" step="1" value="%d" aria-label="Bedrag van de cadeaubon" aria-valuetext="€60"></div>'
               '<div class="bs-schaal" aria-hidden="true"><output>€25</output><output>€500</output></div>'
               '<output class="bs-uitleg">Genoeg voor 1 persoon bij Fluid Art.</output>'
-              '<a class="bladknop bs-knop" href="/cadeaubon?bedrag=60"><span class="bk-bg"></span>'
-              '<output class="bk-tx">Bestel een bon van €60</output></a></div>') % (
+              '<a class="btn boeknu bs-knop" href="/cadeaubon?bedrag=60">'
+              '<output class="bs-knoptekst">Bestel een bon van €60</output></a></div>') % (
                   ",".join(map(str, bedragen)), len(bedragen) - 1, start)
     cadeau, n = re.subn(r'<a class="bladknop"[^>]*>.*?</a>', lambda m: schuif, cadeau, count=1, flags=re.S)
     assert n == 1
