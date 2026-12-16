@@ -477,16 +477,6 @@ def main():
     b0 = h.index('<section id="cadeaubon"')
     b1 = h.index("</section>", b0) + len("</section>")
     cadeau = h[b0:b1]
-    # Twee foto's bij de cadeaubon, 25 graden naar links gedraaid (Robin, 16 dec 2026).
-    # In de bewerkingsmodus zet Robin er zelf een foto in en kan hij ze verschuiven.
-    def bonfoto(n, kant):
-        return ('<div class="shot bon-foto bon-foto-%s" data-foto="home.cadeaubon.foto%d" '
-                'data-label="Cadeaubon · staand — Foto %d bij de cadeaubon" '
-                'data-alt="Cadeaubon van Art Attack Room" data-verplaats="home.cadeaubon.foto%d">'
-                '<span class="sl">Foto</span><span class="sh">Foto %d bij de cadeaubon</span></div>') % (kant, n, n, n, n)
-    cadeau = cadeau.replace('<div class="wrap">', '<div class="wrap bon-rij">' + bonfoto(1, "links"), 1)
-    assert cadeau.endswith("</div></div></section>")
-    cadeau = cadeau[:-len("</div></section>")] + bonfoto(2, "rechts") + "</div></section>"
     h = h[:b0] + waarvoor.rstrip() + h[b1:]
     e = h.rfind("</section>", 0, h.index('<section id="ervaringen"')) + len("</section>")
     paginas["home"]["html"] = h[:e] + "\n\n" + cadeau + "\n\n" + h[e:]
