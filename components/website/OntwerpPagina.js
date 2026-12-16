@@ -236,7 +236,11 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
     if (!root) return;
     const opruimen = [];
     root.querySelectorAll(".fk").forEach(fk => {
-      const kies = sleutel => {
+      const kies = gekozen => {
+        // Nog eens op dezelfde formule klikken sluit de keuzes weer (Robin, 16 dec 2026).
+        const open = fk.querySelector(".fk-hoofd.actief");
+        const sleutel = open && open.dataset.fk === gekozen ? null : gekozen;
+        fk.classList.toggle("niets-open", !sleutel);
         fk.querySelectorAll(".fk-hoofd").forEach(h => {
           const aan = h.dataset.fk === sleutel;
           h.classList.toggle("actief", aan);
