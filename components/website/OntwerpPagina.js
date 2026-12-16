@@ -283,8 +283,13 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       if (!inp || !bedragen.length) return;
       const getal = bs.querySelector(".bs-getal");
       const knop = bs.querySelector(".bs-knop"), knopTekst = bs.querySelector(".bs-knop .bs-knoptekst");
+      const lijn = bs.querySelector(".bs-lijn");
+      let vorige = Math.round(Number(inp.value));
       const zet = () => {
         const i = Math.round(Number(inp.value));
+        // De flamingo kijkt in de richting waarin je schuift.
+        if (lijn && i !== vorige) lijn.classList.toggle("rechts", i > vorige);
+        vorige = i;
         const v = bedragen[i] || bedragen[0];
         const p = bedragen.length > 1 ? i / (bedragen.length - 1) : 0;
         bs.style.setProperty("--p", String(p));
