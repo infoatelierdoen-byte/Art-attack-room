@@ -487,7 +487,6 @@ def main():
               '<div class="bs-lijn"><span class="bs-gloed"></span><span class="bs-licht"></span>'
               '<input type="range" min="0" max="%d" step="1" value="%d" aria-label="Bedrag van de cadeaubon" aria-valuetext="€60"></div>'
               '<div class="bs-schaal" aria-hidden="true"><output>€25</output><output>€500</output></div>'
-              '<output class="bs-uitleg">Genoeg voor 1 persoon bij Fluid Art.</output>'
               '<a class="btn boeknu bs-knop" href="/cadeaubon?bedrag=60">'
               '<output class="bs-knoptekst">Bestel een bon van €60</output></a></div>') % (
                   ",".join(map(str, bedragen)), len(bedragen) - 1, start)

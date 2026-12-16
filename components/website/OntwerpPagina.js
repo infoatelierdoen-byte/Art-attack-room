@@ -281,7 +281,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       const inp = bs.querySelector('input[type="range"]');
       const bedragen = (bs.dataset.bedragen || "").split(",").map(Number).filter(Boolean);
       if (!inp || !bedragen.length) return;
-      const getal = bs.querySelector(".bs-getal"), uitleg = bs.querySelector(".bs-uitleg");
+      const getal = bs.querySelector(".bs-getal");
       const knop = bs.querySelector(".bs-knop"), knopTekst = bs.querySelector(".bs-knop .bs-knoptekst");
       const zet = () => {
         const i = Math.round(Number(inp.value));
@@ -292,9 +292,6 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         if (getal) getal.textContent = String(v);
         if (knop) knop.setAttribute("href", `/cadeaubon?bedrag=${v}`);
         if (knopTekst) knopTekst.textContent = `Bestel een bon van €${v}`;
-        const n = Math.floor(v / 60);
-        if (uitleg) uitleg.textContent = n === 0 ? "Een mooie bijdrage aan een workshop naar keuze."
-          : n === 1 ? "Genoeg voor 1 persoon bij Fluid Art." : `Genoeg voor ${n} personen bij Fluid Art.`;
         inp.setAttribute("aria-valuetext", `€${v}`);
       };
       inp.addEventListener("input", zet);
