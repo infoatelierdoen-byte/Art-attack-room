@@ -264,6 +264,46 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
     return () => opruimen.forEach(f => f());
   }, [volledig]);
 
+  // Cadeaubon: bedrag kiezen op de regenbooglijn. Het bolletje en de gloed
+  // nemen de kleur aan van de plek op de lijn (Robin, 16 dec 2026).
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const KLEUREN = [[255, 69, 38], [255, 61, 139], [155, 93, 229], [61, 123, 255], [23, 195, 178], [255, 201, 60]];
+    const kleurOp = p => {
+      const x = Math.min(Math.max(p, 0), 1) * (KLEUREN.length - 1);
+      const i = Math.min(Math.floor(x), KLEUREN.length - 2), f = x - i;
+      const c = KLEUREN[i].map((v, k) => Math.round(v + (KLEUREN[i + 1][k] - v) * f));
+      return `rgb(${c[0]},${c[1]},${c[2]})`;
+    };
+    const opruimen = [];
+    root.querySelectorAll(".bon-schuif").forEach(bs => {
+      const inp = bs.querySelector('input[type="range"]');
+      const bedragen = (bs.dataset.bedragen || "").split(",").map(Number).filter(Boolean);
+      if (!inp || !bedragen.length) return;
+      const getal = bs.querySelector(".bs-getal"), uitleg = bs.querySelector(".bs-uitleg");
+      const knop = bs.querySelector(".bs-knop"), knopTekst = bs.querySelector(".bs-knop .bk-tx");
+      const zet = () => {
+        const i = Math.round(Number(inp.value));
+        const v = bedragen[i] || bedragen[0];
+        const p = bedragen.length > 1 ? i / (bedragen.length - 1) : 0;
+        bs.style.setProperty("--p", String(p));
+        bs.style.setProperty("--kl", kleurOp(p));
+        if (getal) getal.textContent = String(v);
+        if (knop) knop.setAttribute("href", `/cadeaubon?bedrag=${v}`);
+        if (knopTekst) knopTekst.textContent = `Bestel een bon van €${v}`;
+        const n = Math.floor(v / 60);
+        if (uitleg) uitleg.textContent = n === 0 ? "Een mooie bijdrage aan een workshop naar keuze."
+          : n === 1 ? "Genoeg voor 1 persoon bij Fluid Art." : `Genoeg voor ${n} personen bij Fluid Art.`;
+        inp.setAttribute("aria-valuetext", `€${v}`);
+      };
+      inp.addEventListener("input", zet);
+      zet();
+      opruimen.push(() => inp.removeEventListener("input", zet));
+    });
+    return () => opruimen.forEach(f => f());
+  }, [volledig]);
+
   // Reviews doorbladeren met de pijltjes (op de gsm met de vinger).
   useEffect(() => {
     const root = ref.current;

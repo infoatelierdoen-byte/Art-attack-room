@@ -477,6 +477,22 @@ def main():
     b0 = h.index('<section id="cadeaubon"')
     b1 = h.index("</section>", b0) + len("</section>")
     cadeau = h[b0:b1]
+    # Bedrag kiezen in het segment zelf met de regenbooglijn als schuifregelaar
+    # (Robin, 16 dec 2026). De bedragen lopen eerst per €5, daarna grover, zodat
+    # de gewone bedragen (€25 tot €100) genoeg ruimte op de lijn krijgen.
+    bedragen = list(range(25, 150, 5)) + list(range(150, 300, 10)) + list(range(300, 501, 25))
+    start = bedragen.index(60)
+    schuif = ('<div class="bon-schuif" data-bedragen="%s">'
+              '<div class="bs-bedrag" aria-hidden="true"><span class="bs-euro">€</span><output class="bs-getal">60</output></div>'
+              '<div class="bs-lijn"><span class="bs-gloed"></span><span class="bs-licht"></span>'
+              '<input type="range" min="0" max="%d" step="1" value="%d" aria-label="Bedrag van de cadeaubon" aria-valuetext="€60"></div>'
+              '<div class="bs-schaal" aria-hidden="true"><output>€25</output><output>€500</output></div>'
+              '<output class="bs-uitleg">Genoeg voor 1 persoon bij Fluid Art.</output>'
+              '<a class="bladknop bs-knop" href="/cadeaubon?bedrag=60"><span class="bk-bg"></span>'
+              '<output class="bk-tx">Bestel een bon van €60</output></a></div>') % (
+                  ",".join(map(str, bedragen)), len(bedragen) - 1, start)
+    cadeau, n = re.subn(r'<a class="bladknop"[^>]*>.*?</a>', lambda m: schuif, cadeau, count=1, flags=re.S)
+    assert n == 1
     h = h[:b0] + waarvoor.rstrip() + h[b1:]
     e = h.rfind("</section>", 0, h.index('<section id="ervaringen"')) + len("</section>")
     paginas["home"]["html"] = h[:e] + "\n\n" + cadeau + "\n\n" + h[e:]

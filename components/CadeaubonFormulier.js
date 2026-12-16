@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { haalHerkomst } from "../lib/website/bron";
 import { naarBetaling } from "../lib/website/meting";
 
@@ -20,6 +20,14 @@ export default function CadeaubonFormulier({ Schil, terugLink = null, kop = "h1"
   const [result, setResult] = useState(null);
 
   const effectiveAmount = customAmount ? Number(customAmount) : amount;
+
+  // Bedrag dat op de homepagina al gekozen werd (?bedrag=60) meteen invullen.
+  useEffect(() => {
+    const b = Number(new URLSearchParams(window.location.search).get("bedrag"));
+    if (!Number.isInteger(b) || b < 5 || b > 500) return;
+    if (PRESET_AMOUNTS.includes(b)) { setAmount(b); setCustomAmount(""); }
+    else setCustomAmount(String(b));
+  }, []);
 
   async function submit(e) {
     e.preventDefault();
