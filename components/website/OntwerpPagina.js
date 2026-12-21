@@ -306,7 +306,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       if (!fk) return;
       if (wiel) wiel.remove();
       const kaarten = [...fk.querySelectorAll(".fk-hoofd")];
-      const N = kaarten.length, C = 400, RU = 372, RI = 112, GAP = 1.4;
+      const N = kaarten.length, C = 400, RU = 372, RI = 112, GAP = 4.5;
       // Alle stukken blijven even groot; het gekozen stuk wordt als geheel
       // groter en schuift daardoor naar buiten (Robin, 21 dec 2026, via CSS).
       const BREED = 360 / N, SMAL = 360 / N;
