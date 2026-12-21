@@ -356,7 +356,7 @@ export default function Boeking({ weergave = "paneel" }) {
               (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
             </p>
           )}
-          {resterend > 0 && <a href={result.checkoutUrl} className="aar-knop">Naar betaling →</a>}
+          {resterend > 0 && <a href={result.checkoutUrl} className="aar-knop">Naar betaling</a>}
         </>
       )}
     </div>
@@ -581,7 +581,7 @@ export default function Boeking({ weergave = "paneel" }) {
                   >
                     <span className="abr-sessie-uur">{s.start}</span>
                     <span className="abr-sessie-naam">{labelVan[s.service] || s.service}</span>
-                    <span className="abr-sessie-status">{!s.vrij ? "Volzet" : isGekozen ? "Gekozen ✓" : "Boek nu →"}</span>
+                    <span className="abr-sessie-status">{!s.vrij ? "Volzet" : isGekozen ? "Gekozen ✓" : "Boek nu"}</span>
                   </button>
                 );
               })}

@@ -99,10 +99,10 @@ export default function ContactFormulier({ soort = "algemeen" }) {
       {soort === "algemeen" ? (
         <div className="ct-keuze">
           <a href={SOORTEN.teambuilding.pad} className="ct-keuzeknop" style={{ "--kl": "var(--blauw)" }}>
-            <b><BT k="contact.keuze.teambuilding">Teambuilding</BT></b><span><BT k="contact.keuze.teambuilding.sub">Voor bedrijven en teams →</BT></span>
+            <b><BT k="contact.keuze.teambuilding">Teambuilding</BT></b><span><BT k="contact.keuze.teambuilding.sub">Voor bedrijven en teams</BT></span>
           </a>
           <a href={SOORTEN.groepen.pad} className="ct-keuzeknop" style={{ "--kl": "var(--flamingo)" }}>
-            <b><BT k="contact.keuze.groepen">Groep of vrijgezellen</BT></b><span><BT k="contact.keuze.groepen.sub">Grotere groepen →</BT></span>
+            <b><BT k="contact.keuze.groepen">Groep of vrijgezellen</BT></b><span><BT k="contact.keuze.groepen.sub">Grotere groepen</BT></span>
           </a>
         </div>
       ) : (
@@ -124,7 +124,7 @@ export default function ContactFormulier({ soort = "algemeen" }) {
         <div className="ct-vol">
           {fout && <p className="ct-fout">{fout}</p>}
           <button type="submit" className="aar-knop" disabled={bezig} style={{ marginTop: 8 }}>
-            {bezig ? "Bezig…" : soort === "algemeen" ? "Verstuur bericht →" : "Verstuur aanvraag →"}
+            {bezig ? "Bezig…" : soort === "algemeen" ? "Verstuur bericht" : "Verstuur aanvraag"}
           </button>
           <p className="ct-klein" style={{ marginTop: 12 }}>
             <BT k="contact.privacy">We gebruiken je gegevens enkel om je vraag te beantwoorden.</BT>

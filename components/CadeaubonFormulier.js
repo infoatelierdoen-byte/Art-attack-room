@@ -67,7 +67,7 @@ export default function CadeaubonFormulier({ Schil, terugLink = null, kop = "h1"
             (Dev-modus: er is geen echte Mollie-key ingesteld, dit is een mock-checkout-link.)
           </p>
         )}
-        <a href={result.checkoutUrl} className="aar-knop" style={{ marginTop: 18 }}>Naar betaling →</a>
+        <a href={result.checkoutUrl} className="aar-knop" style={{ marginTop: 18 }}>Naar betaling</a>
       </Schil>
     );
   }

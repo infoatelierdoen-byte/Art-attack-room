@@ -571,6 +571,9 @@ def main():
         p["html"] = p["html"].replace("Book now →", "Reserveer →")
         # Geen pijltje meer achter "Reserveer" (Robin, 15 dec 2026).
         p["html"] = p["html"].replace("Reserveer →", "Reserveer")
+        # Geen enkel pijltje meer achter knop- en linkteksten (Robin, 21 dec 2026):
+        # het oogt te veel als een sjabloon.
+        p["html"] = re.sub(r"[ \u00a0]*→", "", p["html"])
     # Alle teksten aanpasbaar in de bewerkmodus (Robin, 13 dec 2026): elk tekst-
     # element krijgt een vaste sleutel. Het voorvoegsel bepaalt welke pagina na
     # een aanpassing vernieuwd wordt (lib/website/herbouw.js, padVoor).

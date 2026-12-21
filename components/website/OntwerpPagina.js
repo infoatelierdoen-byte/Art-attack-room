@@ -274,6 +274,14 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
     return () => opruimen.forEach(f => f());
   }, [volledig]);
 
+  // Voorstel fotostijl van de formulekaarten bekijken via ?fotostijl=a, b of c
+  // (tijdelijk, Robin 21 dec 2026).
+  useEffect(() => {
+    const st = new URLSearchParams(window.location.search).get("fotostijl");
+    if (st && /^[abc]$/.test(st)) document.documentElement.dataset.fotostijl = st;
+    else delete document.documentElement.dataset.fotostijl;
+  }, []);
+
   // Cadeaubon: bedrag kiezen op de regenbooglijn. Het bolletje en de gloed
   // nemen de kleur aan van de plek op de lijn (Robin, 16 dec 2026).
   useEffect(() => {
