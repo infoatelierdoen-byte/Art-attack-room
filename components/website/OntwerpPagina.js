@@ -278,10 +278,10 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
   // (tijdelijk, Robin 21 dec 2026).
   useEffect(() => {
     const st = new URLSearchParams(window.location.search).get("fotostijl");
-    if (!st || !/^[abcd]$/.test(st)) { delete document.documentElement.dataset.fotostijl; return; }
+    if (!st || !/^[ad]$/.test(st)) { delete document.documentElement.dataset.fotostijl; return; }
     document.documentElement.dataset.fotostijl = st;
     // Keuzeblokje rechtsboven om tussen de voorstellen te wisselen.
-    const NAMEN = { a: "A · Doek", b: "B · Lijst", c: "C · Gloed", d: "D · Wiel" };
+    const NAMEN = { a: "A · Doek", d: "D · Wiel" };
     const blok = document.createElement("div");
     blok.className = "fs-keuze";
     blok.innerHTML = '<span>Voorstel foto\'s</span>' +
