@@ -104,7 +104,9 @@ def _heeft_tekst(k):
 def _verboden(k):
     a = k.attrs
     return (k.tag in NOOIT or "data-foto" in a or "data-galerij" in a or "data-tekst" in a
-            or a.get("aria-hidden") == "true" or "hidden" in a)
+            or a.get("aria-hidden") == "true"
+            # Het menu onder de formules staat dicht (hidden) tot je klikt, maar moet aanpasbaar blijven.
+            or ("hidden" in a and "fk-paneel" not in (a.get("class") or "").split()))
 
 
 def _aanpasbaar(k):
