@@ -252,12 +252,18 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
           if (aan) { p.classList.remove("fk-in"); void p.offsetWidth; p.classList.add("fk-in"); }
         });
       };
+      // In de bewerkmodus: typen of klikken in een tekst van de kaart mag de
+      // kaart niet openen of sluiten, en een spatie moet gewoon een spatie zijn
+      // (Robin, 21 dec 2026).
+      const inTekst = e => e.target instanceof Element && !!e.target.closest('[contenteditable="true"]');
       const klik = e => {
+        if (inTekst(e)) return;
         if (e.target.closest(".foto-knoppen, .foto-bewerk, button, input, a")) return;
         const h = e.target.closest(".fk-hoofd");
         if (h && fk.contains(h)) kies(h.dataset.fk);
       };
       const toets = e => {
+        if (inTekst(e)) return;
         const h = e.target.closest(".fk-hoofd");
         if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); kies(h.dataset.fk); }
       };
