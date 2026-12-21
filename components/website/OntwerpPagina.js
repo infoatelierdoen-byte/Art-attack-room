@@ -413,7 +413,8 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         stukken.forEach((st, i) => { const aan = !!actief && st.g.dataset.fk === actief.dataset.fk; st.g.classList.toggle("actief", aan); if (aan) s = i; });
         // Het gekozen stuk bovenaan tekenen, zodat zijn rand over de buren valt.
         if (s >= 0) stukken[s].g.parentNode.insertBefore(stukken[s].g, wiel.querySelector(".wk-hart"));
-        naar(s >= 0 ? gekozen(s) : gelijk());
+        // Niets gekozen: het wiel blijft staan waar het staat (start op Art Attack).
+        if (s >= 0) naar(gekozen(s));
         wiel.querySelector(".wk-hint").textContent = actief
           ? `${(actief.querySelector(".fk-naam") || {}).textContent}: je keuzes staan hiernaast`
           : "Klik op een workshop om je keuzes te zien";
