@@ -307,45 +307,39 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       if (wiel) wiel.remove();
       const kaarten = [...fk.querySelectorAll(".fk-hoofd")];
       const N = kaarten.length, C = 400, RU = 372, RI = 112, GAP = 1.4;
-      const pt = (r, a) => [C + r * Math.cos(a * Math.PI / 180), C + r * Math.sin(a * Math.PI / 180)];
+      // Het gekozen stuk wordt breder (Robin, 21 dec 2026): 128° tegenover 58°.
+      const BREED = 128, SMAL = (360 - BREED) / (N - 1);
+      const rad = a => a * Math.PI / 180;
+      const pt = (r, a) => [C + r * Math.cos(rad(a)), C + r * Math.sin(rad(a))];
       const wig = (a0, a1) => {
         const [x0, y0] = pt(RU, a0), [x1, y1] = pt(RU, a1), [x2, y2] = pt(RI, a1), [x3, y3] = pt(RI, a0);
-        return `M${x0} ${y0}A${RU} ${RU} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${RI} ${RI} 0 0 0 ${x3} ${y3}Z`;
+        const g = a1 - a0 > 180 ? 1 : 0;
+        return `M${x0} ${y0}A${RU} ${RU} 0 ${g} 1 ${x1} ${y1}L${x2} ${y2}A${RI} ${RI} 0 ${g} 0 ${x3} ${y3}Z`;
       };
-      const boog = (a0, a1, r) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1); return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`; };
-      const midden = [];
+      const boog = (a0, a1, r) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1); return `M${x0} ${y0}A${r} ${r} 0 ${a1 - a0 > 180 ? 1 : 0} 1 ${x1} ${y1}`; };
       let defs = "", delen = "";
       kaarten.forEach((k, i) => {
-        const mid = -90 + i * 360 / N, a0 = mid - 180 / N + GAP / 2, a1 = mid + 180 / N - GAP / 2;
-        midden.push(mid);
         const kl = getComputedStyle(k).getPropertyValue("--kl").trim() || "#FF3D8B";
-        // Middelpunt van het stuk: daarrond blijven foto en tekst rechtop als het wiel draait.
-        const [cx, cy] = pt((RU + RI) / 2 + 20, mid);
-        const zijde = (RU - RI) * 1.55;
         const img = k.querySelector("img.vak-foto");
         const src = img ? (img.currentSrc || img.getAttribute("src") || "") : "";
         const naam = (k.querySelector(".fk-naam") || {}).textContent || "";
         const sub = (k.querySelector(".fk-sub") || {}).textContent || "";
         const nr = regels(naam.toUpperCase(), 13), sr = regels(sub, 24).slice(0, 3);
         const hoogte = nr.length * 24 + 8 + sr.length * 18;
-        let y = cy - hoogte / 2 + 18;
-        let tekst = nr.map(r => { const t = `<text class="wd-naam" x="${cx}" y="${y}">${esc(r)}</text>`; y += 24; return t; }).join("");
+        let y = -hoogte / 2 + 18;
+        let tekst = nr.map(r => { const t = `<text class="wd-naam" data-off="${y}">${esc(r)}</text>`; y += 24; return t; }).join("");
         y += 6;
-        tekst += sr.map(r => { const t = `<text class="wd-sub" x="${cx}" y="${y}">${esc(r)}</text>`; y += 18; return t; }).join("");
-        const rechtop = `transform-origin:${cx}px ${cy}px`;
-        const [dx, dy] = [Math.cos(mid * Math.PI / 180) * 16, Math.sin(mid * Math.PI / 180) * 16];
-        defs += `<clipPath id="wk${i}"><path d="${wig(a0, a1)}"/></clipPath>`;
-        delen += `<g class="wd" data-fk="${esc(k.dataset.fk)}" style="--kl:${esc(kl)};--dx:${dx}px;--dy:${dy}px" tabindex="0" role="button" aria-label="${esc(naam)}">` +
+        tekst += sr.map(r => { const t = `<text class="wd-sub" data-off="${y}">${esc(r)}</text>`; y += 18; return t; }).join("");
+        defs += `<clipPath id="wk${i}"><path class="wd-clip"/></clipPath>`;
+        delen += `<g class="wd" data-fk="${esc(k.dataset.fk)}" style="--kl:${esc(kl)}" tabindex="0" role="button" aria-label="${esc(naam)}">` +
           `<g clip-path="url(#wk${i})"><rect x="0" y="0" width="800" height="800" fill="#141417"/>` +
-          (src ? `<g class="wd-recht" style="${rechtop}"><image href="${esc(src)}" x="${cx - zijde / 2}" y="${cy - zijde / 2}" width="${zijde}" height="${zijde}" preserveAspectRatio="xMidYMid slice"/></g>` : "") +
-          `<path class="wd-sluier" d="${wig(a0, a1)}"/></g>` +
-          `<path class="wd-rand" d="${wig(a0, a1)}"/><path class="wd-boog" d="${boog(a0 + 1.5, a1 - 1.5, RU + 18)}"/>` +
-          `<g class="wd-recht" style="${rechtop}">${tekst}</g></g>`;
+          (src ? `<image class="wd-img" href="${esc(src)}" preserveAspectRatio="xMidYMid slice"/>` : "") +
+          `<path class="wd-sluier"/></g><path class="wd-rand"/><path class="wd-boog"/><g class="wd-tekst">${tekst}</g></g>`;
       });
       const kern = `<defs>${defs}<linearGradient id="wk-regenboog" x1="0" y1="0" x2="1" y2="1">` +
         `<stop offset="0" stop-color="#FF4526"/><stop offset=".25" stop-color="#FF3D8B"/><stop offset=".5" stop-color="#9B5DE5"/>` +
         `<stop offset=".75" stop-color="#17C3B2"/><stop offset="1" stop-color="#FFC93C"/></linearGradient></defs>` +
-        `<g class="wk-draai">${delen}</g>` +
+        delen +
         `<circle class="wk-hart" cx="${C}" cy="${C}" r="${RI - 10}"/>` +
         `<image href="/images/logo-rond.png" x="${C - RI + 14}" y="${C - RI + 14}" width="${2 * (RI - 14)}" height="${2 * (RI - 14)}"/>` +
         `<circle class="wk-ring" cx="${C}" cy="${C}" r="${RI - 10}" stroke="url(#wk-regenboog)"/>`;
@@ -360,24 +354,60 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       ouder.insertBefore(podium, fk);
       podium.append(wiel, fk);
       podiumTerug = () => { ouder.insertBefore(fk, volgende); podium.remove(); };
-      const svg = wiel.querySelector("svg");
-      let hoek = 0;
+
+      const stukken = [...wiel.querySelectorAll(".wd")].map((g, i) => ({
+        g, clip: wiel.querySelector(`#wk${i} .wd-clip`), sluier: g.querySelector(".wd-sluier"), rand: g.querySelector(".wd-rand"),
+        boog: g.querySelector(".wd-boog"), img: g.querySelector(".wd-img"), teksten: [...g.querySelectorAll("text")],
+      }));
+      // Indeling: welk stuk waar staat (midden en breedte in graden).
+      const gelijk = () => stukken.map((_, i) => ({ mid: -90 + i * 360 / N, w: 360 / N }));
+      const gekozen = s => {
+        const uit = [];
+        uit[s] = { mid: 0, w: BREED };
+        for (let j = 1; j < N; j++) uit[(s + j) % N] = { mid: BREED / 2 + (j - 1) * SMAL + SMAL / 2, w: SMAL };
+        return uit;
+      };
+      const teken = lay => {
+        stukken.forEach((st, i) => {
+          const { mid, w } = lay[i];
+          const a0 = mid - w / 2 + GAP / 2, a1 = mid + w / 2 - GAP / 2, d = wig(a0, a1);
+          st.clip.setAttribute("d", d); st.sluier.setAttribute("d", d); st.rand.setAttribute("d", d);
+          st.boog.setAttribute("d", boog(a0 + 1.5, a1 - 1.5, RU + 18));
+          const rc = (RU + RI) / 2 + 20, [cx, cy] = pt(rc, mid);
+          const zijde = Math.max(RU - RI, 2 * RU * Math.sin(rad(Math.min(w, 170) / 2))) * 1.08;
+          if (st.img) {
+            st.img.setAttribute("x", cx - zijde / 2); st.img.setAttribute("y", cy - zijde / 2);
+            st.img.setAttribute("width", zijde); st.img.setAttribute("height", zijde);
+          }
+          st.teksten.forEach(t => { t.setAttribute("x", cx); t.setAttribute("y", cy + Number(t.dataset.off)); });
+          st.g.style.setProperty("--dx", `${Math.cos(rad(mid)) * 16}px`);
+          st.g.style.setProperty("--dy", `${Math.sin(rad(mid)) * 16}px`);
+        });
+      };
+      let nu = gelijk(), anim = 0;
+      teken(nu);
+      const naar = doel => {
+        cancelAnimationFrame(anim);
+        const van = nu.map(x => ({ ...x }));
+        // Langs de kortste weg draaien.
+        const doelU = doel.map((d, i) => { let m = d.mid; while (m - van[i].mid > 180) m -= 360; while (m - van[i].mid < -180) m += 360; return { mid: m, w: d.w }; });
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { nu = doelU; teken(nu); return; }
+        const t0 = performance.now(), duur = 750;
+        const stap = t => {
+          const p = Math.min((t - t0) / duur, 1), e = 1 - Math.pow(1 - p, 3);
+          nu = van.map((v, i) => ({ mid: v.mid + (doelU[i].mid - v.mid) * e, w: v.w + (doelU[i].w - v.w) * e }));
+          teken(nu);
+          if (p < 1) anim = requestAnimationFrame(stap);
+        };
+        anim = requestAnimationFrame(stap);
+      };
       const sync = () => {
         const actief = fk.querySelector(".fk-hoofd.actief");
         podium.classList.toggle("iets", !!actief);
         wiel.classList.toggle("iets", !!actief);
-        wiel.querySelectorAll(".wd").forEach((g, i) => {
-          const aan = !!actief && g.dataset.fk === actief.dataset.fk;
-          g.classList.toggle("actief", aan);
-          if (aan) {
-            // Draai het gekozen stuk naar rechts (0°), langs de kortste weg.
-            let doel = -midden[i];
-            while (doel - hoek > 180) doel -= 360;
-            while (doel - hoek < -180) doel += 360;
-            hoek = doel;
-          }
-        });
-        svg.style.setProperty("--hoek", `${hoek}deg`);
+        let s = -1;
+        stukken.forEach((st, i) => { const aan = !!actief && st.g.dataset.fk === actief.dataset.fk; st.g.classList.toggle("actief", aan); if (aan) s = i; });
+        naar(s >= 0 ? gekozen(s) : gelijk());
         wiel.querySelector(".wk-hint").textContent = actief
           ? `${(actief.querySelector(".fk-naam") || {}).textContent}: je keuzes staan hiernaast`
           : "Klik op een workshop om je keuzes te zien";
