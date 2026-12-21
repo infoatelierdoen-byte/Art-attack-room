@@ -307,8 +307,9 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       if (wiel) wiel.remove();
       const kaarten = [...fk.querySelectorAll(".fk-hoofd")];
       const N = kaarten.length, C = 400, RU = 372, RI = 112, GAP = 1.4;
-      // Het gekozen stuk wordt breder (Robin, 21 dec 2026): 128° tegenover 58°.
-      const BREED = 128, SMAL = (360 - BREED) / (N - 1);
+      // Alle stukken blijven even groot; het gekozen stuk wordt als geheel
+      // groter en schuift daardoor naar buiten (Robin, 21 dec 2026, via CSS).
+      const BREED = 360 / N, SMAL = 360 / N;
       const rad = a => a * Math.PI / 180;
       const pt = (r, a) => [C + r * Math.cos(rad(a)), C + r * Math.sin(rad(a))];
       const wig = (a0, a1) => {
@@ -348,7 +349,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       podium.className = "wk-podium";
       wiel = document.createElement("div");
       wiel.className = "fk-wiel";
-      wiel.innerHTML = `<svg viewBox="-30 -30 860 860" role="group" aria-label="Formules">${kern}</svg>` +
+      wiel.innerHTML = `<svg viewBox="-80 -80 960 960" role="group" aria-label="Formules">${kern}</svg>` +
         `<p class="wk-hint">Klik op een workshop om je keuzes te zien</p>`;
       const ouder = fk.parentNode, volgende = fk.nextSibling;
       ouder.insertBefore(podium, fk);
@@ -380,8 +381,6 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
             st.img.setAttribute("width", zijde); st.img.setAttribute("height", zijde);
           }
           st.teksten.forEach(t => { t.setAttribute("x", cx); t.setAttribute("y", cy + Number(t.dataset.off)); });
-          st.g.style.setProperty("--dx", `${Math.cos(rad(mid)) * 16}px`);
-          st.g.style.setProperty("--dy", `${Math.sin(rad(mid)) * 16}px`);
         });
       };
       let nu = gelijk(), anim = 0;
@@ -407,6 +406,8 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         wiel.classList.toggle("iets", !!actief);
         let s = -1;
         stukken.forEach((st, i) => { const aan = !!actief && st.g.dataset.fk === actief.dataset.fk; st.g.classList.toggle("actief", aan); if (aan) s = i; });
+        // Het gekozen stuk bovenaan tekenen, zodat zijn rand over de buren valt.
+        if (s >= 0) stukken[s].g.parentNode.insertBefore(stukken[s].g, wiel.querySelector(".wk-hart"));
         naar(s >= 0 ? gekozen(s) : gelijk());
         wiel.querySelector(".wk-hint").textContent = actief
           ? `${(actief.querySelector(".fk-naam") || {}).textContent}: je keuzes staan hiernaast`
