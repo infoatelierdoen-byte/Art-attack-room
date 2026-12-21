@@ -19,20 +19,13 @@ FORMULES = [
     "/formules/groepen-vrijgezellen", ("Vraag aan", GROEP)),
  ]),
  ("fluid-art", "Fluid Art", "turkoois", "formule.fluid-art.kaart",
-  "Laat vloeibare verf het werk doen", [
+  "Niet gooien, maar hier gieten we de verf.", [
    ("Fluid Art", "Op vaste dinsdagavonden om 19 uur, €60 p.p., drankje inbegrepen.",
     "/formules/fluid-art", ("Reserveer", BOEK)),
    ("Fluid Art teambuilding", "Vanaf 10 personen, ook op een ander tijdstip.",
     "/formules/fluid-art", ("Vraag aan", TEAM)),
    ("Fluid Art groepen en vrijgezellen", "Vanaf 10 personen, op een moment dat jullie past.",
     "/formules/fluid-art", ("Vraag aan", GROEP)),
- ]),
- ("op-verplaatsing", "Workshops op verplaatsing", "blauw", "formule.op-locatie.kaart",
-  "Wij komen naar jou, in heel Vlaanderen", [
-   ("Abstracte schilderworkshop", "Bij je thuis, op je event of op het werk. Van 8 tot 60 personen.",
-    "/formules/op-locatie", ("Vraag aan", CONTACT)),
-   ("Keramiek en houtbrand workshops", "Met ons atelier Atelier Doen.",
-    "/formules/keramiek-houtbrand", ("Vraag aan", CONTACT)),
  ]),
  ("blacklight", "Blacklight", "violet", "formule.blacklight-edition.kaart",
   "Schilderen met fluoverf onder blacklights", [
@@ -42,6 +35,13 @@ FORMULES = [
     "/formules/blacklight-edition", ("Vraag aan", TEAM)),
    ("Blacklight groepen en vrijgezellen", "Met een grotere groep onder de blacklights.",
     "/formules/blacklight-edition", ("Vraag aan", GROEP)),
+ ]),
+ ("op-verplaatsing", "Ontdek nog meer workshops", "blauw", "formule.op-locatie.kaart",
+  "Ontdek het volledige aanbod", [
+   ("Abstracte schilderworkshop", "Bij je thuis, op je event of op het werk. Van 8 tot 60 personen.",
+    "/formules/op-locatie", ("Vraag aan", CONTACT)),
+   ("Keramiek en houtbrand workshops", "Met ons atelier Atelier Doen.",
+    "/formules/keramiek-houtbrand", ("Vraag aan", CONTACT)),
  ]),
  ("spin-art", "Spin Art", "geel", "formule.spin-art.kaart",
   "Binnenkort: begin 2027", [
@@ -54,7 +54,7 @@ FORMULES = [
 def html():
     hoofd, panelen = [], []
     for i, (sleutel, naam, kleur, foto, sub, varianten) in enumerate(FORMULES):
-        open_ = i == 0
+        open_ = False  # niets standaard open (Robin, 21 dec 2026)
         hoofd.append(
             f'<div role="button" tabindex="0" class="fk-hoofd{" actief" if open_ else ""}" data-fk="{sleutel}" '
             f'aria-expanded="{"true" if open_ else "false"}" aria-controls="fk-{sleutel}" style="--kl:var(--{kleur})">'
@@ -73,4 +73,4 @@ def html():
         panelen.append(
             f'<div class="fk-paneel" id="fk-{sleutel}" data-fk="{sleutel}" style="--kl:var(--{kleur})"'
             f'{"" if open_ else " hidden"}><div class="fk-varianten n{len(varianten)}">{"".join(kaarten)}</div></div>')
-    return f'<div class="fk"><div class="fk-rij">{"".join(hoofd)}</div>{"".join(panelen)}</div>'
+    return f'<div class="fk niets-open"><div class="fk-rij">{"".join(hoofd)}</div>{"".join(panelen)}</div>'
