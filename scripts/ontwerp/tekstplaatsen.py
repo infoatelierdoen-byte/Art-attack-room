@@ -134,19 +134,26 @@ def markeer(html, pagina):
     boom = Boom(html)
     invoegen = []  # (positie, tekst)
 
-    def loop(k):
+    def loop(k, menu=None):
         for c in k.kinderen:
             if _verboden(c):
                 continue
+            # Teksten in het menu onder een formule staan op zichzelf: eigen
+            # sleutel per menu, los van dezelfde tekst op de kaart erboven
+            # (Robin, 21 dec 2026).
+            m = c.attrs.get("data-fk") if "fk-paneel" in (c.attrs.get("class") or "").split() else menu
             if _aanpasbaar(c):
                 binnen = html[c.begin_eind:c.eind_begin]
-                sleutel = "%s.t.%s" % (pagina, vingerafdruk(binnen))
+                if m:
+                    sleutel = "%s.m.%s" % (pagina, vingerafdruk(m + "|" + binnen))
+                else:
+                    sleutel = "%s.t.%s" % (pagina, vingerafdruk(binnen))
                 einde = c.begin_eind - 1
                 if html[einde - 1] == "/":
                     einde -= 1
                 invoegen.append((einde, ' data-tekst="%s"' % sleutel))
             else:
-                loop(c)
+                loop(c, m)
 
     loop(boom.wortel)
     uit = html
