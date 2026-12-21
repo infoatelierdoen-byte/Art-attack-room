@@ -300,6 +300,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       if (r) uit.push(r);
       return uit;
     };
+    let podiumTerug = null;
     const bouwWiel = () => {
       const fk = document.querySelector("#formules .fk");
       if (!fk) return;
@@ -312,50 +313,73 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         return `M${x0} ${y0}A${RU} ${RU} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${RI} ${RI} 0 0 0 ${x3} ${y3}Z`;
       };
       const boog = (a0, a1, r) => { const [x0, y0] = pt(r, a0), [x1, y1] = pt(r, a1); return `M${x0} ${y0}A${r} ${r} 0 0 1 ${x1} ${y1}`; };
+      const midden = [];
       let defs = "", delen = "";
       kaarten.forEach((k, i) => {
         const mid = -90 + i * 360 / N, a0 = mid - 180 / N + GAP / 2, a1 = mid + 180 / N - GAP / 2;
+        midden.push(mid);
         const kl = getComputedStyle(k).getPropertyValue("--kl").trim() || "#FF3D8B";
-        const ps = [];
-        for (let t = 0; t <= 24; t++) { const a = a0 + (a1 - a0) * t / 24; ps.push(pt(RU, a), pt(RI, a)); }
-        const xs = ps.map(p => p[0]), ys = ps.map(p => p[1]);
-        const bx = Math.min(...xs), by = Math.min(...ys), bw = Math.max(...xs) - bx, bh = Math.max(...ys) - by;
+        // Middelpunt van het stuk: daarrond blijven foto en tekst rechtop als het wiel draait.
+        const [cx, cy] = pt((RU + RI) / 2 + 20, mid);
+        const zijde = (RU - RI) * 1.55;
         const img = k.querySelector("img.vak-foto");
         const src = img ? (img.currentSrc || img.getAttribute("src") || "") : "";
         const naam = (k.querySelector(".fk-naam") || {}).textContent || "";
         const sub = (k.querySelector(".fk-sub") || {}).textContent || "";
-        const [tx, ty] = pt((RU + RI) / 2 + 28, mid);
         const nr = regels(naam.toUpperCase(), 13), sr = regels(sub, 24).slice(0, 3);
         const hoogte = nr.length * 24 + 8 + sr.length * 18;
-        let y = ty - hoogte / 2 + 18;
-        let tekst = nr.map(r => { const t = `<text class="wd-naam" x="${tx}" y="${y}">${esc(r)}</text>`; y += 24; return t; }).join("");
+        let y = cy - hoogte / 2 + 18;
+        let tekst = nr.map(r => { const t = `<text class="wd-naam" x="${cx}" y="${y}">${esc(r)}</text>`; y += 24; return t; }).join("");
         y += 6;
-        tekst += sr.map(r => { const t = `<text class="wd-sub" x="${tx}" y="${y}">${esc(r)}</text>`; y += 18; return t; }).join("");
+        tekst += sr.map(r => { const t = `<text class="wd-sub" x="${cx}" y="${y}">${esc(r)}</text>`; y += 18; return t; }).join("");
+        const rechtop = `transform-origin:${cx}px ${cy}px`;
+        const [dx, dy] = [Math.cos(mid * Math.PI / 180) * 16, Math.sin(mid * Math.PI / 180) * 16];
         defs += `<clipPath id="wk${i}"><path d="${wig(a0, a1)}"/></clipPath>`;
-        delen += `<g class="wd" data-fk="${esc(k.dataset.fk)}" style="--kl:${esc(kl)}" tabindex="0" role="button" aria-label="${esc(naam)}">` +
-          `<g clip-path="url(#wk${i})"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#141417"/>` +
-          (src ? `<image href="${esc(src)}" x="${bx}" y="${by}" width="${bw}" height="${bh}" preserveAspectRatio="xMidYMid slice"/>` : "") +
+        delen += `<g class="wd" data-fk="${esc(k.dataset.fk)}" style="--kl:${esc(kl)};--dx:${dx}px;--dy:${dy}px" tabindex="0" role="button" aria-label="${esc(naam)}">` +
+          `<g clip-path="url(#wk${i})"><rect x="0" y="0" width="800" height="800" fill="#141417"/>` +
+          (src ? `<g class="wd-recht" style="${rechtop}"><image href="${esc(src)}" x="${cx - zijde / 2}" y="${cy - zijde / 2}" width="${zijde}" height="${zijde}" preserveAspectRatio="xMidYMid slice"/></g>` : "") +
           `<path class="wd-sluier" d="${wig(a0, a1)}"/></g>` +
-          `<path class="wd-rand" d="${wig(a0, a1)}"/><path class="wd-boog" d="${boog(a0 + 1.5, a1 - 1.5, RU + 18)}"/>${tekst}</g>`;
+          `<path class="wd-rand" d="${wig(a0, a1)}"/><path class="wd-boog" d="${boog(a0 + 1.5, a1 - 1.5, RU + 18)}"/>` +
+          `<g class="wd-recht" style="${rechtop}">${tekst}</g></g>`;
       });
       const kern = `<defs>${defs}<linearGradient id="wk-regenboog" x1="0" y1="0" x2="1" y2="1">` +
         `<stop offset="0" stop-color="#FF4526"/><stop offset=".25" stop-color="#FF3D8B"/><stop offset=".5" stop-color="#9B5DE5"/>` +
         `<stop offset=".75" stop-color="#17C3B2"/><stop offset="1" stop-color="#FFC93C"/></linearGradient></defs>` +
-        delen +
+        `<g class="wk-draai">${delen}</g>` +
         `<circle class="wk-hart" cx="${C}" cy="${C}" r="${RI - 10}"/>` +
         `<image href="/images/logo-rond.png" x="${C - RI + 14}" y="${C - RI + 14}" width="${2 * (RI - 14)}" height="${2 * (RI - 14)}"/>` +
         `<circle class="wk-ring" cx="${C}" cy="${C}" r="${RI - 10}" stroke="url(#wk-regenboog)"/>`;
+      // Podium: het wiel links, de keuzes schuiven er rechts uit.
+      const podium = document.createElement("div");
+      podium.className = "wk-podium";
       wiel = document.createElement("div");
       wiel.className = "fk-wiel";
       wiel.innerHTML = `<svg viewBox="-30 -30 860 860" role="group" aria-label="Formules">${kern}</svg>` +
         `<p class="wk-hint">Klik op een workshop om je keuzes te zien</p>`;
-      fk.parentNode.insertBefore(wiel, fk);
+      const ouder = fk.parentNode, volgende = fk.nextSibling;
+      ouder.insertBefore(podium, fk);
+      podium.append(wiel, fk);
+      podiumTerug = () => { ouder.insertBefore(fk, volgende); podium.remove(); };
+      const svg = wiel.querySelector("svg");
+      let hoek = 0;
       const sync = () => {
         const actief = fk.querySelector(".fk-hoofd.actief");
+        podium.classList.toggle("iets", !!actief);
         wiel.classList.toggle("iets", !!actief);
-        wiel.querySelectorAll(".wd").forEach(g => g.classList.toggle("actief", !!actief && g.dataset.fk === actief.dataset.fk));
+        wiel.querySelectorAll(".wd").forEach((g, i) => {
+          const aan = !!actief && g.dataset.fk === actief.dataset.fk;
+          g.classList.toggle("actief", aan);
+          if (aan) {
+            // Draai het gekozen stuk naar rechts (0°), langs de kortste weg.
+            let doel = -midden[i];
+            while (doel - hoek > 180) doel -= 360;
+            while (doel - hoek < -180) doel += 360;
+            hoek = doel;
+          }
+        });
+        svg.style.setProperty("--hoek", `${hoek}deg`);
         wiel.querySelector(".wk-hint").textContent = actief
-          ? `${(actief.querySelector(".fk-naam") || {}).textContent}: je keuzes staan hieronder`
+          ? `${(actief.querySelector(".fk-naam") || {}).textContent}: je keuzes staan hiernaast`
           : "Klik op een workshop om je keuzes te zien";
       };
       const kies = g => {
@@ -370,9 +394,10 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       });
       sync();
     };
+    const wielWeg = () => { if (wiel) { wiel.remove(); wiel = null; } if (podiumTerug) { podiumTerug(); podiumTerug = null; } };
     const zet = k => {
       document.documentElement.dataset.fotostijl = k;
-      if (k === "d") setTimeout(bouwWiel, 60); else if (wiel) { wiel.remove(); wiel = null; }
+      if (k === "d") setTimeout(() => { wielWeg(); bouwWiel(); }, 60); else wielWeg();
       blok.querySelectorAll("button").forEach(b => b.classList.toggle("aan", b.dataset.st === k));
       const u = new URL(window.location.href); u.searchParams.set("fotostijl", k);
       window.history.replaceState(window.history.state, "", u);
@@ -386,7 +411,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       .fs-keuze button.aan{background:#0b0b0d;color:#fff;border-color:#0b0b0d}`;
     document.body.append(stijl, blok);
     zet(st);
-    return () => { blok.remove(); stijl.remove(); if (wiel) wiel.remove(); };
+    return () => { blok.remove(); stijl.remove(); wielWeg(); };
   }, []);
 
   // Cadeaubon: bedrag kiezen op de regenbooglijn. Het bolletje en de gloed
