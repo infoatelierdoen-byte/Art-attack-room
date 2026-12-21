@@ -342,21 +342,21 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         `<stop offset="0" stop-color="#FF4526"/><stop offset=".25" stop-color="#FF3D8B"/><stop offset=".5" stop-color="#9B5DE5"/>` +
         `<stop offset=".75" stop-color="#17C3B2"/><stop offset="1" stop-color="#FFC93C"/></linearGradient></defs>` +
         delen +
-        `<circle class="wk-hart" cx="${C}" cy="${C}" r="${RI - 12}"/>` +
-        `<circle class="wk-ring" cx="${C}" cy="${C}" r="${RI - 12}" stroke="url(#wk-regenboog)"/>` +
-        `<image href="/ontwerp/logo.png" x="${C - 78}" y="${C - 104}" width="156" height="135"/>` +
-        `<text class="wk-gekozen" x="${C}" y="${C + 66}">Kies een workshop</text>` +
-        `<text class="wk-hint" x="${C}" y="${C + 90}">Klik op een stuk van het wiel</text>`;
+        `<circle class="wk-hart" cx="${C}" cy="${C}" r="${RI - 10}"/>` +
+        `<image href="/images/logo-rond.png" x="${C - RI + 14}" y="${C - RI + 14}" width="${2 * (RI - 14)}" height="${2 * (RI - 14)}"/>` +
+        `<circle class="wk-ring" cx="${C}" cy="${C}" r="${RI - 10}" stroke="url(#wk-regenboog)"/>`;
       wiel = document.createElement("div");
       wiel.className = "fk-wiel";
-      wiel.innerHTML = `<svg viewBox="-30 -30 860 860" role="group" aria-label="Formules">${kern}</svg>`;
+      wiel.innerHTML = `<svg viewBox="-30 -30 860 860" role="group" aria-label="Formules">${kern}</svg>` +
+        `<p class="wk-hint">Klik op een workshop om je keuzes te zien</p>`;
       fk.parentNode.insertBefore(wiel, fk);
       const sync = () => {
         const actief = fk.querySelector(".fk-hoofd.actief");
         wiel.classList.toggle("iets", !!actief);
         wiel.querySelectorAll(".wd").forEach(g => g.classList.toggle("actief", !!actief && g.dataset.fk === actief.dataset.fk));
-        wiel.querySelector(".wk-gekozen").textContent = actief ? (actief.querySelector(".fk-naam") || {}).textContent : "Kies een workshop";
-        wiel.querySelector(".wk-hint").textContent = actief ? "Je keuzes staan hieronder" : "Klik op een stuk van het wiel";
+        wiel.querySelector(".wk-hint").textContent = actief
+          ? `${(actief.querySelector(".fk-naam") || {}).textContent}: je keuzes staan hieronder`
+          : "Klik op een workshop om je keuzes te zien";
       };
       const kies = g => {
         const k = fk.querySelector(`.fk-hoofd[data-fk="${g.dataset.fk}"]`);
