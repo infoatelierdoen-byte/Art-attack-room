@@ -305,7 +305,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       if (!fk) return;
       if (wiel) wiel.remove();
       const kaarten = [...fk.querySelectorAll(".fk-hoofd")];
-      const N = kaarten.length, C = 400, RU = 360, RI = 165, GAP = 1.4;
+      const N = kaarten.length, C = 400, RU = 372, RI = 112, GAP = 1.4;
       const pt = (r, a) => [C + r * Math.cos(a * Math.PI / 180), C + r * Math.sin(a * Math.PI / 180)];
       const wig = (a0, a1) => {
         const [x0, y0] = pt(RU, a0), [x1, y1] = pt(RU, a1), [x2, y2] = pt(RI, a1), [x3, y3] = pt(RI, a0);
@@ -324,7 +324,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         const src = img ? (img.currentSrc || img.getAttribute("src") || "") : "";
         const naam = (k.querySelector(".fk-naam") || {}).textContent || "";
         const sub = (k.querySelector(".fk-sub") || {}).textContent || "";
-        const [tx, ty] = pt((RU + RI) / 2 + 10, mid);
+        const [tx, ty] = pt((RU + RI) / 2 + 28, mid);
         const nr = regels(naam.toUpperCase(), 13), sr = regels(sub, 24).slice(0, 3);
         const hoogte = nr.length * 24 + 8 + sr.length * 18;
         let y = ty - hoogte / 2 + 18;
