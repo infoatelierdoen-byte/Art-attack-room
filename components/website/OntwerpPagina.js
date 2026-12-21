@@ -278,8 +278,30 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
   // (tijdelijk, Robin 21 dec 2026).
   useEffect(() => {
     const st = new URLSearchParams(window.location.search).get("fotostijl");
-    if (st && /^[abc]$/.test(st)) document.documentElement.dataset.fotostijl = st;
-    else delete document.documentElement.dataset.fotostijl;
+    if (!st || !/^[abc]$/.test(st)) { delete document.documentElement.dataset.fotostijl; return; }
+    document.documentElement.dataset.fotostijl = st;
+    // Keuzeblokje rechtsboven om tussen de voorstellen te wisselen.
+    const NAMEN = { a: "A · Doek", b: "B · Lijst", c: "C · Gloed" };
+    const blok = document.createElement("div");
+    blok.className = "fs-keuze";
+    blok.innerHTML = '<span>Voorstel foto\'s</span>' +
+      Object.keys(NAMEN).map(k => `<button type="button" data-st="${k}">${NAMEN[k]}</button>`).join("");
+    const zet = k => {
+      document.documentElement.dataset.fotostijl = k;
+      blok.querySelectorAll("button").forEach(b => b.classList.toggle("aan", b.dataset.st === k));
+      const u = new URL(window.location.href); u.searchParams.set("fotostijl", k);
+      window.history.replaceState(window.history.state, "", u);
+    };
+    blok.addEventListener("click", e => { const b = e.target.closest("button"); if (b) zet(b.dataset.st); });
+    const stijl = document.createElement("style");
+    stijl.textContent = `.fs-keuze{position:fixed;top:96px;right:16px;z-index:2000;display:flex;gap:6px;align-items:center;
+      background:#FFC93C;color:#0b0b0d;padding:6px;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);
+      font:500 13px/1 Inter,system-ui,sans-serif}.fs-keuze span{padding:0 6px}
+      .fs-keuze button{font:inherit;border:1px solid rgba(11,11,13,.35);background:#fff3cc;color:#0b0b0d;padding:8px 12px;border-radius:5px;cursor:pointer}
+      .fs-keuze button.aan{background:#0b0b0d;color:#fff;border-color:#0b0b0d}`;
+    document.body.append(stijl, blok);
+    zet(st);
+    return () => { blok.remove(); stijl.remove(); };
   }, []);
 
   // Cadeaubon: bedrag kiezen op de regenbooglijn. Het bolletje en de gloed
