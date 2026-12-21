@@ -423,55 +423,27 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         if (k) k.dispatchEvent(new MouseEvent("click", { bubbles: true }));
         sync();
       };
-      // Het wiel draait als het in beeld komt, remt af zodra het helemaal te
-      // zien is en landt met Art Attack rechts (Robin, 21 dec 2026).
-      let spin = 0, spinStop = false, landen = null;
-      const bak = () => { nu = nu.map(x => ({ mid: x.mid + draai, w: x.w })); draai = 0; };
-      const stopSpin = () => { cancelAnimationFrame(spin); spin = 0; spinStop = true; bak(); teken(nu); };
-      const kiesEcht = kies;
-      const kiesMetStop = g => { if (spin) stopSpin(); kiesEcht(g); };
-      wiel.addEventListener("click", e => { const g = e.target.closest(".wd"); if (g) kiesMetStop(g); });
+      wiel.addEventListener("click", e => { const g = e.target.closest(".wd"); if (g) kies(g); });
       wiel.addEventListener("keydown", e => {
         const g = e.target.closest(".wd");
-        if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); kiesMetStop(g); }
+        if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); kies(g); }
       });
-      sync();
-      const SNEL = 260; // graden per seconde
+      // Het wiel start altijd met Art Attack rechts. Scrol je ernaartoe, dan
+      // schuift het wiel van het midden naar links en gaat Art Attack open
+      // (Robin, 21 dec 2026). Dat gebeurt één keer.
       const iAA = Math.max(0, stukken.findIndex(st => st.g.dataset.fk === "art-attack"));
-      const startSpin = () => {
-        if (spin || spinStop) return;
-        let vorig = performance.now();
-        const stap = t => {
-          const dt = (t - vorig) / 1000; vorig = t;
-          if (!landen) { draai += SNEL * dt; teken(nu); spin = requestAnimationFrame(stap); return; }
-          const p = Math.min((t - landen.t0) / landen.duur, 1);
-          draai = landen.van + landen.afstand * (1 - Math.pow(1 - p, 2));
-          teken(nu);
-          if (p < 1) { spin = requestAnimationFrame(stap); return; }
-          spin = 0; spinStop = true; bak();
-          const kaart = fk.querySelector('.fk-hoofd[data-fk="art-attack"]');
-          if (kaart && !kaart.classList.contains("actief")) kaart.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-          sync();
-        };
-        spin = requestAnimationFrame(stap);
-      };
-      const remAf = () => {
-        if (!spin || landen) return;
-        // Waar Art Attack nu staat, en hoeveel er nog moet tot het rechts (0°) staat,
-        // met minstens één volle toer zodat het rustig uitloopt.
-        const huidig = nu[iAA].mid + draai;
-        let rest = ((0 - huidig) % 360 + 360) % 360;
-        rest += 360;
-        landen = { t0: performance.now(), van: draai, afstand: rest, duur: (2 * rest / SNEL) * 1000 };
-      };
-      if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      nu = gekozen(iAA);
+      teken(nu);
+      sync();
+      if ("IntersectionObserver" in window) {
         const io = new IntersectionObserver(items => {
-          items.forEach(it => {
-            if (spinStop) { io.disconnect(); return; }
-            if (it.intersectionRatio > 0.05) startSpin();
-            if (it.intersectionRatio >= 0.85) remAf();
-          });
-        }, { threshold: [0, 0.05, 0.25, 0.5, 0.85, 1] });
+          if (!items.some(it => it.intersectionRatio >= 0.6)) return;
+          io.disconnect();
+          if (fk.querySelector(".fk-hoofd.actief")) return;
+          const kaart = fk.querySelector('.fk-hoofd[data-fk="art-attack"]');
+          if (kaart) kaart.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+          sync();
+        }, { threshold: [0, 0.3, 0.6, 1] });
         io.observe(wiel.querySelector("svg"));
       }
     };
