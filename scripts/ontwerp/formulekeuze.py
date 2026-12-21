@@ -18,15 +18,6 @@ FORMULES = [
    ("Art Attack groepen en vrijgezellen", "Vrijgezellen, verjaardagen of een uitje met een grotere groep.",
     "/formules/groepen-vrijgezellen", ("Vraag aan", GROEP)),
  ]),
- ("fluid-art", "Fluid Art", "turkoois", "formule.fluid-art.kaart",
-  "Niet gooien, maar hier gieten we de verf.", [
-   ("Fluid Art", "Op vaste dinsdagavonden om 19 uur, €60 p.p., drankje inbegrepen.",
-    "/formules/fluid-art", ("Reserveer", BOEK)),
-   ("Fluid Art teambuilding", "Vanaf 10 personen, ook op een ander tijdstip.",
-    "/formules/fluid-art", ("Vraag aan", TEAM)),
-   ("Fluid Art groepen en vrijgezellen", "Vanaf 10 personen, op een moment dat jullie past.",
-    "/formules/fluid-art", ("Vraag aan", GROEP)),
- ]),
  ("blacklight", "Blacklight", "violet", "formule.blacklight-edition.kaart",
   "Schilderen met fluoverf onder blacklights", [
    ("Blacklight", "Als duo of met een klein groepje, drankje inbegrepen.",
@@ -35,6 +26,15 @@ FORMULES = [
     "/formules/blacklight-edition", ("Vraag aan", TEAM)),
    ("Blacklight groepen en vrijgezellen", "Met een grotere groep onder de blacklights.",
     "/formules/blacklight-edition", ("Vraag aan", GROEP)),
+ ]),
+ ("fluid-art", "Fluid Art", "turkoois", "formule.fluid-art.kaart",
+  "Niet gooien, maar hier gieten we de verf.", [
+   ("Fluid Art", "Op vaste dinsdagavonden om 19 uur, €60 p.p., drankje inbegrepen.",
+    "/formules/fluid-art", ("Reserveer", BOEK)),
+   ("Fluid Art teambuilding", "Vanaf 10 personen, ook op een ander tijdstip.",
+    "/formules/fluid-art", ("Vraag aan", TEAM)),
+   ("Fluid Art groepen en vrijgezellen", "Vanaf 10 personen, op een moment dat jullie past.",
+    "/formules/fluid-art", ("Vraag aan", GROEP)),
  ]),
  ("op-verplaatsing", "Ontdek nog meer workshops", "blauw", "formule.op-locatie.kaart",
   "Ontdek het volledige aanbod", [
@@ -61,7 +61,7 @@ def html():
             f'<div class="shot r32" data-foto="{foto}" data-alt="{naam} bij Art Attack Room">'
             f'<span class="sl">Foto</span><span class="sh">{naam}</span></div>'
             f'<span class="fk-naam">{naam}</span><span class="fk-sub">{sub}</span>'
-            f'<span class="fk-pijl" aria-hidden="true">⌄</span></div>')
+            f'</div>')  # geen pijltje meer (Robin, 21 dec 2026)
         kaarten = []
         for titel, tekst, info, actie in varianten:
             knoppen = f'<a class="fk-knop fk-zacht" href="{info}">Meer info</a>'
