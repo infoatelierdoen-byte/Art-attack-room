@@ -97,6 +97,10 @@ function figuurHtml(it, alt) {
     `<img src="${esc(it.url)}" ${formaten}alt="${esc(alt)}" loading="lazy" decoding="async"></figure>`;
 }
 
+// Een fotoreeks waarvan de naam op "-dia" eindigt, toont bezoekers een
+// diavoorstelling in plaats van een fotomuur (teambuilding, Robin 22 dec 2026).
+const isDia = galerij => /-dia$/.test(galerij);
+
 function metGalerijen(html, fotos, galerijen, pagina) {
   const lijst = zoekGalerijen(html);
   if (!lijst.length) return html;
@@ -104,11 +108,14 @@ function metGalerijen(html, fotos, galerijen, pagina) {
   for (const g of lijst) {
     const items = galerijItems(galerijen || {}, fotos || {}, g.galerij, g.vakken);
     const naam = pagina.kort || "Art Attack Room";
-    const inhoud = items.length
-      ? `<div class="vrije-galerij">${items.map((it, i) => figuurHtml(it, it.alt || `${naam} (${i + 1})`)).join("")}</div>`
-      : "";
+    const dia = isDia(g.galerij);
+    const inhoud = !items.length ? ""
+      : dia
+        // Diavoorstelling: in de html enkel de eerste foto; de rest komt erbij zodra de pagina draait.
+        ? `<div class="dia-reeks"><img class="aan" src="${esc(items[0].url)}" alt="${esc(items[0].alt || `${naam} (1)`)}" loading="lazy" decoding="async"></div>`
+        : `<div class="vrije-galerij">${items.map((it, i) => figuurHtml(it, it.alt || `${naam} (${i + 1})`)).join("")}</div>`;
     uit += html.slice(pos, g.start) +
-      `<div class="galerij-vak" data-galerij="${esc(g.galerij)}" data-vakken="${esc(g.vakken.join(","))}">` + inhoud;
+      `<div class="galerij-vak${dia ? " dia-vak" : ""}" data-galerij="${esc(g.galerij)}" data-vakken="${esc(g.vakken.join(","))}">` + inhoud;
     pos = g.einde;
   }
   return uit + html.slice(pos);
@@ -596,7 +603,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         v.el, v.plaats
       ))}
       {reeksen.map(g => createPortal(
-        <VrijeGalerij galerij={g.galerij} vakken={g.vakken} standaardAlt={pagina.kort || "Art Attack Room"} />,
+        <VrijeGalerij galerij={g.galerij} vakken={g.vakken} standaardAlt={pagina.kort || "Art Attack Room"} dia={isDia(g.galerij)} />,
         g.el, g.galerij
       ))}
     </>
@@ -624,6 +631,27 @@ const FOTOVAK_CSS = `
   }
   /* Een lege reeks (nog geen foto's) toont bezoekers niets, ook de kop niet. */
   .site section:has(.galerij-vak:empty) { display: none; }
+  .site section.team:has(.galerij-vak:empty) { display: block; }
+  /* Diavoorstelling (teambuilding): om de 3 seconden de volgende foto, pijlen en bolletjes om zelf te kiezen. */
+  .site .dia-vak { display: block; }
+  .site .dia-reeks { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #101014; }
+  .site .dia-reeks img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; }
+  .site .dia-reeks img.aan { opacity: 1; }
+  .site .dia-pijl { position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%;
+    display: grid; place-items: center; background: rgba(0,0,0,.5); color: #F0EAD6; cursor: pointer; opacity: 0; transition: opacity .25s, background .2s; }
+  .site .dia-pijl svg { width: 20px; height: 20px; }
+  .site .dia-pijl.vorige { left: 12px; } .site .dia-pijl.volgende { right: 12px; }
+  .site .dia-reeks:hover .dia-pijl, .site .dia-pijl:focus-visible { opacity: 1; }
+  .site .dia-pijl:hover { background: rgba(0,0,0,.75); }
+  .site .dia-pijl:focus-visible, .site .dia-bolletjes button:focus-visible { outline: 2px solid #F0EAD6; outline-offset: 2px; }
+  @media (hover: none) { .site .dia-pijl { opacity: .85; } }
+  .site .dia-bolletjes { position: absolute; right: 14px; bottom: 12px; z-index: 2; display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 999px; background: rgba(0,0,0,.4); }
+  .site .dia-bolletjes button { position: relative; width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px;
+    background: rgba(240,234,214,.5); cursor: pointer; transition: width .3s, background .3s; }
+  .site .dia-bolletjes button::after { content: ""; position: absolute; inset: -8px -4px; }
+  .site .dia-bolletjes button.aan { width: 22px; background: #F0EAD6; }
+  @media (prefers-reduced-motion: reduce) { .site .dia-reeks img, .site .dia-bolletjes button { transition: none; } }
   .site .shot .bw-leeg { min-height: 0; height: 100%; }
   .site .shot .bw-kader .bw-label { text-transform: none; letter-spacing: .02em; }
 `;

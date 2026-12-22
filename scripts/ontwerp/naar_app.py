@@ -267,6 +267,8 @@ def galerijen(html):
         sleutel = sleutel.rstrip(".-")
         if vakken[0].startswith("collectie.werk"):
             sleutel = "collectie.werk"
+        if vakken == ["home.teambuilding"]:
+            sleutel = "home.teambuilding-dia"
         uit.append(html[pos:m.start()])
         uit.append('<div class="%s" data-galerij="%s" data-vakken="%s">' % (m.group(1), sleutel, ",".join(vakken)))
         uit.append(html[m.end():i])
@@ -533,6 +535,11 @@ def main():
     h = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>(?:<i class="drip"></i>)?(?:<span class="sno">[^<]*</span>)?[^<]*</span>',
                "", h)
     h = h.replace('<h2 style="margin-top:10px">', "<h2>")
+    # Teambuilding: een diavoorstelling in plaats van één foto (Robin, 22 dec 2026).
+    # Robin voegt de foto's toe in de bewerkmodus; de huidige foto is de eerste.
+    h, n = re.subn(r'(<div class="shot r169" style="border-radius:4px" data-foto="home\.teambuilding".*?</span></div>)',
+                   r'<div class="galerij dia">\1</div>', h, count=1, flags=re.S)
+    assert n == 1
     paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])

@@ -427,7 +427,7 @@ export function verhouding(it) {
   return Math.min(3, Math.max(0.4, r));
 }
 
-export function VrijeGalerij({ galerij, vakken, standaardAlt }) {
+export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
   const { plaatsen, galerijen, bewerk, galerijActie } = useContext(FotoContext);
   const items = galerijItems(galerijen, plaatsen, galerij, vakken);
   const [bezig, setBezig] = useState("");
@@ -447,6 +447,7 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt }) {
 
   if (!bewerk) {
     if (!items.length) return null;
+    if (dia) return <DiaReeks items={items} altVan={altVan} />;
     return (
       <div className="vrije-galerij">
         {items.map((it, i) => <GalerijFoto key={it.id || it.url} it={it} alt={altVan(it, i)} />)}
@@ -530,6 +531,60 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt }) {
       )}
       <input ref={kiezer} type="file" accept="image/*" multiple hidden
         onChange={e => { bestanden(e.target.files); e.target.value = ""; }} />
+    </div>
+  );
+}
+
+// Diavoorstelling (Robin, 22 dec 2026): om de 3 seconden de volgende foto.
+// Met de pijlen of de bolletjes rechtsonder kies je zelf; dan begint de
+// teller opnieuw. Stil zolang je met de muis op de foto staat.
+function DiaReeks({ items, altVan }) {
+  const n = items.length;
+  const [i, setI] = useState(0);
+  const [pauze, setPauze] = useState(false);
+  const veeg = useRef(null);
+  const k = n ? i % n : 0;
+  useEffect(() => {
+    if (n < 2 || pauze) return undefined;
+    const t = setTimeout(() => setI(x => (x + 1) % n), 3000);
+    return () => clearTimeout(t);
+  }, [i, n, pauze]);
+  const naar = j => setI(((j % n) + n) % n);
+  const pijl = d => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
+  );
+  return (
+    <div className="dia-reeks" role="region" aria-roledescription="diavoorstelling" aria-label="Foto's"
+      onMouseEnter={() => setPauze(true)} onMouseLeave={() => setPauze(false)}
+      onTouchStart={e => { veeg.current = e.touches[0].clientX; }}
+      onTouchEnd={e => {
+        if (veeg.current == null) return;
+        const dx = e.changedTouches[0].clientX - veeg.current;
+        veeg.current = null;
+        if (Math.abs(dx) > 40) naar(k + (dx < 0 ? 1 : -1));
+      }}>
+      {items.map((it, j) => {
+        const set = srcsetVoor(it.url);
+        return (
+          <img key={it.id || it.url} className={j === k ? "aan" : ""} src={it.url} srcSet={set}
+            sizes={set ? "(max-width: 720px) 100vw, 50vw" : undefined} alt={altVan(it, j)} aria-hidden={j !== k}
+            loading="lazy" decoding="async" />
+        );
+      })}
+      {n > 1 && (
+        <>
+          <button type="button" className="dia-pijl vorige" aria-label="Vorige foto" onClick={() => naar(k - 1)}>{pijl("M15 5l-7 7 7 7")}</button>
+          <button type="button" className="dia-pijl volgende" aria-label="Volgende foto" onClick={() => naar(k + 1)}>{pijl("M9 5l7 7-7 7")}</button>
+          <div className="dia-bolletjes">
+            {items.map((it, j) => (
+              <button key={it.id || it.url} type="button" className={j === k ? "aan" : ""} aria-label={`Foto ${j + 1} van ${n}`}
+                aria-current={j === k ? "true" : undefined} onClick={() => naar(j)} />
+            ))}
+          </div>
+        </>
+      )}
     </div>
   );
 }
