@@ -70,11 +70,6 @@ export default function Voet() {
       </div>
       <div className="fbot">
         <BT k="voet.copyright">{`© 2026 Art Attack Room · BTW ${BTW}`}</BT>
-        <div className="drips">
-          <i className="drip" style={{ color: "var(--blauw)" }} /><i className="drip" style={{ color: "var(--violet)" }} />
-          <i className="drip" style={{ color: "var(--turkoois)" }} /><i className="drip" style={{ color: "var(--geel)" }} />
-          <i className="drip" style={{ color: "var(--flamingo)" }} />
-        </div>
         <span>
           <a className="flnk" href="/sitemap"><BT k="voet.sitemap">Sitemap</BT></a> · <a className="flnk" href={LINKS.privacy}><BT k="voet.privacy">Privacybeleid</BT></a> ·{" "}
           <a className="flnk" href={LINKS.voorwaarden}><BT k="voet.voorwaarden">Algemene voorwaarden</BT></a> ·{" "}

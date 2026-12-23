@@ -197,11 +197,8 @@ FAQ = {
  },
 }
 
+# Zonder "Waar is Art Attack Room?" en "Gaat er iets naar een goed doel?" (Robin, 23 dec 2026).
 ALGEMEEN = [
- ("Waar is Art Attack Room?",
-  'Oudenaardsesteenweg 701, 9420 Erpe-Mere, op 15 minuten van Gent. Je parkeert gratis in de straat. '
-  '<a href="https://www.google.com/maps/search/?api=1&amp;query=Art+Attack+Room+Oudenaardsesteenweg+701+9420+Erpe-Mere" '
-  'target="_blank" rel="noopener">Open in Google Maps</a>.'),
  ("Wanneer zijn jullie open?",
   "Enkel op reservatie. Meestal zijn we open op woensdag van 14:00 tot 20:30, donderdag van 13:30 tot 20:00, "
   "vrijdag van 14:00 tot 18:00 en zaterdag en zondag van 11:00 tot 18:00."),
@@ -217,7 +214,7 @@ ALGEMEEN = [
   f'Een private Art Attack Room boek je <a href="{BOEKEN}">online</a> en betaal je meteen. Voor groepen, '
   f'teambuilding of een workshop op locatie vraag je een voorstel aan via het '
   f'<a href="{CONTACT}">contactformulier</a>.'),
- ANNULEREN, TAAL, BAR, CADEAU, GOED_DOEL,
+ ANNULEREN, TAAL, BAR, CADEAU,
 ]
 
 
@@ -249,7 +246,8 @@ def formule_faq(slug, f):
 
 
 def algemeen():
-    per_formule = "".join('<a href="/faq-%s">%s</a>' % (slug, f["naam"]) for slug, f in FAQ.items())
+    # De knoppen per formule gaan naar de formulepagina zelf (Robin, 23 dec 2026).
+    per_formule = "".join('<a href="/formules/%s">%s</a>' % (slug, f["naam"]) for slug, f in FAQ.items())
     html = kop("Veelgestelde vragen", "geel", "FAQ",
                "Alles wat je wil weten voor je komt schilderen bij Art Attack Room.",
                f'<a class="btn" href="{BOEKEN}">Book now →</a>'
