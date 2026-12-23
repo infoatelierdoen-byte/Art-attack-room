@@ -396,6 +396,13 @@ def formule(f):
     # Geen gekleurde bovenregels ("Formule", "Prijs", "Beeld" ...) op de formulepagina's (Robin, 23 dec 2026).
     html = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>.*?</span>', "", html, flags=re.S)
     html = html.replace('<h2 style="margin-top:10px">', "<h2>")
+    # Titels met een heel lang woord (bv. SCHILDERWORKSHOP) krijgen een kleinere
+    # letter, zodat het woord in zijn helft past en niet over de foto loopt.
+    langste = max(len(w) for w in re.sub(r"<[^>]+>|&[a-z]+;", " ", f["titel"]).split())
+    if langste > 12:
+        vw = 41.7 / (0.75 * langste)
+        px = 616 / (0.75 * langste)
+        html = html.replace("<h1>", '<h1 style="font-size:clamp(24px,min(4.4vw,%.2fvw),%dpx)">' % (vw, px), 1)
     # Rechts van de titel een diavoorstelling (Robin, 23 dec 2026). Zolang Robin
     # er zelf geen foto's in zet, toont ze de foto's van "Zo ziet het eruit".
     html = html.replace('<div class="kop-dia-plek"></div>',
