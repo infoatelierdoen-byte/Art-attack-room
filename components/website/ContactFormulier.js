@@ -119,18 +119,16 @@ export default function ContactFormulier({ soort = "algemeen" }) {
           <button type="submit" className="aar-knop" disabled={bezig} style={{ marginTop: 8 }}>
             {bezig ? "Bezig…" : soort === "algemeen" ? "Verstuur bericht" : "Verstuur aanvraag"}
           </button>
-          {/* In plaats van de privacyzin (Robin, 23 dec 2026). */}
-          <p className="ct-klein" style={{ marginTop: 12 }}>
-            <BT k="contact.dringend">Voor dringende zaken mag je ons ook steeds bellen of een berichtje via WhatsApp sturen:</BT>{" "}
-            <a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a>
-            {" · "}<a href="https://wa.me/32469409761" className="aar-link" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-          </p>
         </div>
       </form>
 
       {soort === "algemeen" && (
         <div className="ct-info">
-          <div><p className="aar-eyebrow"><BT k="contact.info.bel">Bel ons</BT></p><p><a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a></p></div>
+          <div><p className="aar-eyebrow"><BT k="contact.info.bel">Bel ons</BT></p>
+            {/* Robin, 23 dec 2026: bij "Bel ons", niet onder de verzendknop. */}
+            <p className="ct-klein" style={{ margin: "0 0 6px" }}><BT k="contact.dringend">Voor dringende zaken mag je ons ook steeds bellen of een berichtje via WhatsApp sturen.</BT></p>
+            <p><a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a>
+              {" · "}<a href="https://wa.me/32469409761" className="aar-link" target="_blank" rel="noopener noreferrer">WhatsApp</a></p></div>
           <div><p className="aar-eyebrow"><BT k="contact.info.adres">Adres</BT></p><p>Oudenaardsesteenweg 701<br />9420 Erpe-Mere</p></div>
         </div>
       )}
