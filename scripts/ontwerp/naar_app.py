@@ -571,6 +571,9 @@ def main():
     e = h.index("</section>", a)
     h = (h[:a] + '<section id="cadeaubon" class="bon vs-sectie">' + h[a + len('<section id="cadeaubon" class="bon">'):e]
          + '<img class="vs vs-rand vs-links" src="/ontwerp/verfspat/spat-flamingo.webp" alt="" aria-hidden="true" '
+         'loading="lazy" decoding="async">'
+         # Rechts een kleinere turkooise spat (Robin, 23 dec 2026).
+         + '<img class="vs vs-rand vs-rechts vs-klein" src="/ontwerp/verfspat/spat-turkoois.webp" alt="" aria-hidden="true" '
          'loading="lazy" decoding="async">' + h[e:])
     # Knop "Vraag een offerte" in dezelfde stijl als Reserveer (Robin, 23 dec 2026).
     h, n = re.subn(r'<a class="btn koraal" href="/contact/teambuilding"', '<a class="btn boeknu" href="/contact/teambuilding"', h, count=1)
