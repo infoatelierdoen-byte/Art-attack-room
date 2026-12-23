@@ -320,8 +320,8 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
         });
       } else {
         [[".hero-art:not(.hero-kopie)", "flamingo", -0.02, 0.5, 1.25, 6],
-          ["#teambuilding .galerij-vak", "turkoois", 0.5, 0.5, 1.75, 58],
-          [".wv-foto", "geel", 0.5, 0.5, 1.45, -32]].forEach(([sel, kl, dx, dy, h, r]) => {
+          ["#teambuilding .galerij-vak", "turkoois", 0.62, 0.5, 3.1, 64],
+          [".wv-foto", "geel", 0.45, 0.5, 2.1, -30]].forEach(([sel, kl, dx, dy, h, r]) => {
           const f = root.querySelector(sel);
           if (!f || !f.parentNode) return;
           f.parentNode.classList.add("vs-houder");
