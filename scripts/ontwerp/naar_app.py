@@ -614,11 +614,10 @@ def main():
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
     for slug, p in paginas["formule"].items():
         # Elke formule krijgt een eigen FAQ-pagina (advies bureau, dec 2026).
-        if slug in bq.FAQ:
-            p["html"] += ('<section style="padding-top:0"><div class="wrap"><div class="pkop-knoppen" '
-                          'style="justify-content:center;margin-top:0"><a class="btn knop-zacht" '
-                          'href="/faq-%s">Veelgestelde vragen over %s →</a></div></div></section>'
-                          % (slug, bq.FAQ[slug]["naam"]))
+        # Onderaan geen knop meer, enkel het woord FAQ als link (Robin, 23 dec 2026).
+        doel = "/faq-%s" % slug if slug in bq.FAQ else "/faq"
+        p["html"] += ('<section class="f-faq-sectie" style="padding-top:0"><div class="wrap">'
+                      '<p class="f-faq"><a href="%s">FAQ</a></p></div></section>' % doel)
         p.update(pad="/formules/" + slug,
                  jsonld=[kruimelpad(("Formules", "/formules"), (p["kort"], "/formules/" + slug))])
     for slug, p in paginas["extra"].items():
