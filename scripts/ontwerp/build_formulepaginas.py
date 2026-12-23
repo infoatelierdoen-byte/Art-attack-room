@@ -119,18 +119,20 @@ def bouw(f):
     prijzen = ""
     if f.get("prijs_tekst"):
         prijzen = f"""
-<section style="padding-top:0"><div class="wrap">
+<section class="f-prijs f-gloed" style="--gl:var(--{kl})"><div class="wrap">
   <div class="shead mid"><div><span class="eyebrow lbl" style="color:var(--{kl})">Prijs</span>
     <h2 style="margin-top:10px">Wat kost het?</h2></div></div>
+  <div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="f-tekst" style="text-align:center"><p>{f["prijs_tekst"]}</p></div>
 </div></section>"""
     elif f["prijzen"]:
         rijen = "".join('<div class="pr"><span>%s</span><b>%s</b></div>' % (a, b)
                         for a, b in f["prijzen"])
         prijzen = f"""
-<section style="padding-top:0"><div class="wrap">
+<section class="f-prijs f-gloed" style="--gl:var(--{kl})"><div class="wrap">
   <div class="shead mid"><div><span class="eyebrow lbl" style="color:var(--{kl})">Prijs</span>
     <h2 style="margin-top:10px">Wat kost het?</h2></div></div>
+  <div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>
   <div class="f-tekst"><div class="prijzen">{rijen}</div></div>
 </div></section>"""
 
@@ -157,7 +159,7 @@ def bouw(f):
                       for g in FORMULES if g["slug"] != f["slug"])
 
     return f"""<div class="bstrook"></div>
-<section id="top" class="nastrook vorm3"><div class="wrap">
+<section id="top" class="nastrook vorm3 f-gloed f-gloed-top" style="--gl:var(--{kl})"><div class="wrap">
   <span class="eyebrow lbl" style="color:var(--{kl})">Formule</span>
   <div class="kop3">
     <div>
