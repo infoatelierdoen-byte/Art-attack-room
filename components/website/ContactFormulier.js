@@ -96,16 +96,9 @@ export default function ContactFormulier({ soort = "algemeen" }) {
       <h1 className="ct-titel"><BT k={`contact.${soort}.titel`}>{def.titel}</BT></h1>
       <p className="ct-intro"><BT k={`contact.${soort}.intro`}>{def.intro}</BT></p>
 
-      {soort === "algemeen" ? (
-        <div className="ct-keuze">
-          <a href={SOORTEN.teambuilding.pad} className="ct-keuzeknop" style={{ "--kl": "var(--blauw)" }}>
-            <b><BT k="contact.keuze.teambuilding">Teambuilding</BT></b><span><BT k="contact.keuze.teambuilding.sub">Voor bedrijven en teams</BT></span>
-          </a>
-          <a href={SOORTEN.groepen.pad} className="ct-keuzeknop" style={{ "--kl": "var(--flamingo)" }}>
-            <b><BT k="contact.keuze.groepen">Groep of vrijgezellen</BT></b><span><BT k="contact.keuze.groepen.sub">Grotere groepen</BT></span>
-          </a>
-        </div>
-      ) : (
+      {/* Het formulier via het hoofdmenu is voor iedereen: geen keuzeknoppen
+          Teambuilding / Groep meer (Robin, 23 dec 2026). */}
+      {soort !== "algemeen" && (
         <p className="ct-klein" style={{ marginTop: 10 }}>
           <BT k="contact.bellen">Liever bellen?</BT> <a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a>
         </p>
@@ -126,8 +119,11 @@ export default function ContactFormulier({ soort = "algemeen" }) {
           <button type="submit" className="aar-knop" disabled={bezig} style={{ marginTop: 8 }}>
             {bezig ? "Bezig…" : soort === "algemeen" ? "Verstuur bericht" : "Verstuur aanvraag"}
           </button>
+          {/* In plaats van de privacyzin (Robin, 23 dec 2026). */}
           <p className="ct-klein" style={{ marginTop: 12 }}>
-            <BT k="contact.privacy">We gebruiken je gegevens enkel om je vraag te beantwoorden.</BT>
+            <BT k="contact.dringend">Voor dringende zaken mag je ons ook steeds bellen of een berichtje via WhatsApp sturen:</BT>{" "}
+            <a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a>
+            {" · "}<a href="https://wa.me/32469409761" className="aar-link" target="_blank" rel="noopener noreferrer">WhatsApp</a>
           </p>
         </div>
       </form>

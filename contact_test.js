@@ -15,8 +15,8 @@ const goed = { naam: "Marie Peeters", email: "marie@example.be", bericht: "Kunne
 let u = controleerContact(goed, nu);
 log("Algemeen: gewoon bericht aanvaard", u.ok && !u.spam && u.soort === "algemeen" && u.bericht.naam === "Marie Peeters");
 log("Onbekende soort wordt algemeen", controleerContact({ ...goed, soort: "hack" }, nu).soort === "algemeen");
-log("Onbekend onderwerp wordt 'Andere vraag'", controleerContact({ ...goed, onderwerp: "<script>" }, nu).bericht.onderwerp === "Andere vraag");
-log("Gekend onderwerp blijft behouden", controleerContact({ ...goed, onderwerp: "Cadeaubon" }, nu).bericht.onderwerp === "Cadeaubon");
+// Geen keuze "Waarover gaat het?" meer in het algemene formulier (Robin, 23 dec 2026).
+log("Algemeen: onderwerp wordt niet meer bewaard", !("onderwerp" in controleerContact({ ...goed, onderwerp: "Cadeaubon" }, nu).bericht));
 log("Zonder naam geweigerd", !controleerContact({ ...goed, naam: "  " }, nu).ok);
 log("Ongeldig e-mailadres geweigerd", !controleerContact({ ...goed, email: "marie@" }, nu).ok);
 log("Algemeen: te kort bericht geweigerd", !controleerContact({ ...goed, bericht: "hoi" }, nu).ok);
