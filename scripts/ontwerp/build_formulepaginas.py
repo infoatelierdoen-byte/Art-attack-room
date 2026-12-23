@@ -107,9 +107,8 @@ def bouw(f):
     feiten.append(("Waar", "Erpe-Mere, op 15 min. van Gent"))
     feitendl = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in feiten)
 
+    # "Wat kun je verwachten?" en "Wat is inbegrepen?" zijn weg (Robin, 23 dec 2026).
     delen = [
-        lijst(f.get("verwachten_kop", "Wat kun je verwachten?"), f["verwachten"], KLEURENREEKS),
-        lijst("Wat is inbegrepen?", f["inbegrepen"], KLEURENREEKS[::-1]),
         lijst("Praktisch", f["praktisch"], ["flamingo", "turkoois", "geel", "blauw"]),
     ]
     delen = [d for d in delen if d]
@@ -157,8 +156,9 @@ def bouw(f):
       <h1>{f['titel']}</h1>
       <p class="f-lead3">{f['onder']}</p>
       <div class="f-knoppen links">{knoppen}</div>
+      <dl class="feitlijst feit-onder">{feitendl}</dl>
     </div>
-    <dl class="feitlijst">{feitendl}</dl>
+    <div class="kop-dia-plek"></div>
   </div>
 </div></section>
 

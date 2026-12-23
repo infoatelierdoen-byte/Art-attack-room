@@ -431,6 +431,12 @@ export function galerijItems(galerijen, plaatsen, galerij, vakken) {
   }));
 }
 
+// De diavoorstelling bovenaan een formulepagina (sleutel "<reeks>.kop-dia")
+// toont de foto's van de gewone reeks van die pagina zolang ze zelf leeg is.
+export function diaReserve(galerij) {
+  return /\.kop-dia$/.test(galerij || "") ? galerij.replace(/\.kop-dia$/, "") : null;
+}
+
 export function verhouding(it) {
   const r = it.breedte && it.hoogte ? it.breedte / it.hoogte : 4 / 3;
   return Math.min(3, Math.max(0.4, r));
@@ -439,6 +445,8 @@ export function verhouding(it) {
 export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
   const { plaatsen, galerijen, bewerk, galerijActie } = useContext(FotoContext);
   const items = galerijItems(galerijen, plaatsen, galerij, vakken);
+  const reserve = diaReserve(galerij);
+  const reserveItems = reserve && galerijen && galerijen[reserve] ? galerijen[reserve] : [];
   const [bezig, setBezig] = useState("");
   const [fout, setFout] = useState("");
   const [erboven, setErboven] = useState(false);
@@ -455,6 +463,7 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
   }, [nogOverTeNemen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!bewerk) {
+    if (dia && !items.length && reserveItems.length) return <DiaReeks items={reserveItems} altVan={altVan} />;
     if (!items.length) return null;
     if (dia) return <DiaReeks items={items} altVan={altVan} />;
     return (
@@ -497,7 +506,8 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
       onDragLeave={() => setErboven(false)}
       onDrop={e => sleepNaar(e, null)}>
       <div className="bw-galerij-kop">
-        <span>Fotoreeks · {items.length} foto{items.length === 1 ? "" : "'s"} · sleep foto's om de volgorde te wijzigen</span>
+        <span>{dia ? "Diavoorstelling" : "Fotoreeks"} · {items.length} foto{items.length === 1 ? "" : "'s"} · sleep foto's om de volgorde te wijzigen
+          {dia && !items.length && reserveItems.length ? " · nu leeg: bezoekers zien de foto's van \"Zo ziet het eruit\"" : ""}</span>
         <button type="button" onClick={() => kiezer.current?.click()}>+ Foto's toevoegen</button>
       </div>
       <div className="vrije-galerij">

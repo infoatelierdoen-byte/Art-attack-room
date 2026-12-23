@@ -393,6 +393,10 @@ def formule(f):
     html, n = fotovakken(koppen(links(bf.bouw(f), contact), lijsten_als_h2=True),
                          lambda i, rest: "formule.%s.%s" % (f["slug"], FORMULE_FOTOS[i]))
     assert n == len(FORMULE_FOTOS)
+    # Rechts van de titel een diavoorstelling (Robin, 23 dec 2026). Zolang Robin
+    # er zelf geen foto's in zet, toont ze de foto's van "Zo ziet het eruit".
+    html = html.replace('<div class="kop-dia-plek"></div>',
+                        '<div class="kop-dia" data-galerij="formule.%s.kop-dia" data-vakken=""></div>' % f["slug"], 1)
     tekst = re.sub(r"<[^>]+>", "", f["intro"][0]).replace("&amp;", "&")
     if len(tekst) > 155:
         tekst = tekst[:152].rsplit(" ", 1)[0] + "…"

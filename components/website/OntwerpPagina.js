@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BewerkbareFoto, FotoProvider, VrijeGalerij, galerijItems, useFotos, verhouding } from "../Foto";
+import { BewerkbareFoto, FotoProvider, VrijeGalerij, galerijItems, diaReserve, useFotos, verhouding } from "../Foto";
 import { useTeksten } from "./Teksten";
 import { metTeksten, metGoogleScore } from "../../lib/website/tekstHtml";
 import Nav from "./Nav";
@@ -106,7 +106,9 @@ function metGalerijen(html, fotos, galerijen, pagina) {
   if (!lijst.length) return html;
   let uit = "", pos = 0;
   for (const g of lijst) {
-    const items = galerijItems(galerijen || {}, fotos || {}, g.galerij, g.vakken);
+    let items = galerijItems(galerijen || {}, fotos || {}, g.galerij, g.vakken);
+    const reserve = diaReserve(g.galerij);
+    if (!items.length && reserve && galerijen && galerijen[reserve]) items = galerijen[reserve];
     const naam = pagina.kort || "Art Attack Room";
     const dia = isDia(g.galerij);
     const inhoud = !items.length ? ""
