@@ -108,9 +108,8 @@ def bouw(f):
     feitendl = "".join("<div><dt>%s</dt><dd>%s</dd></div>" % (k, v) for k, v in feiten)
 
     # "Wat kun je verwachten?" en "Wat is inbegrepen?" zijn weg (Robin, 23 dec 2026).
-    delen = [
-        lijst("Praktisch", f["praktisch"], ["flamingo", "turkoois", "geel", "blauw"]),
-    ]
+    # Ook "Praktisch" is weg (Robin, 23 dec 2026).
+    delen = []
     delen = [d for d in delen if d]
     kolommen = ('<div class="lists drie%s">%s</div>'
                 % ("" if len(delen) == 3 else " van%d" % len(delen), "".join(delen))
@@ -177,7 +176,7 @@ def bouw(f):
   {('<div class="f-tekst">' + tussen + '</div>') if tussen else ''}
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">{kolommen}</div></section>
+{('<section style="padding-top:0"><div class="wrap">' + kolommen + '</div></section>') if kolommen else ""}
 {prijzen}
 <section style="padding-top:0"><div class="wrap">
   {slot}
