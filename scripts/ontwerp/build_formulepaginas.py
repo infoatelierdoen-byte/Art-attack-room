@@ -117,7 +117,14 @@ def bouw(f):
                 ) if delen else ""
 
     prijzen = ""
-    if f["prijzen"]:
+    if f.get("prijs_tekst"):
+        prijzen = f"""
+<section style="padding-top:0"><div class="wrap">
+  <div class="shead mid"><div><span class="eyebrow lbl" style="color:var(--{kl})">Prijs</span>
+    <h2 style="margin-top:10px">Wat kost het?</h2></div></div>
+  <div class="f-tekst" style="text-align:center"><p>{f["prijs_tekst"]}</p></div>
+</div></section>"""
+    elif f["prijzen"]:
         rijen = "".join('<div class="pr"><span>%s</span><b>%s</b></div>' % (a, b)
                         for a, b in f["prijzen"])
         prijzen = f"""

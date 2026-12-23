@@ -160,11 +160,10 @@ FORMULES = [
   "Een donatie aan het Dierenasiel van Gent en Warriors Against Cancer ❤️",
  ],
  "praktisch": [],
- "prijzen": [
-  ("DATE — samen één canvas van 50x60 cm", "€120 voor 2"),
-  ("DUO — elk een canvas van 40x50 cm", "€120 voor 2"),
-  ("3 tot 5 personen — elk een canvas van 40x50 cm", "€53 tot €58 p.p."),
- ],
+ # Geen opsomming meer, enkel deze zin (Robin, 23 dec 2026).
+ "prijzen": [],
+ "prijs_tekst": "Blacklight volgt dezelfde prijzen als Art Attack: van €60 p.p. als je met twee bent "
+                "tot €52 p.p. als je met zeven komt.",
  "slot": [
   "WIL JE EEN GROTER CANVAS?? → Ruilen kan ter plaatse of een aankoop van een extra canvas.",
   "Na de sessie nemen jullie de kunstwerken mee in een doos naar huis. Hebben jullie voor een "
