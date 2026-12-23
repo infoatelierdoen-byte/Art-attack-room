@@ -580,6 +580,13 @@ def main():
     assert n == 1
     paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
+    # Bovenaan de pagina Formules enkel de titel (Robin, 23 dec 2026).
+    f = paginas["formules"]["html"]
+    f, n1 = re.subn(r'<span class="eyebrow lbl"[^>]*>Het volledige aanbod</span>\s*', "", f, count=1)
+    f, n2 = re.subn(r'\s*<p>Acht manieren om bij ons creatief bezig te zijn.*?</p>', "", f, count=1, flags=re.S)
+    f = f.replace('<h1 style="margin-top:10px">Alle formules</h1>', "<h1>Alle formules</h1>", 1)
+    assert n1 == 1 and n2 == 1, (n1, n2)
+    paginas["formules"]["html"] = f
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
     for slug, p in paginas["formule"].items():
         # Elke formule krijgt een eigen FAQ-pagina (advies bureau, dec 2026).
