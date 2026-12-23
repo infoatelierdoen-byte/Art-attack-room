@@ -154,6 +154,7 @@ def bouw(f):
     # Geen verfspatten naast de tekst (Robin, 23 dec 2026: toch liever niet).
     intro = "".join("<p>%s</p>" % p for p in f["intro"])
     tussen = "".join("<p>%s</p>" % p for p in f["tussen"])
+    # "De andere formules" onderaan is weg (Robin, 23 dec 2026).
     anderen = "".join('<a href="formule-%s.html" style="--kl:var(--%s)"><b>%s</b></a>'
                       % (g["slug"], g["kleur"], g["titel"])
                       for g in FORMULES if g["slug"] != f["slug"])
@@ -204,14 +205,6 @@ def bouw(f):
   </div>
 </div></section>
 
-<div class="bstrook sp"></div>
-<section class="nastrook"><div class="wrap">
-  <div class="shead mid">
-    <div><span class="eyebrow lbl" style="color:var(--turkoois)">Verder kijken</span>
-      <h2 style="margin-top:10px">De andere formules</h2></div>
-  </div>
-  <div class="f-ander">{anderen}</div>
-</div></section>
 """
 
 
