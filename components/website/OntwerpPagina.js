@@ -107,7 +107,7 @@ function metGalerijen(html, fotos, galerijen, pagina) {
   let uit = "", pos = 0;
   for (const g of lijst) {
     let items = galerijItems(galerijen || {}, fotos || {}, g.galerij, g.vakken);
-    const reserve = diaReserve(g.galerij);
+    const reserve = diaReserve(g.galerij, galerijen);
     if (!items.length && reserve && galerijen && galerijen[reserve]) items = galerijen[reserve];
     const naam = pagina.kort || "Art Attack Room";
     const dia = isDia(g.galerij);

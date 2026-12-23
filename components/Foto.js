@@ -433,8 +433,21 @@ export function galerijItems(galerijen, plaatsen, galerij, vakken) {
 
 // De diavoorstelling bovenaan een formulepagina (sleutel "<reeks>.kop-dia")
 // toont de foto's van de gewone reeks van die pagina zolang ze zelf leeg is.
-export function diaReserve(galerij) {
-  return /\.kop-dia$/.test(galerij || "") ? galerij.replace(/\.kop-dia$/, "") : null;
+// De Blacklight-teambuilding- en groepenpagina (23 dec 2026) lenen de foto's
+// van Blacklight zolang ze zelf nog niets hebben.
+const DIA_LEEN = {
+  "formule.blacklight-teambuilding.kop-dia": "formule.blacklight-edition",
+  "formule.blacklight-groepen.kop-dia": "formule.blacklight-edition",
+};
+export function diaReserve(galerij, galerijen) {
+  if (!/\.kop-dia$/.test(galerij || "")) return null;
+  const eigen = galerij.replace(/\.kop-dia$/, "");
+  const geleend = DIA_LEEN[galerij];
+  if (geleend && galerijen && !(galerijen[eigen] || []).length) {
+    if ((galerijen[geleend + ".kop-dia"] || []).length) return geleend + ".kop-dia";
+    return geleend;
+  }
+  return eigen;
 }
 
 export function verhouding(it) {
@@ -445,7 +458,7 @@ export function verhouding(it) {
 export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
   const { plaatsen, galerijen, bewerk, galerijActie } = useContext(FotoContext);
   const items = galerijItems(galerijen, plaatsen, galerij, vakken);
-  const reserve = diaReserve(galerij);
+  const reserve = diaReserve(galerij, galerijen);
   const reserveItems = reserve && galerijen && galerijen[reserve] ? galerijen[reserve] : [];
   const [bezig, setBezig] = useState("");
   const [fout, setFout] = useState("");
@@ -507,7 +520,11 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
       onDrop={e => sleepNaar(e, null)}>
       <div className="bw-galerij-kop">
         <span>{dia ? "Diavoorstelling" : "Fotoreeks"} · {items.length} foto{items.length === 1 ? "" : "'s"} · sleep foto's om de volgorde te wijzigen
-          {dia && !items.length && reserveItems.length ? " · nu leeg: bezoekers zien de foto's van \"Zo ziet het eruit\"" : ""}</span>
+          {dia && !items.length && reserveItems.length
+            ? (reserve && reserve.startsWith(galerij.replace(/\.kop-dia$/, ""))
+              ? " · nu leeg: bezoekers zien de foto's van \"Zo ziet het eruit\""
+              : " · nu leeg: bezoekers zien de foto's van Blacklight")
+            : ""}</span>
         <button type="button" onClick={() => kiezer.current?.click()}>+ Foto's toevoegen</button>
       </div>
       <div className="vrije-galerij">

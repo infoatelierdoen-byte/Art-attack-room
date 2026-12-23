@@ -23,9 +23,9 @@ FORMULES = [
    ("Blacklight", "Als duo of met een klein groepje, drankje inbegrepen.",
     "/formules/blacklight-edition", ("Reserveer", BOEK)),
    ("Blacklight teambuilding", "Een lichtgevend kunstwerk met je collega's.",
-    "/formules/blacklight-edition", ("Vraag aan", TEAM)),
+    "/formules/blacklight-teambuilding", ("Vraag aan", TEAM)),
    ("Blacklight groepen en vrijgezellen", "Met een grotere groep onder de blacklights.",
-    "/formules/blacklight-edition", ("Vraag aan", GROEP)),
+    "/formules/blacklight-groepen", ("Vraag aan", GROEP)),
  ]),
  ("fluid-art", "Fluid Art", "turkoois", "formule.fluid-art.kaart",
   "Niet gooien, maar hier gieten we de verf.", [

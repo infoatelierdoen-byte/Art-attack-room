@@ -49,6 +49,8 @@ CONTACT_PER_FORMULE = {
     "fluid-art": "/contact/groepen",
     "blacklight-edition": "/contact/groepen",
     "groepen-vrijgezellen": "/contact/groepen",
+    "blacklight-teambuilding": "/contact/teambuilding",
+    "blacklight-groepen": "/contact/groepen",
 }
 
 TITEL_NAAR_SLUG = {
@@ -74,6 +76,8 @@ FORMULE_TITELS = {
     "keramiek-houtbrand": "Keramiek en houtbrand workshops | Art Attack Room",
     "spin-art": "Spin art (begin 2027) | Art Attack Room",
     "teambuilding-formule": "Teambuilding met action painting | Art Attack Room",
+    "blacklight-teambuilding": "Blacklight teambuilding met fluoverf | Art Attack Room",
+    "blacklight-groepen": "Blacklight voor groepen en vrijgezellen | Art Attack Room",
 }
 
 SITE = "https://www.artattackroom.be"

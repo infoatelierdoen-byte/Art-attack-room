@@ -403,3 +403,79 @@ FORMULES = [
  "cta2": ("Contactformulier", "index.html#contact"),
 },
 ]
+
+# Blacklight als teambuilding en voor groepen/vrijgezellen (Robin, 23 dec 2026):
+# zelfde opbouw als de Blacklight-pagina. De teksten komen uit de bestaande
+# Blacklight-, teambuilding- en groepenpagina's; Robin past ze zelf aan.
+_i = next(i for i, f in enumerate(FORMULES) if f["slug"] == "blacklight-edition")
+FORMULES[_i + 1:_i + 1] = [
+{
+ "slug": "blacklight-teambuilding",
+ "titel": "Blacklight teambuilding",
+ "kleur": "violet",
+ "onder": "Op aanvraag: ontsnap even aan de dagelijkse werkdruk en schilder samen met je collega's onder blacklights.",
+ "duur": "90 minuten",
+ "personen": "Op aanvraag",
+ "intro": [
+  "Op zoek naar een unieke en creatieve teambuilding? Ontsnap even aan de dagelijkse werkdruk en "
+  "schilder samen met je collega's met fluoverf onder blacklights. Kleuren lichten op, lijnen komen "
+  "tot leven en jullie kunstwerk krijgt een magisch effect zodra het licht uitgaat (ook cool in daglicht).",
+  "Het draait niet om talent, maar om samenwerken, ontspanning en vooral veel plezier. Je hoeft "
+  "absoluut geen ervaring te hebben, met onze persoonlijke begeleiding gaan jullie stap voor stap aan "
+  "de slag. Werk individueel of als groep aan een meesterwerk!",
+ ],
+ "verwachten": [], "tussen": [], "inbegrepen": [],
+ "praktisch": [
+  "Draag comfortabele kleding die vuil mag worden (SHIT HAPPENS!!)",
+  "We hebben een AIRCO",
+  "Extra opties: vergaderzaal en full day experiences (mix van verschillende workshops)",
+ ],
+ "prijzen": [],
+ "prijs_tekst": "Voor een teambuilding maken we een prijs op maat. Vraag gerust een offerte.",
+ "slot": [
+  "Graag een groter canvas? Inruilen of upgraden kan ter plaatse!",
+  "Grote groepen of specifieke wensen? Neem contact met ons op voor een op maat gemaakte ervaring! "
+  "Vanaf 20 personen kan je ook een mix doen van workshops (keramiek workshops, fluid art, houtbranden, "
+  "art attack room, …).",
+  "Na de sessie neemt iedereen zijn of haar kunstwerk mee in een doos naar huis. Hebben jullie voor een "
+  "groot canvas gekozen? Dan kan dit later opgehaald worden en meegenomen worden in de koffer (gebruik "
+  "hiervoor een deken) of levering op kantoor (meerprijs). Ps. We hebben ook een bar! ;)",
+ ],
+ "cta": ("Vraag een offerte", "teambuilding.html"),
+ "cta2": ("Contactformulier", "index.html#contact"),
+},
+{
+ "slug": "blacklight-groepen",
+ "titel": "Blacklight groepen / vrijgezellen",
+ "kleur": "violet",
+ "onder": "Op aanvraag: vrijgezellenfeest, verjaardagsfeestje, gezinsuitstapje of een vriendenuitje",
+ "duur": "90 minuten",
+ "personen": "Op aanvraag",
+ "intro": [
+  "Op zoek naar een originele en creatieve activiteit voor een speciale gelegenheid? Of het nu gaat om "
+  "een vrijgezellenfeest, verjaardag, gezinsuitstapje of een vriendenuitje: hier schilderen jullie met "
+  "fluoverf onder blacklights. Kleuren lichten op, lijnen komen tot leven en jullie kunstwerk krijgt een "
+  "magisch effect zodra het licht uitgaat (ook cool in daglicht).",
+  "We zetten plezier en experimenteren centraal. Je hoeft absoluut geen ervaring te hebben, met onze "
+  "persoonlijke begeleiding gaan jullie stap voor stap aan de slag. Of je nu samen een groot kunstwerk "
+  "maakt of ieder zijn eigen creatie, het wordt een kleurrijke en onvergetelijke ervaring!",
+ ],
+ "verwachten": [], "tussen": [], "inbegrepen": [],
+ "praktisch": [
+  "Draag comfortabele kleding die vuil mag worden (SHIT HAPPENS!!)",
+  "We hebben een AIRCO",
+ ],
+ "prijzen": [],
+ "prijs_tekst": "Met een grotere groep maken we graag een prijs op maat. Laat ons weten met hoeveel jullie zijn.",
+ "slot": [
+  "Graag een groter canvas? Inruilen of upgraden kan ter plaatse!",
+  "Na de sessie nemen jullie de kunstwerken mee in een doos naar huis. Hebben jullie voor een groot "
+  "canvas gekozen? Dan kan dit later opgehaald worden en meegenomen worden in de koffer (gebruik hiervoor "
+  "een deken) of we kunnen dit aan huis komen leveren (meerprijs).",
+  "Wil jij een unieke en creatieve ervaring delen met vrienden, familie of collega's? Neem contact met ons "
+  "op en boek jullie Blacklight groepssessie! Ps. We hebben ook een bar! ;)",
+ ],
+ "cta": ("Contactformulier", "index.html#contact"),
+ "cta2": None,
+},
+]
