@@ -250,10 +250,9 @@ def formule_faq(slug, f):
 def algemeen():
     # De knoppen per formule gaan naar de formulepagina zelf (Robin, 23 dec 2026).
     per_formule = "".join('<a href="/formules/%s">%s</a>' % (slug, f["naam"]) for slug, f in FAQ.items())
+    # Zonder de knoppen Reserveer en Stel je vraag bovenaan (Robin, 23 dec 2026).
     html = kop("Veelgestelde vragen", "geel", "FAQ",
-               "Alles wat je wil weten voor je komt schilderen bij Art Attack Room.",
-               f'<a class="btn" href="{BOEKEN}">Book now →</a>'
-               f'<a class="btn knop-zacht" href="{CONTACT}">Stel je vraag →</a>')
+               "Alles wat je wil weten voor je komt schilderen bij Art Attack Room.")
     html += sectie(f'<div class="e-tekst vragen">{vragenlijst(ALGEMEEN)}</div>', na_strook=True)
     html += sectie(f'<div class="andere-steden">{per_formule}</div>',
                    "Per formule", "turkoois", "Vragen over een bepaalde formule")
