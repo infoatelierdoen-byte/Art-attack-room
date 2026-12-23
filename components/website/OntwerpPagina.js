@@ -281,12 +281,14 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
     return () => opruimen.forEach(f => f());
   }, [volledig]);
 
-  // Voorstel verfspatten (Robin, 23 dec 2026): bekijken via ?verfspat=1, 2 of 3.
+  // Voorstel verfspatten (Robin, 23 dec 2026): bekijken via ?verfspat=1, 2, 3 of 4 (alles samen).
   // Tijdelijk: na de keuze wordt het gewone html en verdwijnt dit blok.
   useEffect(() => {
     const root = ref.current;
     const v = new URLSearchParams(window.location.search).get("verfspat");
-    if (!root || !/^[123]$/.test(v || "")) { delete document.documentElement.dataset.verfspat; return undefined; }
+    const html = document.documentElement;
+    const zetKlassen = lijst => ["1", "2", "3"].forEach(n => html.classList.toggle(`vs-${n}`, lijst.includes(n)));
+    if (!root || !/^[1234]$/.test(v || "")) { delete html.dataset.verfspat; zetKlassen([]); return undefined; }
     const P = "/ontwerp/verfspat/spat-";
     const extra = [];
     let plaats = [];
@@ -307,18 +309,24 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
     });
     const bouw = k => {
       extra.splice(0).forEach(e => e.remove());
-      root.querySelectorAll(".vs-houder").forEach(e => e.classList.remove("vs-houder"));
+      root.querySelectorAll(".vs-houder,.vs-sectie,.vs-voor").forEach(e => e.classList.remove("vs-houder", "vs-sectie", "vs-voor"));
       plaats = [];
-      document.documentElement.dataset.verfspat = k;
-      if (k === "1") {
+      html.dataset.verfspat = k;
+      const welke = k === "4" ? ["1", "2", "3"] : [k];
+      zetKlassen(welke);
+      if (welke.includes("1")) {
         root.querySelectorAll(".rule").forEach(r => r.after(maak("vs-lijn", "regenboog-liggend")));
-      } else if (k === "2") {
+      }
+      if (welke.includes("2")) {
         [["header.hero", "koraal", "rechts"], ["#cadeaubon", "flamingo", "links"], ["#teambuilding", "turkoois", "rechts"],
           ["#waar-staan-we-voor", "geel", "links"], ["#contact", "violet", "rechts"]].forEach(([sel, kl, kant]) => {
+          // Alles samen: geen randspat in segmenten die al een spat achter hun foto krijgen.
+          if (k === "4" && (sel === "#teambuilding" || sel === "#waar-staan-we-voor")) return;
           const sec = root.querySelector(sel);
-          if (sec) { sec.classList.add("vs-houder"); sec.appendChild(maak(`vs-rand vs-${kant}`, kl)); }
+          if (sec) { sec.classList.add("vs-sectie"); sec.appendChild(maak(`vs-rand vs-${kant}`, kl)); }
         });
-      } else {
+      }
+      if (welke.includes("3")) {
         [[".hero-art:not(.hero-kopie)", "flamingo", -0.02, 0.5, 1.25, 6],
           ["#teambuilding .galerij-vak", "turkoois", 0.62, 0.5, 3.1, 64],
           [".wv-foto", "geel", 0.45, 0.5, 2.1, -30]].forEach(([sel, kl, dx, dy, h, r]) => {
@@ -336,7 +344,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       const u = new URL(window.location.href); u.searchParams.set("verfspat", k);
       window.history.replaceState(window.history.state, "", u);
     };
-    const NAMEN = { 1: "1 · Lijn", 2: "2 · Rand", 3: "3 · Achter foto" };
+    const NAMEN = { 1: "1 · Lijn", 2: "2 · Rand", 3: "3 · Achter foto", 4: "4 · Alles" };
     const blok = document.createElement("div");
     blok.className = "vs-keuze";
     blok.innerHTML = "<span>Voorstel verfspat</span>" +
@@ -354,6 +362,7 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
       window.removeEventListener("load", opnieuw);
       extra.forEach(e => e.remove());
       blok.remove();
+      zetKlassen([]);
     };
   }, [volledig]);
 
