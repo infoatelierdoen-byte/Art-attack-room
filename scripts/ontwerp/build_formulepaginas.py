@@ -184,7 +184,7 @@ def bouw(f):
   <div class="f-knoppen">{knoppen}</div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">
+<section class="f-beeld"><div class="wrap">
   <div class="shead mid">
     <div><span class="eyebrow lbl" style="color:var(--{kl})">Beeld</span>
       <h2 style="margin-top:10px">Zo ziet het eruit</h2></div>
