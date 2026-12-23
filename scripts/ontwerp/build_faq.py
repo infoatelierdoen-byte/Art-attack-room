@@ -125,7 +125,7 @@ FAQ = {
     "Een canvas van 40x50 cm per persoon (groter kan op aanvraag), diverse verfkleuren en technieken, "
     "beschermende kleding, tips en begeleiding."),
    ("Kan het ook als fluid art?", "Ja, ook een fluid art workshop kan op aanvraag."),
-   KLEDING, MEENEMEN, TAAL, BAR, GOED_DOEL,
+   KLEDING, MEENEMEN, TAAL, BAR,
   ],
  },
  "teambuilding-formule": {
@@ -146,7 +146,7 @@ FAQ = {
    ("Wat gebeurt er met de kunstwerken?",
     "Iedereen neemt zijn kunstwerk mee in een doos. Een groot canvas kan later opgehaald worden, of we "
     "leveren het op kantoor tegen een meerprijs."),
-   GEEN_ERVARING, KLEDING, TAAL, BAR, GOED_DOEL,
+   GEEN_ERVARING, KLEDING, TAAL, BAR,
   ],
  },
  "op-locatie": {
@@ -197,8 +197,10 @@ FAQ = {
  },
 }
 
-# Zonder "Waar is Art Attack Room?" en "Gaat er iets naar een goed doel?" (Robin, 23 dec 2026).
+# Zonder "Waar is Art Attack Room?" en zonder de vraag over het goede doel; de
+# parkeervraag blijft (Robin, 23 dec 2026). De goededoelvraag staat nergens meer.
 ALGEMEEN = [
+ ("Kunnen we daar parkeren?", "Er is gratis parking langs de kant van de baan."),
  ("Wanneer zijn jullie open?",
   "Enkel op reservatie. Meestal zijn we open op woensdag van 14:00 tot 20:30, donderdag van 13:30 tot 20:00, "
   "vrijdag van 14:00 tot 18:00 en zaterdag en zondag van 11:00 tot 18:00."),
