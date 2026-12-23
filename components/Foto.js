@@ -166,7 +166,7 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
 
   if (!bewerk) {
     if (!src) return null;
-    if (eigen && eigen.video) {
+    if (eigen && eigen.video && !blobUit(eigen.video.url)) {
       // key: bij een ander filmpje begint alles opnieuw (ook na een eerdere fout).
       return <HeroVideo key={eigen.video.url} video={eigen.video} poster={src} alt={alt} className={className} stijl={beeldStijl(fx, fy, zoom)} />;
     }
@@ -369,6 +369,15 @@ export function BewerkbareFoto({ plaats, standaard, className = "", label }) {
 
     </div>
   );
+}
+
+// Filmpjes uit Vercel Blob tijdelijk uit (Robin, 23 dec 2026: melding over veel
+// Blob-verbruik). Bezoekers zien dan de foto. Het filmpje zelf blijft bewaard in
+// Vercel Blob en in de database; zet dit terug op false om het weer te tonen.
+// Een Vimeo-link telt niet mee: die gebruikt geen Blob.
+const BLOB_FILMPJES_UIT = true;
+function blobUit(url) {
+  return BLOB_FILMPJES_UIT && /\.blob\.vercel-storage\.com\//.test(String(url || ""));
 }
 
 // Het filmpje bovenaan de homepagina. De foto staat er meteen (snel, en wat
