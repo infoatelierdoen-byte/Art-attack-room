@@ -540,6 +540,16 @@ def main():
     h, n = re.subn(r'(<div class="shot r169" style="border-radius:4px" data-foto="home\.teambuilding".*?</span></div>)',
                    r'<div class="galerij dia">\1</div>', h, count=1, flags=re.S)
     assert n == 1
+    # Echte Google-reviews, door Robin gekozen (23 dec 2026).
+    a = h.index('<section id="ervaringen"')
+    e = h.index("</section>", a)
+    blok = h[a:e]
+    blok = re.sub(r'\s*<p>Hier komen jullie echte Google-reviews in\. Ik vul die niet zelf in\.</p>', "", blok, count=1)
+    blok, n = re.subn(r'<div class="revs">.*?</div>\s*</div>\s*</div>',
+                      lambda m: '<div class="revs">' + reviews.home_kaarten() + '</div>\n  ' + reviews.alle_knop() + '\n',
+                      blok, count=1, flags=re.S)
+    assert n == 1, "reviewvakken niet gevonden"
+    h = h[:a] + blok + h[e:]
     # Knop "Vraag een offerte" in dezelfde stijl als Reserveer (Robin, 23 dec 2026).
     h, n = re.subn(r'<a class="btn koraal" href="/contact/teambuilding"', '<a class="btn boeknu" href="/contact/teambuilding"', h, count=1)
     assert n == 1
