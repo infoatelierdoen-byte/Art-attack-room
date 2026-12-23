@@ -502,6 +502,12 @@ def main():
     # Het segment met de foto van Annelies en Robin mag weg van de homepagina (Robin, 23 dec 2026).
     h, n = re.subn(r'<section><div class="wrap"><div class="over">.*?</section>\s*', "", h, count=1, flags=re.S)
     assert n == 1, "segment over ons niet gevonden"
+    # Het blok met de drie infovakken (bellen, adres, openingsuren) en de zin onder
+    # de goede doelen mogen weg (Robin, 23 dec 2026); die gegevens staan in de voettekst.
+    h, n = re.subn(r'(?:<div class="bstrook[^"]*"></div>\s*)?<section id="contact"[^>]*>.*?</section>\s*', "", h, count=1, flags=re.S)
+    assert n == 1, "contactblok niet gevonden"
+    h, n = re.subn(r'\s*<p class="gd-foot">.*?</p>', "", h, count=1, flags=re.S)
+    assert n == 1, "zin goede doelen niet gevonden"
     paginas["home"]["html"] = h
     # Op de pagina Over ons (/team): "Waar staan we voor?" na "Hoe het begon",
     # met dezelfde foto- en tekstsleutels, zodat Robins eigen teksten en foto blijven.
