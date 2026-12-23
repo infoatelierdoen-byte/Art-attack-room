@@ -6,6 +6,10 @@ Zolang de lijst leeg is, tonen de pagina's lege vakken als voorbeeld."""
 # Gekozen door Robin (23 dec 2026), letterlijk overgenomen van Google. Naam als
 # voornaam + eerste letter van de achternaam; de link gaat naar de review zelf.
 REVIEWS = [
+    ("Wouter S.", 5,
+     "Superleuke ervaring met de kids. We maakten een groot canvas voor in onze hal. Dankjewel voor de "
+     "begeleiding en de fijne namiddag.",
+     "https://maps.app.goo.gl/Y9v9bTuu3YeGeJAz6"),
     ("Kelly S.", 5,
      "Een fantastische ervaring! We deden hier een teambuilding en het was precies wat we nodig hadden. "
      "Iedereen kon zijn creativiteit (en frustraties 😉) kwijt, wat zorgde voor veel gelach en verrassend "
@@ -13,10 +17,6 @@ REVIEWS = [
      "op ons gemak.<br>Een absolute aanrader voor iedereen die iets unieks en onvergetelijks wil doen. "
      "Ik kom zeker terug!",
      "https://maps.app.goo.gl/KcEvCy3G4YPbGauK7"),
-    ("Wouter S.", 5,
-     "Superleuke ervaring met de kids. We maakten een groot canvas voor in onze hal. Dankjewel voor de "
-     "begeleiding en de fijne namiddag.",
-     "https://maps.app.goo.gl/Y9v9bTuu3YeGeJAz6"),
     ("Cindy G.", 5,
      "Super leuke teambuilding! Leuke sfeer. Goede uitleg!",
      "https://maps.app.goo.gl/SfwQVcC9UB3rVvdNA"),
