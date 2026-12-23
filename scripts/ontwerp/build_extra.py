@@ -245,7 +245,7 @@ def team():
             "doneren wij een deeltje aan het Dierenasiel van Gent en Warriors Against Cancer.")
         + f'</div>{shot("Groepsfoto · 4:5 · min. 1200×1500", "Het hele team samen")}</div>',
         "Samen", "geel", "De familie achter Art Attack Room", na_strook=True)
-    return {"titel": "Team | Art Attack Room", "kort": "Team",
+    return {"titel": "Over ons | Art Attack Room", "kort": "Over ons",
             "beschrijving": "Maak kennis met Annelies, Robin en de lesgevers van Art Attack Room, "
                             "het familiebedrijf achter de splatter studio in Erpe-Mere bij Gent.",
             "html": html}
