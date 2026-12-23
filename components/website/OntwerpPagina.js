@@ -281,88 +281,34 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
     return () => opruimen.forEach(f => f());
   }, [volledig]);
 
-  // Voorstel verfspatten (Robin, 23 dec 2026): bekijken via ?verfspat=1, 2, 3 of 4 (alles samen).
-  // Tijdelijk: na de keuze wordt het gewone html en verdwijnt dit blok.
+  // Verfspat achter het filmpje bovenaan de homepagina (Robin, 23 dec 2026).
+  // De spat steekt links van het filmpje uit; de plaats volgt het filmpje.
   useEffect(() => {
     const root = ref.current;
-    const v = new URLSearchParams(window.location.search).get("verfspat");
-    const html = document.documentElement;
-    const zetKlassen = lijst => ["1", "2", "3"].forEach(n => html.classList.toggle(`vs-${n}`, lijst.includes(n)));
-    if (!root || !/^[1234]$/.test(v || "")) { delete html.dataset.verfspat; zetKlassen([]); return undefined; }
-    const P = "/ontwerp/verfspat/spat-";
-    const extra = [];
-    let plaats = [];
-    const maak = (klasse, kleur) => {
-      const i = document.createElement("img");
-      i.src = `${P}${kleur}.webp`; i.alt = ""; i.decoding = "async";
-      i.setAttribute("aria-hidden", "true");
-      i.className = `vs ${klasse}`;
-      extra.push(i);
-      return i;
+    const f = root && root.querySelector("#formules") && root.querySelector(".hero-art:not(.hero-kopie)");
+    if (!f || !f.parentNode) return undefined;
+    const img = document.createElement("img");
+    img.src = "/ontwerp/verfspat/spat-flamingo.webp"; img.alt = ""; img.decoding = "async";
+    img.setAttribute("aria-hidden", "true");
+    img.className = "vs vs-achter";
+    f.parentNode.classList.add("vs-houder");
+    f.classList.add("vs-voor");
+    f.parentNode.insertBefore(img, f);
+    const zet = () => {
+      img.style.height = `${f.offsetHeight * 1.25}px`;
+      img.style.left = `${f.offsetLeft - f.offsetWidth * 0.02}px`;
+      img.style.top = `${f.offsetTop + f.offsetHeight * 0.5}px`;
+      img.style.transform = "translate(-50%, -50%) rotate(6deg)";
     };
-    // Achter een foto: de spat steekt aan twee kanten uit.
-    const zetAchter = () => plaats.forEach(({ img, f, dx, dy, h, r }) => {
-      img.style.height = `${f.offsetHeight * h}px`;
-      img.style.left = `${f.offsetLeft + f.offsetWidth * dx}px`;
-      img.style.top = `${f.offsetTop + f.offsetHeight * dy}px`;
-      img.style.transform = `translate(-50%, -50%) rotate(${r}deg)`;
-    });
-    const bouw = k => {
-      extra.splice(0).forEach(e => e.remove());
-      root.querySelectorAll(".vs-houder,.vs-sectie,.vs-voor").forEach(e => e.classList.remove("vs-houder", "vs-sectie", "vs-voor"));
-      plaats = [];
-      html.dataset.verfspat = k;
-      const welke = k === "4" ? ["1", "2", "3"] : [k];
-      zetKlassen(welke);
-      if (welke.includes("1")) {
-        root.querySelectorAll(".rule").forEach(r => r.after(maak("vs-lijn", "regenboog-liggend")));
-      }
-      if (welke.includes("2")) {
-        [["header.hero", "koraal", "rechts"], ["#cadeaubon", "flamingo", "links"], ["#teambuilding", "turkoois", "rechts"],
-          ["#waar-staan-we-voor", "geel", "links"], ["#contact", "violet", "rechts"]].forEach(([sel, kl, kant]) => {
-          // Alles samen: geen randspat in segmenten die al een spat achter hun foto krijgen.
-          if (k === "4" && (sel === "#teambuilding" || sel === "#waar-staan-we-voor")) return;
-          const sec = root.querySelector(sel);
-          if (sec) { sec.classList.add("vs-sectie"); sec.appendChild(maak(`vs-rand vs-${kant}`, kl)); }
-        });
-      }
-      if (welke.includes("3")) {
-        [[".hero-art:not(.hero-kopie)", "flamingo", -0.02, 0.5, 1.25, 6],
-          ["#teambuilding .galerij-vak", "turkoois", 0.62, 0.5, 3.1, 64],
-          [".wv-foto", "geel", 0.45, 0.5, 2.1, -30]].forEach(([sel, kl, dx, dy, h, r]) => {
-          const f = root.querySelector(sel);
-          if (!f || !f.parentNode) return;
-          f.parentNode.classList.add("vs-houder");
-          f.classList.add("vs-voor");
-          const img = maak("vs-achter", kl);
-          f.parentNode.insertBefore(img, f);
-          plaats.push({ img, f, dx, dy, h, r });
-        });
-        zetAchter();
-      }
-      blok.querySelectorAll("button").forEach(b => b.classList.toggle("aan", b.dataset.vs === k));
-      const u = new URL(window.location.href); u.searchParams.set("verfspat", k);
-      window.history.replaceState(window.history.state, "", u);
-    };
-    const NAMEN = { 1: "1 · Lijn", 2: "2 · Rand", 3: "3 · Achter foto", 4: "4 · Alles" };
-    const blok = document.createElement("div");
-    blok.className = "vs-keuze";
-    blok.innerHTML = "<span>Voorstel verfspat</span>" +
-      Object.keys(NAMEN).map(k => `<button type="button" data-vs="${k}">${NAMEN[k]}</button>`).join("");
-    blok.addEventListener("click", e => { const b = e.target.closest("button"); if (b) bouw(b.dataset.vs); });
-    document.body.appendChild(blok);
-    bouw(v);
-    const opnieuw = () => zetAchter();
-    window.addEventListener("resize", opnieuw);
-    window.addEventListener("load", opnieuw);
-    const t = setTimeout(opnieuw, 1200);
+    zet();
+    const t = setTimeout(zet, 1200);
+    window.addEventListener("resize", zet);
+    window.addEventListener("load", zet);
     return () => {
       clearTimeout(t);
-      window.removeEventListener("resize", opnieuw);
-      window.removeEventListener("load", opnieuw);
-      extra.forEach(e => e.remove());
-      blok.remove();
-      zetKlassen([]);
+      window.removeEventListener("resize", zet);
+      window.removeEventListener("load", zet);
+      img.remove();
     };
   }, [volledig]);
 
