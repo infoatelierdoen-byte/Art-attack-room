@@ -35,9 +35,9 @@ export default function Nav({ huidig }) {
     { href: LINKS.contact, kl: "blauw", titel: "Contact", sleutel: "contact", sub: "Stel je vraag of vraag een offerte", gsm: true },
     { href: LINKS.cadeaubon, kl: "geel", titel: "Cadeaubon", sleutel: "cadeaubonnen", sub: "Geef een workshop cadeau", gsm: true },
     { href: "/faq", kl: "violet", titel: "Veelgestelde vragen", sleutel: "faq", sub: "Alles wat je wil weten voor je komt" },
-    { href: LINKS.team, kl: "turkoois", titel: "Team", sleutel: "team", sub: "Wie je voor je krijgt" },
+    { href: LINKS.team, kl: "turkoois", titel: "Over ons", sleutel: "over-ons", sub: "Wie we zijn en waar we voor staan" },
+    { href: `${LINKS.team}#lesgevers`, kl: "turkoois", titel: "Team", sleutel: "team", sub: "Wie je voor je krijgt" },
     { href: LINKS.fotos, kl: "flamingo", titel: "Foto's", sleutel: "fotos", sub: "Sfeerbeelden uit het atelier" },
-    { href: LINKS.atelierDoen, kl: "violet", titel: "Workshops by Atelier Doen", sleutel: "atelier-doen", sub: "Keramiek, houtbrand en meer" },
     { href: LINKS.collectie, kl: "geel", titel: "Collectie", sleutel: "collectie", sub: "Onze werken op groot formaat" },
     { href: LINKS.vacatures, kl: "koraal", titel: "Vacatures", sleutel: "vacatures", sub: "Kom ons team versterken" },
   ];

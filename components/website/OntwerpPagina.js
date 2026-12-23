@@ -281,29 +281,6 @@ function Inhoud({ html, fotos, galerijen, teksten, plaatsingen, pagina }) {
     return () => opruimen.forEach(f => f());
   }, [volledig]);
 
-  // Voorstel raster van de formulekaarten (Robin, 23 dec 2026): bekijken via
-  // ?raster=1, 2 of 3. Tijdelijk; na de keuze wordt het gewone opmaak.
-  useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("raster");
-    const html = document.documentElement;
-    if (!/^[123]$/.test(v || "")) { delete html.dataset.raster; return undefined; }
-    const NAMEN = { 1: "1 · Groter", 2: "2 · Mozaïek", 3: "3 · Tegels" };
-    const blok = document.createElement("div");
-    blok.className = "fs-keuze rs-keuze";
-    blok.innerHTML = "<span>Voorstel formules</span>" +
-      Object.keys(NAMEN).map(k => `<button type="button" data-rs="${k}">${NAMEN[k]}</button>`).join("");
-    const zet = k => {
-      html.dataset.raster = k;
-      blok.querySelectorAll("button").forEach(b => b.classList.toggle("aan", b.dataset.rs === k));
-      const u = new URL(window.location.href); u.searchParams.set("raster", k);
-      window.history.replaceState(window.history.state, "", u);
-    };
-    blok.addEventListener("click", e => { const b = e.target.closest("button"); if (b) zet(b.dataset.rs); });
-    document.body.appendChild(blok);
-    zet(v);
-    return () => { blok.remove(); delete html.dataset.raster; };
-  }, []);
-
   // Verfspat achter het filmpje bovenaan de homepagina (Robin, 23 dec 2026).
   // De spat steekt links van het filmpje uit; de plaats volgt het filmpje.
   useEffect(() => {

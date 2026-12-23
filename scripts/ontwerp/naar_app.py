@@ -495,9 +495,24 @@ def main():
                   ",".join(map(str, bedragen)), len(bedragen) - 1, start)
     cadeau, n = re.subn(r'<a class="bladknop"[^>]*>.*?</a>', lambda m: schuif, cadeau, count=1, flags=re.S)
     assert n == 1
-    h = h[:b0] + waarvoor.rstrip() + h[b1:]
+    # "Waar staan we voor?" verhuist naar de pagina Over ons (Robin, 23 dec 2026).
+    h = h[:b0] + h[b1:]
     e = h.rfind("</section>", 0, h.index('<section id="ervaringen"')) + len("</section>")
-    paginas["home"]["html"] = h[:e] + "\n\n" + cadeau + "\n\n" + h[e:]
+    h = h[:e] + "\n\n" + cadeau + "\n\n" + h[e:]
+    # Het segment met de foto van Annelies en Robin mag weg van de homepagina (Robin, 23 dec 2026).
+    h, n = re.subn(r'<section><div class="wrap"><div class="over">.*?</section>\s*', "", h, count=1, flags=re.S)
+    assert n == 1, "segment over ons niet gevonden"
+    paginas["home"]["html"] = h
+    # Op de pagina Over ons (/team): "Waar staan we voor?" na "Hoe het begon",
+    # met dezelfde foto- en tekstsleutels, zodat Robins eigen teksten en foto blijven.
+    t = paginas["extra"]["team"]["html"]
+    a = t.index("Hoe het begon")
+    e = t.index("</section>", a) + len("</section>")
+    t = t[:e] + "\n\n" + waarvoor.replace('<section class="waarvoor"', '<section class="waarvoor seg-grijs"').rstrip() + t[e:]
+    # Anker voor het menu-item Team.
+    t, n = re.subn(r'<section([^>]*)>((?:(?!</section>).)*?Onze lesgevers)', r'<section id="lesgevers"\1>\2', t, count=1, flags=re.S)
+    assert n == 1
+    paginas["extra"]["team"]["html"] = t
 
     paginas["home"]["html"] = segmenten(paginas["home"]["html"])
     # Formule-overzicht: vijf hoofdformules die op de homepagina openklappen (5 dec 2026).
