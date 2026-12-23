@@ -86,6 +86,14 @@ body .btn.hoofd:hover:before,body .btn.hoofd:focus-visible:before{opacity:1}
 KLEURENREEKS = ["koraal", "flamingo", "geel", "turkoois", "blauw", "violet", "creme", "klei"]
 
 
+SPATKLEUREN = {
+    "action-painting": ("koraal", "turkoois"), "fluid-art": ("turkoois", "flamingo"),
+    "blacklight-edition": ("violet", "geel"), "groepen-vrijgezellen": ("flamingo", "turkoois"),
+    "op-locatie": ("blauw", "koraal"), "keramiek-houtbrand": ("koraal", "geel"),
+    "spin-art": ("geel", "violet"), "teambuilding-formule": ("blauw", "koraal"),
+}
+
+
 def lijst(titel, punten, kleuren):
     if not punten:
         return ""
@@ -142,6 +150,13 @@ def bouw(f):
         knop2 = ('<a class="btn hoofd zacht" href="%s">%s →</a>' % (f["cta2"][1], f["cta2"][0]))
     knoppen = f"""<a class="btn hoofd" href="{f['cta'][1]}">{f['cta'][0]} →</a>{knop2}"""
 
+    # Verfspatten links en rechts van de tekst in het midden (Robin, 23 dec 2026):
+    # links de kleur van de formule, rechts een tweede themakleur.
+    links_kl, rechts_kl = SPATKLEUREN.get(f["slug"], ("koraal", "turkoois"))
+    spatten = ('<img class="vs vs-rand vs-links" src="/ontwerp/verfspat/spat-%s.webp" alt="" aria-hidden="true" '
+               'loading="lazy" decoding="async">'
+               '<img class="vs vs-rand vs-rechts vs-klein" src="/ontwerp/verfspat/spat-%s.webp" alt="" aria-hidden="true" '
+               'loading="lazy" decoding="async">' % (links_kl, rechts_kl))
     intro = "".join("<p>%s</p>" % p for p in f["intro"])
     tussen = "".join("<p>%s</p>" % p for p in f["tussen"])
     anderen = "".join('<a href="formule-%s.html" style="--kl:var(--%s)"><b>%s</b></a>'
@@ -156,16 +171,15 @@ def bouw(f):
       <h1>{f['titel']}</h1>
       <p class="f-lead3">{f['onder']}</p>
       <div class="f-knoppen links">{knoppen}</div>
-      <dl class="feitlijst feit-onder">{feitendl}</dl>
     </div>
     <div class="kop-dia-plek"></div>
   </div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">
+<section class="vs-sectie f-intro" style="padding-top:0"><div class="wrap">
   <div class="f-tekst">{intro}</div>
   {('<div class="f-tekst">' + tussen + '</div>') if tussen else ''}
-</div></section>
+</div>{spatten}</section>
 
 <section style="padding-top:0"><div class="wrap">{kolommen}</div></section>
 {prijzen}

@@ -393,6 +393,9 @@ def formule(f):
     html, n = fotovakken(koppen(links(bf.bouw(f), contact), lijsten_als_h2=True),
                          lambda i, rest: "formule.%s.%s" % (f["slug"], FORMULE_FOTOS[i]))
     assert n == len(FORMULE_FOTOS)
+    # Geen gekleurde bovenregels ("Formule", "Prijs", "Beeld" ...) op de formulepagina's (Robin, 23 dec 2026).
+    html = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>.*?</span>', "", html, flags=re.S)
+    html = html.replace('<h2 style="margin-top:10px">', "<h2>")
     # Rechts van de titel een diavoorstelling (Robin, 23 dec 2026). Zolang Robin
     # er zelf geen foto's in zet, toont ze de foto's van "Zo ziet het eruit".
     html = html.replace('<div class="kop-dia-plek"></div>',
