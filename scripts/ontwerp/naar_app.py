@@ -630,6 +630,23 @@ def main():
     for pad, p in alle:
         p["html"], n = tekstplaatsen.markeer(p["html"], voorvoegsels[pad])
         aantal += n
+    # De pagina Formules krijgt dezelfde formulekeuze als de homepagina (Robin,
+    # 23 dec 2026): dezelfde kaarten, foto's en uitklapmenu's, met dezelfde
+    # tekstsleutels, zodat een aanpassing op de ene pagina ook op de andere staat.
+    def blok_div(html, begin):
+        diepte, i = 0, begin
+        for t in re.finditer(r"<(/?)div\b[^>]*>", html[begin:]):
+            diepte += -1 if t.group(1) else 1
+            if diepte == 0:
+                return begin + t.end()
+        raise ValueError("geen einde gevonden")
+    h = paginas["home"]["html"]
+    a = h.index('<div class="fk')
+    keuze = h[a:blok_div(h, a)]
+    f = paginas["formules"]["html"]
+    a = f.index('<div class="grid mid">')
+    f = f[:a] + keuze + f[blok_div(f, a):]
+    paginas["formules"]["html"] = f
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"
