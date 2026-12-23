@@ -550,12 +550,8 @@ def main():
                       blok, count=1, flags=re.S)
     assert n == 1, "reviewvakken niet gevonden"
     h = h[:a] + blok + h[e:]
-    # Verfspatten (Robin, 23 dec 2026): onder de titels de regenboogspat in
-    # plaats van de rechte kleurlijn, en een spat langs de rand van de cadeaubon.
-    h, n = re.subn(r'<div class="rule"><i></i><i></i><i></i><i></i><i></i><i></i></div>',
-                   '<img class="vs vs-lijn" src="/ontwerp/verfspat/spat-regenboog-lijn.webp" alt="" '
-                   'aria-hidden="true" loading="lazy" decoding="async">', h)
-    assert n >= 3, n
+    # Verfspat langs de rand van de cadeaubon (Robin, 23 dec 2026). Onder de titels
+    # blijft de gloeiende kleurlijn (de spat als lijn sloeg niet aan).
     a = h.index('<section id="cadeaubon" class="bon">')
     e = h.index("</section>", a)
     h = (h[:a] + '<section id="cadeaubon" class="bon vs-sectie">' + h[a + len('<section id="cadeaubon" class="bon">'):e]
