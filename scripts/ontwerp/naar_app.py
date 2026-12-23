@@ -540,6 +540,9 @@ def main():
     h, n = re.subn(r'(<div class="shot r169" style="border-radius:4px" data-foto="home\.teambuilding".*?</span></div>)',
                    r'<div class="galerij dia">\1</div>', h, count=1, flags=re.S)
     assert n == 1
+    # Knop "Vraag een offerte" in dezelfde stijl als Reserveer (Robin, 23 dec 2026).
+    h, n = re.subn(r'<a class="btn koraal" href="/contact/teambuilding"', '<a class="btn boeknu" href="/contact/teambuilding"', h, count=1)
+    assert n == 1
     paginas["home"]["html"] = h
     paginas["formules"].update(pad="/formules", jsonld=[kruimelpad(("Formules", "/formules"))])
     paginas["teambuilding"].update(pad="/teambuilding", jsonld=[kruimelpad(("Teambuilding", "/teambuilding"))])
