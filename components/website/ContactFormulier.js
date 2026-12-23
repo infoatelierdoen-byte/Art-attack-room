@@ -128,7 +128,7 @@ export default function ContactFormulier({ soort = "algemeen" }) {
             {/* Robin, 23 dec 2026: bij "Bel ons", niet onder de verzendknop. */}
             <p className="ct-klein" style={{ margin: "0 0 6px" }}><BT k="contact.dringend">Voor dringende zaken mag je ons ook steeds bellen of een berichtje via WhatsApp sturen.</BT></p>
             <p><a href="tel:+32469409761" className="aar-link">+32 469 40 97 61</a>
-              {" · "}<a href="https://wa.me/32469409761" className="aar-link" target="_blank" rel="noopener noreferrer">WhatsApp</a></p></div>
+</p></div>
           <div><p className="aar-eyebrow"><BT k="contact.info.adres">Adres</BT></p><p>Oudenaardsesteenweg 701<br />9420 Erpe-Mere</p></div>
         </div>
       )}
