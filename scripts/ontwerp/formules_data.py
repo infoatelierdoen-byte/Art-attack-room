@@ -76,7 +76,7 @@ FORMULES = [
 },
 {
  "slug": "fluid-art",
- "titel": "Fluid Art",
+ "titel": "Fluid Art initiatielessen en cursus",
  "kleur": "turkoois",
  "oud": "https://www.artattackroom.be/service-page/fluid-art",
  "onder": "Volgende initiatieles 1/12 - 19u (VOLZET) &amp; 19/1 - 19u",
@@ -413,6 +413,7 @@ _i = next(i for i, f in enumerate(FORMULES) if f["slug"] == "blacklight-edition"
 FORMULES[_i + 1:_i + 1] = [
 {
  "slug": "blacklight-teambuilding",
+ "fotos_van": "blacklight-edition",
  "titel": "Blacklight teambuilding",
  "kleur": "violet",
  "onder": "Op aanvraag: ontsnap even aan de dagelijkse werkdruk en schilder samen met je collega's onder blacklights.",
@@ -448,6 +449,7 @@ FORMULES[_i + 1:_i + 1] = [
 },
 {
  "slug": "blacklight-groepen",
+ "fotos_van": "blacklight-edition",
  "titel": "Blacklight groepen / vrijgezellen",
  "kleur": "violet",
  "onder": "Op aanvraag: vrijgezellenfeest, verjaardagsfeestje, gezinsuitstapje of een vriendenuitje",
@@ -481,3 +483,107 @@ FORMULES[_i + 1:_i + 1] = [
  "cta2": None,
 },
 ]
+
+
+# Fluid Art als teambuilding en voor groepen/vrijgezellen (Robin, 24 dec 2026).
+# Teksten uit de bestaande Fluid Art-, teambuilding- en groepenpagina's; "vanaf
+# 10 personen" komt uit het formulewiel en de prijslijst van Fluid Art.
+_i = next(i for i, f in enumerate(FORMULES) if f["slug"] == "fluid-art")
+FORMULES[_i + 1:_i + 1] = [
+{
+ "slug": "fluid-art-teambuilding",
+ "fotos_van": "fluid-art",
+ "titel": "Fluid Art teambuilding",
+ "kleur": "turkoois",
+ "onder": "Op aanvraag, vanaf 10 personen: ontsnap even aan de dagelijkse werkdruk en ontspan samen met je collega's!",
+ "duur": "90 minuten",
+ "personen": "Vanaf 10",
+ "intro": [
+  "Op zoek naar een unieke en creatieve teambuilding? Ontsnap even aan de dagelijkse werkdruk en "
+  "laat samen met je collega's de verf het werk doen. In onze fluid art workshop gaan jullie spelen "
+  "met kleuren, beweging en flow.",
+  "Het draait niet om talent, maar om ontspanning en vooral veel plezier. Je leert stap voor stap de "
+  "tips &amp; tricks van fluid art. Geen ervaring nodig, gewoon goesting!",
+ ],
+ "verwachten": [], "tussen": [], "inbegrepen": [], "praktisch": [],
+ "prijzen": [],
+ "prijs_tekst": "Voor een teambuilding vanaf 10 personen maken we een prijs op maat. Vraag gerust een offerte.",
+ "slot": [
+  "Doe niet je mooiste kledij aan ;) Je krijgt een beschermende schort.",
+  "Grote groepen of specifieke wensen? Neem contact met ons op voor een op maat gemaakte ervaring! "
+  "Vanaf 20 personen kan je ook een mix doen van workshops (keramiek workshops, fluid art, houtbranden, "
+  "art attack room, …).",
+  "Na de sessie neemt iedereen zijn of haar kunstwerk mee in een doos naar huis. Ps. We hebben ook een bar! ;)",
+ ],
+ "cta": ("Vraag een offerte", "teambuilding.html"),
+ "cta2": ("Contactformulier", "index.html#contact"),
+},
+{
+ "slug": "fluid-art-groepen",
+ "fotos_van": "fluid-art",
+ "titel": "Fluid Art groepen / vrijgezellen",
+ "kleur": "turkoois",
+ "onder": "Op aanvraag, vanaf 10 personen: vrijgezellenfeest, verjaardagsfeestje of een vriendenuitje",
+ "duur": "90 minuten",
+ "personen": "Vanaf 10",
+ "intro": [
+  "Op zoek naar een originele en creatieve activiteit voor een speciale gelegenheid? Of het nu gaat om "
+  "een vrijgezellenfeest, verjaardag of een vriendenuitje: in onze fluid art workshop gaan jullie spelen "
+  "met kleuren, beweging en flow.",
+  "Laat de verf het werk doen. Je leert stap voor stap de tips &amp; tricks van fluid art en iedereen maakt "
+  "een eigen kunstwerk. Geen ervaring nodig, gewoon goesting!",
+ ],
+ "verwachten": [], "tussen": [], "inbegrepen": [], "praktisch": [],
+ "prijzen": [],
+ "prijs_tekst": "Met een groep vanaf 10 personen maken we graag een prijs op maat. Laat ons weten met hoeveel jullie zijn.",
+ "slot": [
+  "Doe niet je mooiste kledij aan ;) Je krijgt een beschermende schort.",
+  "Na de sessie nemen jullie de kunstwerken mee in een doos naar huis.",
+  "Wil jij een unieke en creatieve ervaring delen met vrienden of familie? Neem contact met ons op en boek "
+  "jullie fluid art groepssessie! Ps. We hebben ook een bar! ;)",
+ ],
+ "cta": ("Contactformulier", "index.html#contact"),
+ "cta2": None,
+},
+]
+
+# /splashpainting in de opmaak van de formulepagina's (Robin, 24 dec 2026).
+# Niet in FORMULES: de pagina houdt haar oude adres. Teksten van de vorige
+# splash-pagina; de prijs is die van Art Attack (zelfde boeking).
+SPLASH = {
+ "slug": "splashpainting",
+ "fotos_van": "action-painting",
+ "titel": "Splash Painting",
+ "kleur": "koraal",
+ "onder": "Spatten, gooien en druppelen tot er een kunstwerk staat. Geen ervaring nodig, alleen zin om je uit te leven.",
+ "duur": "90 minuten",
+ "personen": "",
+ "intro": [
+  "Splash Painting, ook wel Splash Art of Action Painting genoemd, is een speelse en expressieve vorm van "
+  "schilderkunst waarbij beweging, spontaniteit en experiment centraal staan. In plaats van met een fijn "
+  "penseel binnen de lijntjes te kleuren, ga je actief aan de slag met verf. Je spat, gooit, druppelt en "
+  "spettert kleuren op het doek en laat je verrassen door het resultaat.",
+  "Tijdens deze creatieve activiteit experimenteer je met kleuren, verfspatten en beweging om je eigen "
+  "unieke, abstracte kunstwerk te creëren. Geen schilderervaring nodig, alleen zin om je uit te leven!",
+  "Splash Painting is de ideale activiteit voor een originele date night, een gezinsuitstap, een "
+  "vrijgezellenfeest of een creatieve teambuilding. Kom samen met je partner, vrienden, familie of "
+  "collega's en ontdek hoe leuk schilderen kan zijn zonder regels of prestatiedruk.",
+  "Even je hoofd leegmaken, stress loslaten en helemaal opgaan in het moment? Action Painting is een "
+  "creatieve uitlaatklep die je helpt ontspannen en plezier maken. Sommige mensen ervaren het als een "
+  "vorm van painting therapy, waarbij creativiteit en expressie centraal staan.",
+  "Bij Art Attack Room draait het niet om perfect schilderen, maar om DOEN, beleven en loslaten. Gooi met "
+  "verf, experimenteer en ga naar huis met een kleurrijk kunstwerk én een onvergetelijke ervaring.",
+ ],
+ "verwachten": [], "tussen": [], "inbegrepen": [], "praktisch": [],
+ "prijzen": [],
+ "prijs_tekst": "Splash painting volgt de prijzen van Art Attack: van €60 p.p. als je met twee bent tot €52 p.p. vanaf zes personen.",
+ "slot": [
+  "Grote groepen of specifieke wensen? Neem contact met ons op voor een op maat gemaakte ervaring! Vanaf "
+  "20 personen kan je ook een mix doen van workshops (keramiek, fluid art, houtbranden, art attack room, …).",
+  "Wij komen ook op locatie voor abstracte schilderworkshops! Extra opties: vergaderzaal en full day "
+  "experiences (mix van verschillende workshops).",
+  "Na de sessie neemt iedereen zijn of haar kunstwerk mee in een doos naar huis. Ps. We hebben ook een bar! ;)",
+ ],
+ "cta": ("Reserveer", "https://art-attack-room.vercel.app/widget"),
+ "cta2": ("Grotere groepen", "index.html#contact"),
+}

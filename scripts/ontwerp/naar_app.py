@@ -51,6 +51,9 @@ CONTACT_PER_FORMULE = {
     "groepen-vrijgezellen": "/contact/groepen",
     "blacklight-teambuilding": "/contact/teambuilding",
     "blacklight-groepen": "/contact/groepen",
+    "fluid-art-teambuilding": "/contact/teambuilding",
+    "fluid-art-groepen": "/contact/groepen",
+    "splashpainting": "/contact/groepen",
 }
 
 TITEL_NAAR_SLUG = {
@@ -69,7 +72,6 @@ FORMULE_FOTOS = ["sfeer", "detail", "ruimte", "actie", "resultaat"]
 # Paginatitels voor Google: zoekwoord vooraan, hoogstens 60 tekens.
 FORMULE_TITELS = {
     "action-painting": "Action painting in een privéruimte | Art Attack Room",
-    "fluid-art": "Fluid art workshop bij Gent | Art Attack Room",
     "blacklight-edition": "Blacklight schilderen met fluoverf | Art Attack Room",
     "groepen-vrijgezellen": "Vrijgezellen en groepen: verf gooien | Art Attack Room",
     "op-locatie": "Schilderworkshop op locatie | Art Attack Room",
@@ -78,6 +80,9 @@ FORMULE_TITELS = {
     "teambuilding-formule": "Teambuilding met action painting | Art Attack Room",
     "blacklight-teambuilding": "Blacklight teambuilding met fluoverf | Art Attack Room",
     "blacklight-groepen": "Blacklight voor groepen en vrijgezellen | Art Attack Room",
+    "fluid-art": "Fluid art initiatie en cursus bij Gent | Art Attack Room",
+    "fluid-art-teambuilding": "Fluid art teambuilding bij Gent | Art Attack Room",
+    "fluid-art-groepen": "Fluid art voor groepen en vrijgezellen | Art Attack Room",
 }
 
 SITE = "https://www.artattackroom.be"
@@ -394,8 +399,11 @@ def teambuilding():
 
 def formule(f):
     contact = CONTACT_PER_FORMULE.get(f["slug"], "/contact")
+    # Varianten (teambuilding, groepen, splash painting) tonen de foto's van hun
+    # hoofdformule, bovenaan en onderaan (Robin, 24 dec 2026).
+    bron = f.get("fotos_van", f["slug"])
     html, n = fotovakken(koppen(links(bf.bouw(f), contact), lijsten_als_h2=True),
-                         lambda i, rest: "formule.%s.%s" % (f["slug"], FORMULE_FOTOS[i]))
+                         lambda i, rest: "formule.%s.%s" % (bron, FORMULE_FOTOS[i]))
     assert n == len(FORMULE_FOTOS)
     # Geen gekleurde bovenregels ("Formule", "Prijs", "Beeld" ...) op de formulepagina's (Robin, 23 dec 2026).
     html = re.sub(r'\s*<span class="eyebrow[^"]*"[^>]*>.*?</span>', "", html, flags=re.S)
@@ -410,11 +418,11 @@ def formule(f):
     # Rechts van de titel een diavoorstelling (Robin, 23 dec 2026). Zolang Robin
     # er zelf geen foto's in zet, toont ze de foto's van "Zo ziet het eruit".
     html = html.replace('<div class="kop-dia-plek"></div>',
-                        '<div class="kop-dia" data-galerij="formule.%s.kop-dia" data-vakken=""></div>' % f["slug"], 1)
+                        '<div class="kop-dia" data-galerij="formule.%s.kop-dia" data-vakken=""></div>' % bron, 1)
     tekst = re.sub(r"<[^>]+>", "", f["intro"][0]).replace("&amp;", "&")
     if len(tekst) > 155:
         tekst = tekst[:152].rsplit(" ", 1)[0] + "…"
-    return {"titel": FORMULE_TITELS[f["slug"]], "naam": f["titel"], "kort": f["titel"],
+    return {"titel": FORMULE_TITELS.get(f["slug"], f.get("google_titel")), "naam": f["titel"], "kort": f["titel"],
             "kleur": f["kleur"], "beschrijving": tekst, "html": html.strip()}
 
 
@@ -470,6 +478,14 @@ def main():
         "extra": {pad: extra(pad, p) for pad, p in {**be.paginas(), **bq.paginas(), **bst.paginas()}.items()},
     }
 
+    # /splashpainting in dezelfde opmaak als de formulepagina's (Robin, 24 dec 2026).
+    # Het adres blijft (oud Wix-adres); titel en omschrijving voor Google ook.
+    from formules_data import SPLASH
+    sp = paginas["extra"]["splashpainting"]
+    sp["html"] = formule(SPLASH)["html"] + (
+        '<section class="f-faq-sectie" style="padding-top:0"><div class="wrap">'
+        '<p class="f-faq"><a href="/faq-action-painting">FAQ</a></p></div></section>')
+    sp["css"] = bf.EXTRA
     # Adres, gestructureerde gegevens en de controle op lengtes.
     paginas["home"].update(pad="/", jsonld=[BEDRIJF, faq_gegevens(be.faq_tekst_(bq.home_vragen()))])
     # Segment "Waar staan we voor?" na de formules, voorstel B: foto tot tegen de

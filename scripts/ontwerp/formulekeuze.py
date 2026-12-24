@@ -32,9 +32,9 @@ FORMULES = [
    ("Fluid Art", "Op vaste dinsdagavonden om 19 uur, €60 p.p., drankje inbegrepen.",
     "/formules/fluid-art", ("Reserveer", BOEK)),
    ("Fluid Art teambuilding", "Vanaf 10 personen, ook op een ander tijdstip.",
-    "/formules/fluid-art", ("Vraag aan", TEAM)),
+    "/formules/fluid-art-teambuilding", ("Vraag aan", TEAM)),
    ("Fluid Art groepen en vrijgezellen", "Vanaf 10 personen, op een moment dat jullie past.",
-    "/formules/fluid-art", ("Vraag aan", GROEP)),
+    "/formules/fluid-art-groepen", ("Vraag aan", GROEP)),
  ]),
  ("op-verplaatsing", "Ontdek nog meer workshops", "blauw", "formule.op-locatie.kaart",
   "Ontdek het volledige aanbod", [

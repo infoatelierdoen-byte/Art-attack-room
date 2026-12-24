@@ -435,10 +435,9 @@ export function galerijItems(galerijen, plaatsen, galerij, vakken) {
 // toont de foto's van de gewone reeks van die pagina zolang ze zelf leeg is.
 // De Blacklight-teambuilding- en groepenpagina (23 dec 2026) lenen de foto's
 // van Blacklight zolang ze zelf nog niets hebben.
-const DIA_LEEN = {
-  "formule.blacklight-teambuilding.kop-dia": "formule.blacklight-edition",
-  "formule.blacklight-groepen.kop-dia": "formule.blacklight-edition",
-};
+// Sinds 24 dec 2026 wijzen die pagina's rechtstreeks naar de reeks van hun
+// hoofdformule (fotos_van in formules_data.py); de lijst blijft voor later.
+const DIA_LEEN = {};
 export function diaReserve(galerij, galerijen) {
   if (!/\.kop-dia$/.test(galerij || "")) return null;
   const eigen = galerij.replace(/\.kop-dia$/, "");

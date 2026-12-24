@@ -14,5 +14,6 @@ export function getStaticPaths() {
 }
 
 export function getStaticProps({ params }) {
-  return paginaProps({ ...PAGINAS.extra[params.pagina], css: PAGINAS.extraCss }, { pad: params.pagina });
+  // Een pagina met eigen opmaak (bv. /splashpainting als formulepagina) brengt haar eigen css mee.
+  return paginaProps({ ...PAGINAS.extra[params.pagina], css: PAGINAS.extra[params.pagina].css || PAGINAS.extraCss }, { pad: params.pagina });
 }
