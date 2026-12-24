@@ -140,8 +140,9 @@ def bouw(f):
         slot = ('<div class="f-tekst f-slot" style="margin-top:34px">%s</div>'
                 % "".join("<p>%s</p>" % p for p in f["slot"]))
 
+    # Geen gele notitievakjes meer op de formulepagina's (Robin, 24 dec 2026).
     letop = ""
-    if f.get("let_op"):
+    if False and f.get("let_op"):
         letop = ('<div class="f-tekst" style="margin-top:26px;text-align:center">'
                  '<span class="todo">%s</span></div>' % f["let_op"])
 
