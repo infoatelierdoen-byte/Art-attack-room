@@ -172,7 +172,7 @@ FLUID_VRAGEN = [
 ]
 
 
-def duo_pagina(titel, tekst, vragen, knoppen=None):
+def duo_pagina(titel, tekst, vragen, knoppen=None, fotos=None):
     """Zelfde opbouw als de rage-roompagina's (Robin, 4 dec 2026): titel en tekst
     met rechts het filmpje van de homepagina, strook, reviews, kleurlijn, FAQ."""
     import reviews
@@ -183,12 +183,22 @@ def duo_pagina(titel, tekst, vragen, knoppen=None):
                 '<a class="btn boeknu" href="%s">%s</a>' % k
                 for k in (knoppen or [(WIDGET, "Reserveer →"), ("/contact/groepen", "Met meer dan 7 →")]))
             + '</div></div>'
-            '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
-            '<span class="sh">Zelfde filmpje als de homepagina</span></div>'
-            '</div></header><div class="bstrook"></div>')
+            + (
+                # Blacklight-regiopagina's: rechts een diavoorstelling met de
+                # Blacklight-foto's (Robin, 24 dec 2026).
+                '<div class="pkop-dia kop-dia" data-galerij="%s.kop-dia" data-vakken=""></div>' % fotos
+                if fotos else
+                '<div class="hero-art hero-kopie shot r32"><span class="sl">Hero</span>'
+                '<span class="sh">Zelfde filmpje als de homepagina</span></div>')
+            + '</div></header><div class="bstrook"></div>')
     html += reviews.blok()
     html += sectie('<div class="e-tekst vragen">' + faq_html(vragen) + '</div>',
                    None, "geel", "Veelgestelde vragen")
+    if fotos:
+        # Onderaan alle foto's achter elkaar, zoals op de formulepagina.
+        html += ('<section class="f-beeld"><div class="wrap"><div class="shead mid"><div>'
+                 '<h2>Zo ziet het eruit</h2></div></div>'
+                 '<div class="beeld-galerij" data-galerij="%s" data-vakken=""></div></div></section>' % fotos)
     return html
 
 
@@ -232,7 +242,8 @@ def pagina(fslug, f, sslug, s):
                                         % (titel, f["kern"])),
                 "kort": zoek,
                 "faq": faq_tekst_(vragen),
-                "html": duo_pagina(titel, [eerste, tweede], vragen, knoppen)}
+                "html": duo_pagina(titel, [eerste, tweede], vragen, knoppen,
+                                   fotos="formule.blacklight-edition" if fslug == "blacklight" else None)}
     if fslug == "action-painting":
         titel = "Action painting&nbsp;/ splatter painting %s" % s["vraag"]
         tekst = [
