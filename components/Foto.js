@@ -598,7 +598,7 @@ function DiaReeks({ items, altVan }) {
     </svg>
   );
   return (
-    <div className="dia-reeks" role="region" aria-roledescription="diavoorstelling" aria-label="Foto's"
+    <div className={"dia-reeks" + (n && items.every(staand) ? " alles-staand" : "")} role="region" aria-roledescription="diavoorstelling" aria-label="Foto's"
       onMouseEnter={() => setPauze(true)} onMouseLeave={() => setPauze(false)}
       onTouchStart={e => { veeg.current = e.touches[0].clientX; }}
       onTouchEnd={e => {

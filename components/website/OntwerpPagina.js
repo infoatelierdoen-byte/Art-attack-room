@@ -114,7 +114,7 @@ function metGalerijen(html, fotos, galerijen, pagina) {
     const inhoud = !items.length ? ""
       : dia
         // Diavoorstelling: in de html enkel de eerste foto; de rest komt erbij zodra de pagina draait.
-        ? `<div class="dia-reeks">${staand(items[0]) ? `<div class="dia-achter" aria-hidden="true" style="background-image:url(&quot;${esc(items[0].url)}&quot;)"></div>` : ""}<img class="aan${staand(items[0]) ? " staand" : ""}" src="${esc(items[0].url)}" alt="${esc(items[0].alt || `${naam} (1)`)}" loading="lazy" decoding="async"></div>`
+        ? `<div class="dia-reeks${items.every(staand) ? " alles-staand" : ""}">${staand(items[0]) ? `<div class="dia-achter" aria-hidden="true" style="background-image:url(&quot;${esc(items[0].url)}&quot;)"></div>` : ""}<img class="aan${staand(items[0]) ? " staand" : ""}" src="${esc(items[0].url)}" alt="${esc(items[0].alt || `${naam} (1)`)}" loading="lazy" decoding="async"></div>`
         : `<div class="vrije-galerij">${items.map((it, i) => figuurHtml(it, it.alt || `${naam} (${i + 1})`)).join("")}</div>`;
     uit += html.slice(pos, g.start) +
       `<div class="galerij-vak${dia ? " dia-vak" : ""}" data-galerij="${esc(g.galerij)}" data-vakken="${esc(g.vakken.join(","))}">` + inhoud;
