@@ -32,6 +32,8 @@ const GROEPEN = [
     ["Keramiek of houtbrand", "/formules/keramiek-houtbrand"],
     ["Special Rooms", "/formules/spin-art"],
     ["BLACKLIGHT edition", "/formules/blacklight-edition"],
+    ["Blacklight teambuilding", "/formules/blacklight-teambuilding"],
+    ["Blacklight groepen / vrijgezellen", "/formules/blacklight-groepen"],
     ["Teambuilding voor bedrijven", LINKS.teambuilding],
     ["Splash painting", "/splashpainting"],
   ]],
