@@ -574,6 +574,12 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
 // Diavoorstelling (Robin, 22 dec 2026): om de 3 seconden de volgende foto.
 // Met de pijlen of de bolletjes rechtsonder kies je zelf; dan begint de
 // teller opnieuw. Stil zolang je met de muis op de foto staat.
+// Staande foto's (portret) worden in de diavoorstelling niet bijgesneden, zodat
+// hoofden niet wegvallen; erachter komt een wazige kopie (Robin, 24 dec 2026).
+export function staand(it) {
+  return !!(it && it.breedte && it.hoogte && it.breedte / it.hoogte < 1.2);
+}
+
 function DiaReeks({ items, altVan }) {
   const n = items.length;
   const [i, setI] = useState(0);
@@ -601,10 +607,11 @@ function DiaReeks({ items, altVan }) {
         veeg.current = null;
         if (Math.abs(dx) > 40) naar(k + (dx < 0 ? 1 : -1));
       }}>
+      {n > 0 && staand(items[k]) && <div className="dia-achter" aria-hidden="true" style={{ backgroundImage: `url("${items[k].url}")` }} />}
       {items.map((it, j) => {
         const set = srcsetVoor(it.url);
         return (
-          <img key={it.id || it.url} className={j === k ? "aan" : ""} src={it.url} srcSet={set}
+          <img key={it.id || it.url} className={(j === k ? "aan" : "") + (staand(it) ? " staand" : "")} src={it.url} srcSet={set}
             sizes={set ? "(max-width: 720px) 100vw, 50vw" : undefined} alt={altVan(it, j)} aria-hidden={j !== k}
             loading="lazy" decoding="async" />
         );

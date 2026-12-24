@@ -1,7 +1,7 @@
 import Head from "next/head";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BewerkbareFoto, FotoProvider, VrijeGalerij, galerijItems, diaReserve, useFotos, verhouding } from "../Foto";
+import { BewerkbareFoto, FotoProvider, VrijeGalerij, galerijItems, diaReserve, staand, useFotos, verhouding } from "../Foto";
 import { useTeksten } from "./Teksten";
 import { metTeksten, metGoogleScore } from "../../lib/website/tekstHtml";
 import Nav from "./Nav";
@@ -114,7 +114,7 @@ function metGalerijen(html, fotos, galerijen, pagina) {
     const inhoud = !items.length ? ""
       : dia
         // Diavoorstelling: in de html enkel de eerste foto; de rest komt erbij zodra de pagina draait.
-        ? `<div class="dia-reeks"><img class="aan" src="${esc(items[0].url)}" alt="${esc(items[0].alt || `${naam} (1)`)}" loading="lazy" decoding="async"></div>`
+        ? `<div class="dia-reeks">${staand(items[0]) ? `<div class="dia-achter" aria-hidden="true" style="background-image:url(&quot;${esc(items[0].url)}&quot;)"></div>` : ""}<img class="aan${staand(items[0]) ? " staand" : ""}" src="${esc(items[0].url)}" alt="${esc(items[0].alt || `${naam} (1)`)}" loading="lazy" decoding="async"></div>`
         : `<div class="vrije-galerij">${items.map((it, i) => figuurHtml(it, it.alt || `${naam} (${i + 1})`)).join("")}</div>`;
     uit += html.slice(pos, g.start) +
       `<div class="galerij-vak${dia ? " dia-vak" : ""}" data-galerij="${esc(g.galerij)}" data-vakken="${esc(g.vakken.join(","))}">` + inhoud;
@@ -670,6 +670,8 @@ const FOTOVAK_CSS = `
   .site .dia-reeks { position: relative; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: #101014; }
   .site .dia-reeks img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .8s ease; }
   .site .dia-reeks img.aan { opacity: 1; }
+  .site .dia-reeks img.staand { object-fit: contain; }
+  .site .dia-achter { position: absolute; inset: -30px; background-size: cover; background-position: center; filter: blur(22px) brightness(.55); }
   .site .dia-pijl { position: absolute; top: 50%; z-index: 2; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 0; border-radius: 50%;
     display: grid; place-items: center; background: rgba(0,0,0,.5); color: #F0EAD6; cursor: pointer; opacity: 0; transition: opacity .25s, background .2s; }
   .site .dia-pijl svg { width: 20px; height: 20px; }
