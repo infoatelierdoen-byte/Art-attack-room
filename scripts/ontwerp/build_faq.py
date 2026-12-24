@@ -43,7 +43,7 @@ GOED_DOEL = ("Gaat er iets naar een goed doel?",
 
 FAQ = {
  "action-painting": {
-  "naam": "Action Painting", "kleur": "koraal",
+  "naam": "Art Attack", "kleur": "koraal",
   "vragen": [
    ("Wat is action painting?",
     "Een expressieve schilderstijl waarbij je de verf letterlijk op het doek gooit, spat en laat druppelen. "
@@ -205,7 +205,7 @@ ALGEMEEN = [
   "Enkel op reservatie. Meestal zijn we open op woensdag van 14:00 tot 20:30, donderdag van 13:30 tot 20:00, "
   "vrijdag van 14:00 tot 18:00 en zaterdag en zondag van 11:00 tot 18:00."),
  ("Welke workshops bieden jullie aan?",
-  'Action Painting in een privéruimte, de BLACKLIGHT edition, Fluid Art, teambuilding, groepen en '
+  'Art Attack (action painting in een privéruimte), de BLACKLIGHT edition, Fluid Art, teambuilding, groepen en '
   'vrijgezellen, workshops op locatie en keramiek of houtbrand met Atelier Doen. Alles staat op '
   '<a href="/formules">Formules</a>.'),
  ("Met hoeveel personen kunnen we komen?", "Van 2 tot 50 personen."),

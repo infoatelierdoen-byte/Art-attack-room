@@ -12,7 +12,7 @@ Kopie van claude/bouw/formules_data.py uit het project (26 nov 2026).
 FORMULES = [
 {
  "slug": "action-painting",
- "titel": "Action Painting",
+ "titel": "Art Attack",
  "kleur": "koraal",
  "oud": "https://www.artattackroom.be/service-page/art-attack-room-2",
  "onder": "Boek een private Art Attack room als DUO of tot 5 "
@@ -179,7 +179,7 @@ FORMULES = [
 },
 {
  "slug": "groepen-vrijgezellen",
- "titel": "Groepen / vrijgezellen",
+ "titel": "Art Attack groepen / vrijgezellen",
  "kleur": "flamingo",
  "oud": "https://www.artattackroom.be/service-page/art-attack-room-groepen-vrijgezellen",
  "onder": "Op aanvraag: vrijgezellenfeest, verjaardagsfeestje, gezinsuitstapje of een vriendenuitje",
@@ -344,7 +344,7 @@ FORMULES = [
 },
 {
  "slug": "teambuilding-formule",
- "titel": "Action Painting — Teambuilding",
+ "titel": "Art Attack teambuilding",
  "kleur": "blauw",
  "oud": "https://www.artattackroom.be/service-page/art-attack-room-teambuilding",
  "onder": "Op aanvraag: ontsnap even aan de dagelijkse werkdruk en ontspan samen met je collega's!",
@@ -404,6 +404,8 @@ FORMULES = [
 },
 ]
 
+# Namen "Art Attack" in plaats van "Action Painting" (Robin, 24 dec 2026); de
+# adressen en Google-titels houden "action painting" als zoekwoord.
 # Blacklight als teambuilding en voor groepen/vrijgezellen (Robin, 23 dec 2026):
 # zelfde opbouw als de Blacklight-pagina. De teksten komen uit de bestaande
 # Blacklight-, teambuilding- en groepenpagina's; Robin past ze zelf aan.

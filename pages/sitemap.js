@@ -24,9 +24,9 @@ const perRegio = (titel, kleur, voor, naam) => [titel, kleur, REGIO.map(([k, n])
 const GROEPEN = [
   ["Formules", "var(--koraal)", [
     ["Alle formules", LINKS.formules],
-    ["Action Painting", "/formules/action-painting"],
-    ["Teambuilding", "/formules/teambuilding-formule"],
-    ["Groepen / vrijgezellen", "/formules/groepen-vrijgezellen"],
+    ["Art Attack", "/formules/action-painting"],
+    ["Art Attack teambuilding", "/formules/teambuilding-formule"],
+    ["Art Attack groepen / vrijgezellen", "/formules/groepen-vrijgezellen"],
     ["Fluid Art", "/formules/fluid-art"],
     ["Op locatie", "/formules/op-locatie"],
     ["Keramiek of houtbrand", "/formules/keramiek-houtbrand"],
@@ -39,7 +39,7 @@ const GROEPEN = [
   ]],
   ["Veelgestelde vragen", "var(--geel)", [
     ["Algemeen", "/faq"],
-    ["Action Painting", "/faq-action-painting"],
+    ["Art Attack", "/faq-action-painting"],
     ["Teambuilding", "/faq-teambuilding-formule"],
     ["Groepen en vrijgezellen", "/faq-groepen-vrijgezellen"],
     ["Fluid Art", "/faq-fluid-art"],
