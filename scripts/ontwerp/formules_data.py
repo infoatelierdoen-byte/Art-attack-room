@@ -571,8 +571,6 @@ SPLASH = {
   "Even je hoofd leegmaken, stress loslaten en helemaal opgaan in het moment? Action Painting is een "
   "creatieve uitlaatklep die je helpt ontspannen en plezier maken. Sommige mensen ervaren het als een "
   "vorm van painting therapy, waarbij creativiteit en expressie centraal staan.",
-  "Bij Art Attack Room draait het niet om perfect schilderen, maar om DOEN, beleven en loslaten. Gooi met "
-  "verf, experimenteer en ga naar huis met een kleurrijk kunstwerk én een onvergetelijke ervaring.",
  ],
  "verwachten": [], "tussen": [], "inbegrepen": [], "praktisch": [],
  "prijzen": [],
