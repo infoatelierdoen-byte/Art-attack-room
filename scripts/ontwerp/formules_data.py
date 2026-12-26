@@ -270,7 +270,6 @@ FORMULES = [
  "prijzen": [],
  "slot": [
   "Interesse in deze workshop? Stuur een mailtje, bel ons of vul het contactformulier in.",
-  "Warme en creatieve groeten — Annelies &amp; Robin, Art Attack Room &amp; Atelier Doen",
  ],
  "cta": ("Contactformulier", "index.html#contact"),
  "cta2": ("+32 477 82 96 66", "tel:+32477829666"),
