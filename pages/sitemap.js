@@ -94,7 +94,6 @@ export default function Sitemap() {
         <BewerkTeksten />
         <main className="site">
           <header className="pkop"><div className="pkop-bg" /><div className="pkop-in">
-            <span className="eyebrow" style={{ color: "var(--turkoois)" }}><BT k="sitemap.eyebrow">Overzicht</BT></span>
             <h1><BT k="sitemap.titel">Sitemap</BT></h1>
             <p className="hlead"><BT k="sitemap.intro">Alle pagina's van Art Attack Room op een rij.</BT></p>
           </div></header>

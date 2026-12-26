@@ -92,7 +92,6 @@ export default function ContactFormulier({ soort = "algemeen" }) {
 
   return (
     <PaneelPagina titel={`${def.titel} | Art Attack Room`} beschrijving={def.intro} pad={def.pad}>
-      <p className="aar-eyebrow">Art Attack Room</p>
       <h1 className="ct-titel"><BT k={`contact.${soort}.titel`}>{def.titel}</BT></h1>
       <p className="ct-intro"><BT k={`contact.${soort}.intro`}>{def.intro}</BT></p>
 
@@ -150,7 +149,6 @@ export function ContactBedankt({ soort = "algemeen" }) {
   }, [soort]);
   return (
     <PaneelPagina titel={`Bedankt — Art Attack Room`} beschrijving={def.intro} geenIndex>
-      <p className="aar-eyebrow">{def.mailLabel}</p>
       <h1 className="ct-titel"><BT k="contact.bedankt.titel">Bedankt</BT></h1>
       <p className="ct-intro">
         <BT k={`contact.${soort}.bedankt`}>{(soort === "algemeen" ? "Je bericht is goed aangekomen." : "Je aanvraag is goed aangekomen.") + " We antwoorden zo snel mogelijk."}</BT>

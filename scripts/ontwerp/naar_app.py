@@ -693,6 +693,19 @@ def main():
     a = f.index('<div class="grid mid">')
     f = f[:a] + keuze + f[blok_div(f, a):]
     paginas["formules"]["html"] = f
+    # Geen kleine gekleurde bovenregels (eyebrows) meer boven de titels, op de
+    # hele site (Robin, 26 dec 2026).
+    def zonder_bovenregels(h):
+        h = re.sub(r'<span class="eyebrow[^"]*"[^>]*>[^<]*</span>\s*', "", h)
+        return h.replace('<h2 style="margin-top:10px">', "<h2>")
+    def alle(o):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if k == "html" and isinstance(v, str):
+                    o[k] = zonder_bovenregels(v)
+                else:
+                    alle(v)
+    alle(paginas)
     doel = REPO / "lib" / "website" / "paginas.js"
     doel.write_text(
         "// GEGENEREERD door scripts/ontwerp/naar_app.py — niet met de hand aanpassen.\n"
