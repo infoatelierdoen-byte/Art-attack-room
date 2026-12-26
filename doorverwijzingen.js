@@ -24,7 +24,9 @@ module.exports = [
   { source: "/service-page/fluid-art-een-initiatieles", destination: "/formules/fluid-art" },
   { source: "/service-page/fluid-art-3-lessenreeks-december", destination: "/formules/fluid-art" },
   { source: "/service-page/abstracte-schilderworkshop-op-locatie", destination: "/formules/op-locatie" },
-  { source: "/service-page/keramiek-of-houtbrand-workshops", destination: "/formules/keramiek-houtbrand" },
+  { source: "/service-page/keramiek-of-houtbrand-workshops", destination: "/formules/keramiek" },
+  // De gezamenlijke pagina werd op 26 dec 2026 opgesplitst in keramiek en houtbranden.
+  { source: "/formules/keramiek-houtbrand", destination: "/formules/keramiek" },
   { source: "/service-page/spin-art", destination: "/formules/spin-art" },
   { source: "/service-page/special-rooms", destination: "/formules/spin-art" },
   { source: "/service-page/:rest*", destination: "/formules" },

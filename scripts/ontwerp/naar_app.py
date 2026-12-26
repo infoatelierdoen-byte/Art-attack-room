@@ -53,6 +53,10 @@ CONTACT_PER_FORMULE = {
     "blacklight-groepen": "/contact/groepen",
     "fluid-art-teambuilding": "/contact/teambuilding",
     "fluid-art-groepen": "/contact/groepen",
+    "keramiek-teambuilding": "/contact/teambuilding",
+    "keramiek-groepen": "/contact/groepen",
+    "houtbranden-teambuilding": "/contact/teambuilding",
+    "houtbranden-groepen": "/contact/groepen",
     "splashpainting": "/contact/groepen",
 }
 
@@ -62,7 +66,7 @@ TITEL_NAAR_SLUG = {
     "Art Attack Room — Groepen / vrijgezellen": "groepen-vrijgezellen",
     "Fluid Art": "fluid-art",
     "Abstracte schilderworkshop op locatie": "op-locatie",
-    "Keramiek of houtbrand workshops": "keramiek-houtbrand",
+    "Keramiek of houtbrand workshops": "keramiek",
     "Special Rooms": "spin-art",
     "Art Attack Room BLACKLIGHT edition": "blacklight-edition",
 }
@@ -75,7 +79,12 @@ FORMULE_TITELS = {
     "blacklight-edition": "Blacklight schilderen met fluoverf | Art Attack Room",
     "groepen-vrijgezellen": "Vrijgezellen en groepen: verf gooien | Art Attack Room",
     "op-locatie": "Schilderworkshop op locatie | Art Attack Room",
-    "keramiek-houtbrand": "Keramiek en houtbrand workshops | Art Attack Room",
+    "keramiek": "Keramiek workshop handopbouw | Art Attack Room",
+    "keramiek-teambuilding": "Keramiek teambuilding: maak je eigen tas | Art Attack Room",
+    "keramiek-groepen": "Keramiek voor groepen en vrijgezellen | Art Attack Room",
+    "houtbranden": "Houtbrand workshop (pyrografie) | Art Attack Room",
+    "houtbranden-teambuilding": "Houtbranden als teambuilding | Art Attack Room",
+    "houtbranden-groepen": "Houtbranden voor groepen en vrijgezellen | Art Attack Room",
     "spin-art": "Spin art (begin 2027) | Art Attack Room",
     "teambuilding-formule": "Teambuilding met action painting | Art Attack Room",
     "blacklight-teambuilding": "Blacklight teambuilding met fluoverf | Art Attack Room",
@@ -631,7 +640,11 @@ def main():
     for slug, p in paginas["formule"].items():
         # Elke formule krijgt een eigen FAQ-pagina (advies bureau, dec 2026).
         # Onderaan geen knop meer, enkel het woord FAQ als link (Robin, 23 dec 2026).
-        doel = "/faq-%s" % slug if slug in bq.FAQ else "/faq"
+        faq = {"keramiek": "keramiek-houtbrand", "keramiek-teambuilding": "keramiek-houtbrand",
+               "keramiek-groepen": "keramiek-houtbrand", "houtbranden": "keramiek-houtbrand",
+               "houtbranden-teambuilding": "keramiek-houtbrand",
+               "houtbranden-groepen": "keramiek-houtbrand"}.get(slug, slug)
+        doel = "/faq-%s" % faq if faq in bq.FAQ else "/faq"
         p["html"] += ('<section class="f-faq-sectie" style="padding-top:0"><div class="wrap">'
                       '<p class="f-faq"><a href="%s">FAQ</a></p></div></section>' % doel)
         p.update(pad="/formules/" + slug,
@@ -697,6 +710,7 @@ def main():
     # hele site (Robin, 26 dec 2026).
     def zonder_bovenregels(h):
         h = re.sub(r'<span class="eyebrow[^"]*"[^>]*>[^<]*</span>\s*', "", h)
+        h = h.replace('href="/formules/keramiek-houtbrand"', 'href="/formules/keramiek"')
         return h.replace('<h2 style="margin-top:10px">', "<h2>")
     def alle(o):
         if isinstance(o, dict):

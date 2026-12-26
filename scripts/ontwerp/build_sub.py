@@ -40,7 +40,7 @@ KAARTEN = [
 
 # de volgorde hierboven volgt die van formules_data, zodat kaart i naar pagina i linkt
 VOLGORDE = ["action-painting", "teambuilding-formule", "groepen-vrijgezellen", "fluid-art",
-            "op-locatie", "keramiek-houtbrand", "spin-art", "blacklight-edition"]
+            "op-locatie", "keramiek", "spin-art", "blacklight-edition"]
 
 EXTRA = """
 #overzicht h1{font-size:clamp(30px,4.2vw,56px);max-width:none}

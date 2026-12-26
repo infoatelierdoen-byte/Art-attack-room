@@ -584,3 +584,121 @@ SPLASH = {
  "cta": ("Reserveer", "https://art-attack-room.vercel.app/widget"),
  "cta2": ("Grotere groepen", "index.html#contact"),
 }
+
+# Keramiek en houtbranden: elk drie pagina's, zoals Fluid Art en Art Attack
+# (Robin, 26 dec 2026). Teksten overgenomen van atelierdoen.be (pagina's
+# Keramiek, Keramiek handopbouw, Houtbranden, Teambuilding, Vrijgezellen).
+# De oude gezamenlijke pagina keramiek-houtbrand verdwijnt en stuurt door
+# naar /formules/keramiek (doorverwijzingen.js).
+_KER_PROCES = ("Na de workshop blijft jouw creatie nog even bij ons, want er volgt nog een heel proces! "
+               "Eerst laten we de tas drogen tot ze lederhard is. Daarna werken wij je werkstuk verder af: "
+               "we biscuitbakken, glazuren en bakken het op een temperatuur van 1230°C.")
+_KER_TECHNIEK = ("Tijdens de workshop Handopbouw in keramiek leer je hoe je een uniek voorwerp boetseert met klei. "
+                 "We gebruiken handopbouwtechnieken zoals rollen, platen maken en samenvoegen om de vorm van de tas "
+                 "op te bouwen. Je krijgt de kans om creatief te experimenteren met vormen, texturen en decoraties "
+                 "(onderglazuren).")
+_KER_PRIJS = ("€68 per persoon, voor een workshop van ongeveer 2,5 uur. Mogelijk vanaf 10 tot maximaal 30 personen. "
+              "Klei, materiaal en de biscuit- en glazuurbak zijn inbegrepen.")
+_KER_LOCATIE = ("Dit kan op één van onze locaties in Schoonaarde of Erpe-Mere, bij jullie thuis, in een gezellige bar, "
+                "op kantoor, …")
+_HB_TECHNIEK = ("Tijdens deze workshop leggen we de basisprincipes van houtbranden uit, ook wel gekend als pyrography. "
+                "We starten met het oefenen van de basistechnieken op een oefenplankje. Nadat je deze onder de knie "
+                "hebt, maak je 4 onderleggers voor glazen, met een tekening naar keuze.")
+_HB_AFBEELDING = ("Je mag hiervoor afbeeldingen kiezen uit ons archief of je eigen gekozen, digitale afbeelding "
+                  "meebrengen op een usb-stick.")
+_HB_ONDERGROND = ("Je mag ook een eigen houten ondergrond meebrengen om een tekening op te branden. Hou er enkel "
+                  "rekening mee dat het hout niet bewerkt mag zijn met vernis of lijm: zo natuurlijk mogelijk is het "
+                  "beste. Wil je iets anders dan onderleggers decoreren? We hebben ook kwalitatieve ondergronden zoals "
+                  "tapasplanken, broodplankjes, boomschijfjes, … Laat het ons op voorhand weten, dan voorzien we het nodige.")
+_HB_PRIJS = ("€55 per persoon, voor een workshop van ongeveer 2,5 uur. Mogelijk vanaf 10 tot maximaal 20 personen. "
+             "Een oefenplankje, de houtbrandpen en toebehoren, 4 onderleggers en een hapje en een drankje zijn inbegrepen.")
+_HB_LOCATIE = ("Dit kan op onze vaste locatie in Schoonaarde (tussen Dendermonde en Aalst) of Erpe-Mere, "
+               "of op verplaatsing.")
+_MIX = ("Grote groepen of specifieke wensen? Neem contact met ons op voor een op maat gemaakte ervaring! Vanaf 20 "
+        "personen kan je ook een mix doen van workshops (keramiek, fluid art, houtbranden, art attack room, …).")
+_PARTY = ("Overal in Vlaanderen op de leukste locaties of gezellig bij ons, mét optie voor all-in formules met eten "
+          "en drinken.")
+_INTERESSE = "Interesse in deze workshop? Vul het contactformulier in, stuur een mailtje of bel ons."
+_LEEG = {"verwachten": [], "tussen": [], "inbegrepen": [], "praktisch": [], "prijzen": []}
+
+_i = next(i for i, f in enumerate(FORMULES) if f["slug"] == "keramiek-houtbrand")
+FORMULES[_i:_i + 1] = [
+dict(_LEEG, **{
+ "slug": "keramiek", "titel": "Keramiek", "kleur": "klei",
+ "onder": "Op aanvraag, van 10 tot 30 personen. Altijd al je eigen koffie- of theetas willen maken? ;)",
+ "duur": "Ongeveer 2,5 uur", "personen": "10 tot 30",
+ "intro": [
+  "Droom je ervan om iets leuks te doen met klei? Onze keramiekworkshops zijn perfect voor zowel beginners als "
+  "creatievelingen. Of je nu alleen komt of met een groep, plezier en ontspanning zijn gegarandeerd!",
+  _KER_TECHNIEK,
+  "We begeleiden je stap voor stap doorheen het proces. Geschikt voor alle niveaus, zowel voor kinderen als volwassenen.",
+  _KER_PROCES,
+ ],
+ "prijs_tekst": _KER_PRIJS,
+ "slot": ["Ook action painting is mogelijk op de tassen!", _KER_LOCATIE, _INTERESSE],
+ "cta": ("Workshop aanvragen", "index.html#contact"), "cta2": None,
+}),
+dict(_LEEG, **{
+ "slug": "keramiek-teambuilding", "fotos_van": "keramiek", "titel": "Keramiek teambuilding", "kleur": "klei",
+ "onder": "Op aanvraag, van 10 tot 30 personen: boetseer samen met je collega's je eigen tas.",
+ "duur": "Ongeveer 2,5 uur", "personen": "10 tot 30",
+ "intro": [
+  "Op zoek naar een hippe teambuilding? Laat de saaie mails even voor wat ze zijn en kom samen genieten! "
+  "Of je nu creativiteit, ontspanning of verbinding zoekt, wij bieden het allemaal.",
+  _KER_TECHNIEK + " We begeleiden jullie stap voor stap.",
+  _KER_PROCES,
+ ],
+ "prijs_tekst": _KER_PRIJS,
+ "slot": ["Ook action painting is mogelijk op de tassen!", _KER_LOCATIE, _MIX],
+ "cta": ("Vraag een offerte", "teambuilding.html"), "cta2": ("Contactformulier", "index.html#contact"),
+}),
+dict(_LEEG, **{
+ "slug": "keramiek-groepen", "fotos_van": "keramiek", "titel": "Keramiek groepen / vrijgezellen", "kleur": "klei",
+ "onder": "Op aanvraag, van 10 tot 30 personen: verjaardag, vrijgezellenfeest of een gezellige namiddag met vrienden.",
+ "duur": "Ongeveer 2,5 uur", "personen": "10 tot 30",
+ "intro": [
+  "Een verjaardag, vrijgezellenfeest of gewoon een reden om te feesten? Of een gezellige zondagnamiddag met "
+  "vrienden? Maak het onvergetelijk en boetseer samen jullie eigen tas.",
+  _KER_TECHNIEK + " We begeleiden jullie stap voor stap.",
+  _KER_PROCES,
+ ],
+ "prijs_tekst": _KER_PRIJS,
+ "slot": ["Ook action painting is mogelijk op de tassen!", _PARTY, _INTERESSE],
+ "cta": ("Contactformulier", "index.html#contact"), "cta2": None,
+}),
+dict(_LEEG, **{
+ "slug": "houtbranden", "titel": "Houtbranden", "kleur": "geel",
+ "onder": "Op aanvraag, van 10 tot 20 personen. Brand je eigen tekening in hout.",
+ "duur": "Ongeveer 2,5 uur", "personen": "10 tot 20",
+ "intro": [_HB_TECHNIEK, _HB_AFBEELDING, _HB_ONDERGROND],
+ "prijs_tekst": _HB_PRIJS,
+ "slot": [_HB_LOCATIE, _INTERESSE],
+ "cta": ("Workshop aanvragen", "index.html#contact"), "cta2": None,
+}),
+dict(_LEEG, **{
+ "slug": "houtbranden-teambuilding", "fotos_van": "houtbranden", "titel": "Houtbranden teambuilding", "kleur": "geel",
+ "onder": "Op aanvraag, van 10 tot 20 personen: brand samen met je collega's je eigen onderleggers.",
+ "duur": "Ongeveer 2,5 uur", "personen": "10 tot 20",
+ "intro": [
+  "Op zoek naar een hippe teambuilding? Laat de saaie mails even voor wat ze zijn en kom samen genieten! "
+  "Of je nu creativiteit, ontspanning of verbinding zoekt, wij bieden het allemaal.",
+  _HB_TECHNIEK, _HB_AFBEELDING,
+ ],
+ "prijs_tekst": _HB_PRIJS,
+ "slot": [_HB_LOCATIE, _MIX],
+ "cta": ("Vraag een offerte", "teambuilding.html"), "cta2": ("Contactformulier", "index.html#contact"),
+}),
+dict(_LEEG, **{
+ "slug": "houtbranden-groepen", "fotos_van": "houtbranden", "titel": "Houtbranden groepen / vrijgezellen", "kleur": "geel",
+ "onder": "Op aanvraag, van 10 tot 20 personen: verjaardag, vrijgezellenfeest of gewoon een reden om te feesten.",
+ "duur": "Ongeveer 2,5 uur", "personen": "10 tot 20",
+ "intro": [
+  "Een verjaardag, vrijgezellenfeest of gewoon een reden om te feesten? Maak het onvergetelijk en brand samen "
+  "jullie eigen tekening in hout.",
+  _HB_TECHNIEK, _HB_AFBEELDING,
+ ],
+ "prijs_tekst": _HB_PRIJS,
+ "slot": [_PARTY, _INTERESSE],
+ "cta": ("Contactformulier", "index.html#contact"), "cta2": None,
+}),
+]

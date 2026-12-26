@@ -449,6 +449,28 @@ export function diaReserve(galerij, galerijen) {
   return eigen;
 }
 
+// Keramiek en houtbranden kregen elk een eigen pagina (Robin, 26 dec 2026). Zolang
+// hun eigen galerij leeg is, tonen ze hun foto's uit de oude gezamenlijke galerij.
+const LEEN_SELECTIE = {
+  "formule.keramiek": { van: "formule.keramiek-houtbrand", ids: [
+    "fc1785b3-fad1-4e32-9092-9d8af2f8373a", "4e69fb1a-174e-46a5-9410-345e2cae7284",
+    "6244ad00-8c66-42c0-9078-50b5b14ef6c7", "440356d1-3a34-4c61-aa9b-13608642b8ab",
+    "60189ef1-3b30-4ff4-bcb3-58d5eca91723"] },
+  "formule.houtbranden": { van: "formule.keramiek-houtbrand", ids: [
+    "3a07b8d7-4138-4598-95b7-a58d0e4eaf5a", "2646ef48-f520-4ecd-9b7d-7eb700b75dc4",
+    "2189bd53-c09a-415d-8e4e-d6cca4602359", "f4ce992d-9ef0-4f75-9301-ba2ea6de3f54"] },
+};
+// Wat bezoekers zien als een galerij zelf leeg is.
+export function reserveVoor(galerij, galerijen) {
+  if (!galerijen) return [];
+  const basis = diaReserve(galerij, galerijen) || galerij;
+  if (basis !== galerij && (galerijen[basis] || []).length) return galerijen[basis];
+  const sel = LEEN_SELECTIE[basis];
+  if (!sel) return [];
+  const bron = galerijen[sel.van] || [];
+  return sel.ids.map(id => bron.find(it => it.id === id)).filter(Boolean);
+}
+
 export function verhouding(it) {
   const r = it.breedte && it.hoogte ? it.breedte / it.hoogte : 4 / 3;
   return Math.min(3, Math.max(0.4, r));
@@ -458,7 +480,7 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
   const { plaatsen, galerijen, bewerk, galerijActie } = useContext(FotoContext);
   const items = galerijItems(galerijen, plaatsen, galerij, vakken);
   const reserve = diaReserve(galerij, galerijen);
-  const reserveItems = reserve && galerijen && galerijen[reserve] ? galerijen[reserve] : [];
+  const reserveItems = items.length ? [] : reserveVoor(galerij, galerijen);
   const [bezig, setBezig] = useState("");
   const [fout, setFout] = useState("");
   const [erboven, setErboven] = useState(false);
@@ -476,6 +498,11 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
 
   if (!bewerk) {
     if (dia && !items.length && reserveItems.length) return <DiaReeks items={reserveItems} altVan={altVan} />;
+    if (!items.length && reserveItems.length) return (
+      <div className="vrije-galerij">
+        {reserveItems.map((it, i) => <GalerijFoto key={it.id || it.url} it={it} alt={altVan(it, i)} />)}
+      </div>
+    );
     if (!items.length) return null;
     if (dia) return <DiaReeks items={items} altVan={altVan} />;
     return (

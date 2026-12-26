@@ -40,8 +40,10 @@ FORMULES = [
   "Ontdek het volledige aanbod", [
    ("Abstracte schilderworkshop", "Bij je thuis, op je event of op het werk. Van 8 tot 60 personen.",
     "/formules/op-locatie", ("Vraag aan", CONTACT)),
-   ("Keramiek en houtbrand workshops", "Met ons atelier Atelier Doen.",
-    "/formules/keramiek-houtbrand", ("Vraag aan", CONTACT)),
+   ("Keramiek", "Boetseer je eigen tas met klei. Van 10 tot 30 personen.",
+    "/formules/keramiek", ("Vraag aan", CONTACT)),
+   ("Houtbranden", "Brand je eigen tekening in hout. Van 10 tot 20 personen.",
+    "/formules/houtbranden", ("Vraag aan", CONTACT)),
  ]),
  ("spin-art", "Spin Art", "geel", "formule.spin-art.kaart",
   "Binnenkort: begin 2027", [
