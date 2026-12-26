@@ -188,7 +188,7 @@ def bouw(f):
 <section class="f-beeld"><div class="wrap">
   <div class="shead mid">
     <div><span class="eyebrow lbl" style="color:var(--{kl})">Beeld</span>
-      <h2 style="margin-top:10px">Zo ziet het eruit</h2></div>
+      <h2 style="margin-top:10px">Sfeerbeelden</h2></div>
     <p>Foto's van deze workshop — nog toe te voegen.</p>
   </div>
   <div class="fotos">

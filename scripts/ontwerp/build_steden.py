@@ -197,7 +197,7 @@ def duo_pagina(titel, tekst, vragen, knoppen=None, fotos=None):
     if fotos:
         # Onderaan alle foto's achter elkaar, zoals op de formulepagina.
         html += ('<section class="f-beeld"><div class="wrap"><div class="shead mid"><div>'
-                 '<h2>Zo ziet het eruit</h2></div></div>'
+                 '<h2>Sfeerbeelden</h2></div></div>'
                  '<div class="beeld-galerij" data-galerij="%s" data-vakken=""></div></div></section>' % fotos)
     return html
 

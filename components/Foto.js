@@ -521,7 +521,7 @@ export function VrijeGalerij({ galerij, vakken, standaardAlt, dia = false }) {
         <span>{dia ? "Diavoorstelling" : "Fotoreeks"} · {items.length} foto{items.length === 1 ? "" : "'s"} · sleep foto's om de volgorde te wijzigen
           {dia && !items.length && reserveItems.length
             ? (reserve && reserve.startsWith(galerij.replace(/\.kop-dia$/, ""))
-              ? " · nu leeg: bezoekers zien de foto's van \"Zo ziet het eruit\""
+              ? " · nu leeg: bezoekers zien de foto's van \"Sfeerbeelden\""
               : " · nu leeg: bezoekers zien de foto's van Blacklight")
             : ""}</span>
         <button type="button" onClick={() => kiezer.current?.click()}>+ Foto's toevoegen</button>
