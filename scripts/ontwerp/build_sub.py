@@ -86,9 +86,9 @@ FORM = '<div class="bstrook"></div>' + f"""
     <p>Twijfel je tussen twee formules of wil je iets dat hier niet tussen staat?
     Stuur ons een bericht, we denken mee.</p>
   </div>
-  <div style="display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px">
+  <div class="kies-knoppen" style="display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px">
     <a class="btn" href="{WIDGET}">Book now →</a>
-    <a class="btn knop-zacht" href="index.html#contact">Contacteer ons →</a>
+    <a class="btn knop-tweede" href="index.html#contact">Contacteer ons →</a>
   </div>
 </div></section>
 """
