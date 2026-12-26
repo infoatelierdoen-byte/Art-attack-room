@@ -82,8 +82,7 @@ FORM = '<div class="bstrook"></div>' + f"""
 <div class="bstrook sp"></div>
 <section id="vragen" class="nastrook"><div class="wrap">
   <div class="shead mid">
-    <div><span class="eyebrow lbl" style="color:var(--geel)">Nog een vraag?</span>
-      <h2 style="margin-top:10px">We helpen je graag kiezen</h2></div>
+    <div><h2>We helpen je graag kiezen</h2></div>
     <p>Twijfel je tussen twee formules of wil je iets dat hier niet tussen staat?
     Stuur ons een bericht, we denken mee.</p>
   </div>
